@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-07">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="{{ shortdesc }}">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Conventions used in this document</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="conventions-used-in-this-document" role="article">
+      <section id="section-conventions-used-in-this-document">
+        <h1 id="conventions-used-in-this-document">Conventions used in this document</h1>
+        <p id="document_conventions"></p>
+        <p>This document uses content conventions to convey specific meaning.</p>
+        <section id="section-command-conventions">
+          <h2 id="command-conventions">Command conventions</h2>
+          <p>Replace the variable content that is shown in &lt; &gt; with values specific to your needs. Do not include &lt; &gt; characters in the command.</p>
+          <section id="section-example">
+            <h3 id="example">Example</h3>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn key create <span class="hljs-string">&quot;&amp;lt;company_name&gt;&quot;</span> <span class="hljs-string">&quot;&amp;lt;your_email_address&gt;&quot;</span>
+</code></pre>
+          </section>
+        </section>
+        <section id="section-literal-strings">
+          <h2 id="literal-strings">Literal strings</h2>
+          <p>Content that you see on the management hub or in code is a literal string. This content is shown as <strong>bold</strong> text.</p>
+          <section id="section-example-2">
+            <h3 id="example-2">Example</h3>
+            <p>If you examine the <code>service.sh</code> code, you see that it uses these, and other configuration variables to control its behavior. <strong>PUBLISH</strong> controls if the code attempts to send messages to IBM Event Streams. <strong>MOCK</strong>              controls if <code>service.sh</code> attempts to contact the REST APIs and its dependent services (cpu and gps) or if <code>service.sh</code> creates fake data.</p>
+          </section>
+        </section>
+        <section id="section-cli-tools">
+          <h2 id="cli-tools">CLI tools</h2>
+          <p>This documentation provides commands that use the <code>kubectl</code> CLI tool. However, you can use any CNCF-certified Kubernetes CLI tool, for example, the OpenShift CLI (<strong>oc</strong>).</p>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

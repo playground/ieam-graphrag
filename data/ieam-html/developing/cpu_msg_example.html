@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-05-21">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="This example collects CPU load percentage information to send to IBM Event. Use this example to help you develop your own edge applications that send data to cloud services.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>CPU to IBM Event service</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="cpu_msg_ex" role="article">
+      <section id="section-cpu_msg_ex">
+        <h1 id="cpu_msg_ex">CPU to IBM Event service</h1>
+        <p>This example collects CPU load percentage information to send to IBM Event. Use this example to help you develop your own edge applications that send data to cloud services.</p>
+        <section id="section-cpu_msg_begin">
+          <h2 id="cpu_msg_begin">Before you begin</h2>
+          <p>Complete the prerequisite steps in <a href="service_containers.html">Preparing to create an edge service</a>. As a result, these environment variables should be set, these commands should be installed, and these files should exist:</p>
+          <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;HZN_ORG_ID=<span class="hljs-variable">$HZN_ORG_ID</span>, HZN_EXCHANGE_USER_AUTH=<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>, DOCKER_HUB_ID=<span class="hljs-variable">$DOCKER_HUB_ID</span>&quot;</span>
+<span class="hljs-built_in">which</span> git jq make
+ls ~/.hzn/keys/service.private.key ~/.hzn/keys/service.public.pem
+cat /etc/default/horizon
+</code></pre>
+        </section>
+        <section id="section-cpu_msg_procedure">
+          <h2 id="cpu_msg_procedure">Procedure</h2>
+          <p>This example is part of the <a href="https://github.com/open-horizon/" target="_blank" class="externalLink">Open Horizon </a> open source project. Follow the steps in <a href="https://github.com/open-horizon/examples/blob/master/edge/evtstreams/cpu2evtstreams/CreateService.md"
+              target="_blank" class="externalLink">Creating Your Own CPU To IBM Event Streams Edge Service </a> and then return here.</p>
+        </section>
+        <section id="section-what-you-learned-in-this-example">
+          <h2 id="what-you-learned-in-this-example">What you learned in this example</h2>
+          <section id="section-required-services">
+            <h3 id="required-services">Required services</h3>
+            <p>The cpu2evtstreams edge service is an example of a service that depends on two other edge services (<strong>cpu</strong> and <strong>gps</strong>) to accomplish its task. You can see the details for these dependencies within the <strong>requiredServices</strong>              section of the <strong>horizon/service.definition.json</strong> file:</p>
+            <pre class="codeblock"><code class="lang-json hljs">    <span class="hljs-attr">&quot;requiredServices&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ibm.cpu&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;org&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;IBM&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;versionRange&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;[0.0.0,INFINITY)&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;arch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;$ARCH&quot;</span>
+        <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ibm.gps&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;org&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;IBM&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;versionRange&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;[0.0.0,INFINITY)&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;arch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;$ARCH&quot;</span>
+        <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+</code></pre>
+          </section>
+          <section id="section-cpu_msg_config_var">
+            <h3 id="cpu_msg_config_var">Configuration variables</h3>
+            <p>The <strong>cpu2evtstreams</strong> service requires some configuration before it can run. Edge services can declare configuration variables, stating their type and providing default values. You can see these configuration variables in <strong>horizon/service.definition.json</strong>,
+              in the <strong>userInput</strong> section:</p>
+            <pre class="codeblock"><code class="lang-json hljs">    <span class="hljs-attr">&quot;userInput&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;EVTSTREAMS_API_KEY&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;The API key to use when sending messages to your instance of IBM Event Streams&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;string&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;defaultValue&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>
+        <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;EVTSTREAMS_BROKER_URL&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;The comma-separated list of URLs to use when sending messages to your instance of IBM Event Streams&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;string&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;defaultValue&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>
+        <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;EVTSTREAMS_CERT_ENCODED&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;The base64-encoded self-signed certificate to use when sending messages to your ICP instance of IBM Event Streams. Not needed for IBM Cloud Event Streams.&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;string&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;defaultValue&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;-&quot;</span>
+        <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;EVTSTREAMS_TOPIC&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;The topic to use when sending messages to your instance of IBM Event Streams&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;string&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;defaultValue&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;cpu2evtstreams&quot;</span>
+        <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;SAMPLE_SIZE&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;the number of samples to read before calculating the average&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;int&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;defaultValue&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;5&quot;</span>
+        <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;SAMPLE_INTERVAL&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;the number of seconds between samples&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;int&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;defaultValue&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2&quot;</span>
+        <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;MOCK&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;mock the CPU sampling&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;boolean&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;defaultValue&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;false&quot;</span>
+        <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;PUBLISH&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;publish the CPU samples to IBM Event Streams&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;boolean&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;defaultValue&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;true&quot;</span>
+        <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;VERBOSE&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;log everything that happens&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;string&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;defaultValue&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1&quot;</span>
+        <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+</code></pre>
+            <p>User input configuration variables like these are required to have values when the edge service is started on the edge node. The values can come from any of these sources (in this precedence order):</p>
+            <ol>
+              <li>A user input file specified with the <strong>hzn register -f</strong> flag</li>
+              <li>The <strong>userInput</strong> section of the edge node resource in the exchange</li>
+              <li>The <strong>userInput</strong> section of the pattern or deployment policy resource in the exchange</li>
+              <li>The default value specified in the service definition resource in the exchange</li>
+            </ol>
+            <p>When you registered your edge device for this service, you provided a <strong>userinput.json</strong> file that specified some of the configuration variables that did not have default values.</p>
+          </section>
+          <section id="section-cpu_msg_dev_tips">
+            <h3 id="cpu_msg_dev_tips">Development tips</h3>
+            <p>It can be useful to incorporate configuration variables into your service that help test and debug the service. For example, this service's metadata (<strong>service.definition.json</strong>) and code (<strong>service.sh</strong>) use these
+              configuration variables:</p>
+            <ul>
+              <li><strong>VERBOSE</strong> increases the amount of information that is logged while it runs</li>
+              <li><strong>PUBLISH</strong> controls whether the code attempts to send messages to IBM Event</li>
+              <li><strong>MOCK</strong> controls whether <strong>service.sh</strong> attempts to call the REST APIs of its dependencies (the <strong>cpu</strong> and <strong>gps</strong> services) or create mock data itself instead.</li>
+            </ul>
+            <p>The ability to mock the services that you depend on is optional, but can be helpful to develop and test components in isolation from required services. This approach can also enable development of a service on a device type in which the hardware
+              sensors or actuators are not present.</p>
+            <p>The ability to turn off interaction with cloud services can be convenient during development and testing to avoid unnecessary charges and to facilitate testing in a synthetic devops environment.</p>
+          </section>
+        </section>
+        <section id="section-cpu_msg_what_next">
+          <h2 id="cpu_msg_what_next">What to do next</h2>
+          <ul>
+            <li>Try the other edge service examples at <a href="../developing/developing.html">Developing edge services with IBM Edge Application Manager</a>.</li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

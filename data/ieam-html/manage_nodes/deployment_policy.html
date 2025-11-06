@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-05-21">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="The IBM Edge Application Manager policy based, autonomous deployment capability is described here.
+A deployment policy is just one aspect of the deployment capability, and is described here in detail.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Deployment Policy</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="deployment-policy" role="article">
+      <section id="section-deployment-policy">
+        <h1 id="deployment-policy">Deployment Policy</h1>
+        <p>The IBM Edge Application Manager policy based, autonomous deployment capability is described <a href="./policy.html">here</a>. A deployment policy is just one aspect of the deployment capability, and is described here in detail.</p>
+        <p>Use the <code>hzn exchange deployment new</code> command to generate an empty deployment policy. The <code>hzn dev service new</code> command will also generate a deployment policy along with a new service.</p>
+        <p>Use the <code>hzn deploycheck</code> command to evaluate the compatibility of your deployment policy with the node where you want the service to be deployed.</p>
+        <p>Following are the fields in the JSON representation of a deployment policy:</p>
+        <ul>
+          <li><code>label</code>: A short description of the deployment policy suitable to be displayed in a UI. This field is not required.</li>
+          <li><code>description</code>: A longer description of the deployment policy. This field is not required.</li>
+          <li><code>services</code>: A list of services to be deployed. There must be at least one service in the list.
+            <ul>
+              <li><code>name</code>: The name (URL) of a service to be deployed. This is the same value as found in the <code>url</code> field <a href="./service_def.html">here</a>.</li>
+              <li><code>org</code>: The organization in which the service in <code>name</code> is defined.</li>
+              <li><code>arch</code>: The hardware architecture of the service in <code>name</code>, or <code>*</code> to indicate any compatible architecture. This is the same value as found in the <code>arch</code> field <a href="./service_def.html">here</a>.</li>
+              <li><code>clusterNamespace</code>: Namespace that this service will be deployed to. Only apply to cluster service.</li>
+              <li><code>serviceVersions</code>: A list of versions of the service. At least one version must be specified.</li>
+              <li><code>version</code>: One of the versions of the service in <code>name</code>. This is the same value as found in the <code>version</code> field <a href="./service_def.html">here</a>.</li>
+              <li><code>priority</code>: The relative priority of deploying this version over another version in the list of service versions.
+                <ul>
+                  <li><code>priority_value</code>: The priority value assigned to this version. Priority is expressed in human terms, where a lower ordinal value means higher priority. Priority values within the list are not required to be sequential, just
+                    unique within the list. When deploying a service, IBM Edge Application Manager will attempt to deploy the highest priority version first. If the service is not successfully started, the next highest version will be attempted.</li>
+                  <li><code>retries</code>: The number of times to retry starting a failed service.</li>
+                  <li><code>retry_durations</code>: The number of seconds (elapsed time) in which the indicated number of <code>retries</code> must occur before giving up and moving on to the next highest priority service version.</li>
+                </ul>
+              </li>
+              <li><code>nodeHealth</code>: For nodes that are expected to remain network connected to the management, these settings indicate how aggressive the Agbot should be in determining if a node is out of policy.</li>
+              <li><code>missing_heartbeat_interval</code>: The number of seconds a heartbeat can be missed (from the perspective of the management hub) until the node is considered missing. When a node is detected as missing, its agreements are cancelled
+                by the Agbot.</li>
+              <li><code>check_agreement_status</code>: The number of seconds between checks (by the management hub) to verify that the node still has an agreement for this service.</li>
+            </ul>
+          </li>
+          <li><code>properties</code>: Policy properties as described <a href="./properties_and_constraints.html">here</a> which a node policy constraint can refer to.</li>
+          <li><code>constraints</code>: Policy constraints as described <a href="./properties_and_constraints.html">here</a> which refer to node policy properties.</li>
+          <li><code>userInput</code>: This section is used to set service variables for any service (including this service) that is deployed as a result of deploying this service.
+            <ul>
+              <li><code>serviceUrl</code>: The name of the service to be configured. This is the same value as found in the <code>url</code> field <a href="./service_def.html">here</a>.</li>
+              <li><code>serviceOrgid</code>: The organization in which the service in <code>serviceUrl</code> is defined.</li>
+              <li><code>serviceArch</code>: The hardware architecture of the service in <code>serviceUrl</code>, or <code>*</code> to indicate any compatible architecture. This is the same value as found in the <code>arch</code> field <a href="./service_def.html">here</a>.</li>
+              <li><code>serviceVersionRange</code>: A version range indicating the set of service versions to which this variable setting should be applied.</li>
+              <li><code>inputs</code>: A list of service variables to set.</li>
+              <li><code>name</code>: The name of the variable. This is the same as a variable name found in <code>userInputs</code> as defined <a href="./service_def.html">here</a>.</li>
+              <li><code>value</code>: The value to be assigned to the variable. Service variables are typed as described in <code>userInputs</code> defined <a href="./service_def.html">here</a>.</li>
+            </ul>
+          </li>
+          <li><code>secretBinding</code>: This section is used to bind secret names defined in the service with the secret names in the secret provider. The secret value will be retrived from the secret provider and passed to the service container at the
+            deployment time. The secret value is used by the service container to access other applications.
+            <ul>
+              <li><code>serviceUrl</code>: The name of the service. It can be the top level services defined in the <code>services</code> attribute or one of its dependency services. This is the same value as found in the <code>url</code> field <a href="./service_def.html">here</a>.</li>
+              <li><code>serviceOrgid</code>: The organization in which the service in <code>serviceUrl</code> is defined.</li>
+              <li><code>serviceArch</code>: The hardware architecture of the service in <code>serviceUrl</code>, or <code>*</code> to indicate any compatible architecture. This is the same value as found in the <code>arch</code> field <a href="./service_def.html">here</a>.</li>
+              <li><code>serviceVersionRange</code>: A version range indicating the set of service versions to which this secret binding should be applied.</li>
+              <li><code>enableNodeLevelSecrets</code>: Set <code>enableNodeLevelSecrets</code> to <code>true</code> to allow the node-specific secrets <code>node/&lt;nodename&gt;/&lt;secretname&gt;</code> or <code>user/&lt;username&gt;/node/&lt;nodename&gt;/&lt;secretname&gt;</code>                that are created in the secret manager to fill the listed secrets.</li>
+              <li><code>secrets</code>: A list of secret bindings. Each elelment is a map of string keyed by the name of the secret in the service. The value is the name of the secret in the secret provider. The valid formats for the secret provider secret
+                names are: <code>&lt;secretname&gt;</code> for the organization level secret; <code>user/&lt;username&gt;/&lt;secretname&gt;</code> for the user level secret.</li>
+            </ul>
+          </li>
+        </ul>
+        <p>The following is an example of a deployment policy that deploys a service called <code>my.company.com.service.this-service</code>. The service is defined within organization <code>yourOrg</code>. This policy will deploy the service to any node
+          which matches one of the architectures for which the service is defined, and is also compatible with nodes that have the property <code>aNodeProperty</code> set to <code>someValue</code>. Two versions of the service are mentioned, with version
+          <code>2.3.1</code> having a higher priority for deployment than version <code>2.3.0</code>. The deployed service is dependent on service <code>my.company.com.service.other</code> which has a variable <code>var1</code> that needs to be set in
+          order for it to deploy correctly. Both <code>2.3.0</code> and <code>2.3.1</code> versions of the services have a secret <code>ai_secret</code> defined that the service container will use to access an AI service on the cloud once the secret provider
+          secret name is bound to it. The policy binds it to a secret provider secret named <code>cloud_ai_secret_name</code>.</p>
+        <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;something short for a UI to display&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;a longer explanation of what this policy does&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;service&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;my.company.com.service.this-service&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;org&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;yourOrg&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;arch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;*&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;serviceVersions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2.3.0&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;priority&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span>
+          <span class="hljs-attr">&quot;priority_value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;retries&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;retry_durations&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1800</span>
+        <span class="hljs-punctuation">}</span>
+      <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2.3.1&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;priority&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span>
+          <span class="hljs-attr">&quot;priority_value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;retries&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;retry_durations&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3600</span>
+        <span class="hljs-punctuation">}</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;nodeHealth&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;missing_heartbeat_interval&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">60</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;check_agreement_status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">60</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span>
+          <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;prop1&quot;</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> int<span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">11</span>
+      <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;constraints&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-string">&quot;aNodeProperty==someValue&quot;</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;userInput&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;serviceOrgid&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;serviceOrg&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;serviceUrl&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;my.company.com.service.other&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;serviceArch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;*&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;serviceVersionRange&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1.10.2&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;inputs&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-punctuation">{</span>
+          <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;var1&quot;</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;astring&quot;</span>
+        <span class="hljs-punctuation">}</span>
+      <span class="hljs-punctuation">]</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;secretBinding&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;serviceOrgid&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;yourOrg&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;serviceUrl&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;my.company.com.service.this-service&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;serviceArch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;*&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;serviceVersionRange&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2.3.0&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;enableNodeLevelSecrets&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;secrets&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-punctuation">{</span>
+          <span class="hljs-attr">&quot;ai_secret&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;cloud_ai_secret_name&quot;</span>
+        <span class="hljs-punctuation">}</span>
+      <span class="hljs-punctuation">]</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre></section>
+    </article>
+  </main>
+</body>
+</html>

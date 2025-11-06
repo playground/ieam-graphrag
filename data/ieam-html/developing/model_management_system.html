@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-05-21">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="This example helps you learn how to develop an IBM Edge Application Manager service that uses the model management system (MMS). You can use this system to deploy and update the learning machine models that are used by edge services that run on your edge nodes.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Hello world using model management</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="model_management_system" role="article">
+      <section id="section-model_management_system">
+        <h1 id="model_management_system">Hello world using model management</h1>
+        <p>This example helps you learn how to develop an IBM Edge Application Manager service that uses the model management system (MMS). You can use this system to deploy and update the learning machine models that are used by edge services that run on
+          your edge nodes.</p>
+        <section id="section-mms_begin">
+          <h2 id="mms_begin">Before you begin</h2>
+          <p>Complete the prerequisite steps in <a href="service_containers.html">Preparing to create an edge service</a>. As a result, these environment variables should be set, these commands should be installed, and these files should exist:</p>
+          <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;HZN_ORG_ID=<span class="hljs-variable">$HZN_ORG_ID</span>, HZN_EXCHANGE_USER_AUTH=<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>, DOCKER_HUB_ID=<span class="hljs-variable">$DOCKER_HUB_ID</span>&quot;</span>
+<span class="hljs-built_in">which</span> git jq make
+ls ~/.hzn/keys/service.private.key ~/.hzn/keys/service.public.pem
+cat /etc/default/horizon
+</code></pre>
+        </section>
+        <section id="section-mms_procedure">
+          <h2 id="mms_procedure">Procedure</h2>
+          <p>This example is part of the <a href="https://github.com/open-horizon/" target="_blank" class="externalLink">Open Horizon </a> open-source project. Follow the steps in <a href="https://github.com/open-horizon/examples/blob/master/edge/services/helloMMS/CreateService.md"
+              target="_blank" class="externalLink">Creating Your Own Hello MMS Edge Service </a> and then return here.</p>
+        </section>
+        <section id="section-mms_what_next">
+          <h2 id="mms_what_next">What to do next</h2>
+          <ul>
+            <li>Try the other edge service examples at <a href="developing.html">Developing an edge service for devices</a>.</li>
+          </ul>
+        </section>
+        <section id="section-further-reading">
+          <h2 id="further-reading">Further reading</h2>
+          <ul>
+            <li><a href="model_management_details.html">Model management system</a></li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

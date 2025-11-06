@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-14">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="IBM Edge Application Manager (IEAM) components require authentication, and it is best practice to change these credentials frequently. This content contains the procedures to change authentication in all IEAM components.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Changing authentication</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="changing-auth" role="article">
+      <section id="section-changing-auth">
+        <h1 id="changing-auth">Changing authentication</h1>
+        <p>IBM Edge Application Manager (IEAM) components require authentication, and it is best practice to change these credentials frequently. This content contains the procedures to change authentication in all IEAM components.</p>
+        <section id="section-management-hub-credentials">
+          <h2 id="management-hub-credentials">Management hub credentials</h2>
+          <section id="section-exchange-root-user">
+            <h3 id="exchange-root-user">Exchange root user</h3>
+            <p>The Exchange root user password is stored in the <strong>ibm-edge-auth</strong> secret encoded in base64. Follow these steps to modify this password:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">PASSWD=&lt;your chosen password&gt;
+ENCODED_PASSWD=$(<span class="hljs-built_in">printf</span> <span class="hljs-string">&quot;<span class="hljs-variable">$PASSWD</span>&quot;</span> | base64)
+kubectl patch secret ibm-edge-auth -p <span class="hljs-string">&#x27;{&quot;data&quot;: {&quot;exchange-root-pass&quot;: &quot;&#x27;</span><span class="hljs-variable">$ENCODED_PASSWD</span><span class="hljs-string">&#x27;&quot;}}&#x27;</span>
+kubectl delete deploy ibm-edge-exchange
+</code></pre>
+            <p>For more information, see <a href="#complexity_guidelines">Complexity guidelines for password generation</a>.</p>
+            <p>Alternatively, you can change the Exchange root password in the <strong>ibm-edge-auth</strong> secret by creating a new <strong>ibm-edge-auth-overrides</strong> secret that contains the following:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">data:
+  exchange-root-pass: &lt;your password encoded <span class="hljs-keyword">in</span> base64&gt;
+</code></pre>
+          </section>
+          <section id="section-vault-unseal-keys-and-root-token">
+            <h3 id="vault-unseal-keys-and-root-token">Vault unseal keys and root token</h3>
+            <p>The IEAM secrets manager has an unseal key (by default only one key) and a root token. Use the Vault CLI to change the unseal key or root token. Follow these steps to create a new unseal key (revoking the old key). Take note of the nonce value
+              in the <code>init</code> command's output:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">kubectl <span class="hljs-built_in">exec</span> ibm-edge-vault-0 -- bash -c <span class="hljs-string">&quot;vault operator rekey -init -key-shares=1 -key-threshold=1&quot;</span>
+kubectl <span class="hljs-built_in">exec</span> ibm-edge-vault-0 -- bash -c \
+<span class="hljs-string">&quot;kubectl get secret ibm-edge-auth -o jsonpath=&#x27;{.data.vault-unseal-keys}&#x27; | base64 -d \
+| vault operator rekey -nonce &lt;nonce value&gt; -&quot;</span>
+</code></pre>
+            <p>You can configure the number of key shares and minimum key threshold needed to unseal the secrets manager to different values besides the ones mentioned here.</p>
+            <p>Replace the unseal key variable in the <strong>ibm-edge-auth</strong> secret with the new key:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">NEW_KEY=&lt;new unseal key&gt;
+ENCODED_KEY=$(<span class="hljs-built_in">printf</span> <span class="hljs-string">&quot;<span class="hljs-variable">$NEW_KEY</span>&quot;</span> | base64)
+kubectl patch secret ibm-edge-auth -p <span class="hljs-string">&#x27;{&quot;data&quot;: {&quot;vault-unseal-keys&quot;: &quot;&#x27;</span><span class="hljs-variable">$ENCODED_KEY</span><span class="hljs-string">&#x27;&quot;}}&#x27;</span>
+</code></pre>
+            <p>Follow these steps to create a new root token (this requires that the vault is unsealed). Take note of the nonce value and OTP from the <code>init</code> command's output:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">kubectl <span class="hljs-built_in">exec</span> ibm-edge-vault-0 -- bash -c <span class="hljs-string">&quot;auto-unseal.sh&quot;</span>
+kubectl <span class="hljs-built_in">exec</span> ibm-edge-vault-0 -- bash -c <span class="hljs-string">&quot;vault operator generate-root -init&quot;</span>
+kubectl <span class="hljs-built_in">exec</span> ibm-edge-vault-0 -- bash -c \
+<span class="hljs-string">&quot;kubectl get secret ibm-edge-auth -o jsonpath=&#x27;{.data.vault-unseal-keys}&#x27; | base64 -d \
+| vault operator generate-root -nonce &lt;nonce value&gt; -otp &lt;otp value&gt; -&quot;</span>
+</code></pre>
+            <p>If needed, revoke a root token with:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">kubectl <span class="hljs-built_in">exec</span> ibm-edge-vault-0 -- bash -c <span class="hljs-string">&quot;vault token revoke &lt;old root token&gt;&quot;</span>
+</code></pre>
+            <p>If you revoke the existing secret token, you should also replace the root token in the <strong>ibm-edge-auth</strong> secret with the new token:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">NEW_TOKEN=&lt;new root token&gt;
+ENCODED_TOKEN=$(<span class="hljs-built_in">printf</span> <span class="hljs-string">&quot;<span class="hljs-variable">$NEW_TOKEN</span>&quot;</span> | base64)
+kubectl patch secret ibm-edge-auth -p <span class="hljs-string">&#x27;{&quot;data&quot;: {&quot;vault-root&quot;: &quot;&#x27;</span><span class="hljs-variable">$ENCODED_TOKEN</span><span class="hljs-string">&#x27;&quot;}}&#x27;</span>
+</code></pre>
+            <p>For more information, see the <a href="https://www.vaultproject.io/docs/commands">vault documentation</a> or <a href="https://learn.hashicorp.com/tutorials/vault/rekeying-and-rotating">rekeying and rotating</a>.</p>
+          </section>
+          <section id="section-css-admin-user">
+            <h3 id="css-admin-user">CSS admin user</h3>
+            <p>Change the CSS admin user's password using the MongoDB CLI in the CSS pod with the existing credentials, and then update the password in the <strong>ibm-edge-cssdb-server-auth</strong> secret:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">NEW_PASSWORD=&lt;your new password&gt;
+ADMIN_USER=$(kubectl get secret ibm-edge-auth -o jsonpath=<span class="hljs-string">&#x27;{.data.css-db-user}&#x27;</span> | base64 -d)
+ADMIN_PASSWORD=$(kubectl get secret ibm-edge-auth -o jsonpath=<span class="hljs-string">&#x27;{.data.css-db-pass}&#x27;</span> | base64 -d)
+kubectl <span class="hljs-built_in">exec</span> ibm-edge-cssdb-server-0 -- bash -c <span class="hljs-string">&quot;mongo admin -u <span class="hljs-variable">$ADMIN_USER</span> -p <span class="hljs-variable">$ADMIN_PASSWORD</span> \
+--eval &#x27;db.changeUserPassword(\&quot;<span class="hljs-variable">$ADMIN_USER</span>\&quot;, \&quot;<span class="hljs-variable">$NEW_PASSWORD</span>\&quot;)&#x27;&quot;</span>
+
+ENCODED_PASSWORD=$(<span class="hljs-built_in">printf</span> <span class="hljs-string">&quot;<span class="hljs-variable">$NEW_PASSWORD</span>&quot;</span> | base64)
+kubectl patch secret ibm-edge-cssdb-server-auth -p <span class="hljs-string">&#x27;{&quot;data&quot;: {&quot;pass&quot;: &quot;&#x27;</span><span class="hljs-variable">$ENCODED_PASSWORD</span><span class="hljs-string">&#x27;&quot;}}&#x27;</span>
+kubectl delete sts ibm-edge-cssdb-server
+kubectl delete deploy ibm-edge-css
+</code></pre>
+          </section>
+          <section id="section-agbot-token">
+            <h3 id="agbot-token">Agbot token</h3>
+            <p>You can change the token for the default Agbot in the <code>IBM</code> organization. To change the token, replace the value in the <strong>ibm-edge-auth</strong> secret, restart the agbot deployment, and reset the agbot id in the <strong>ibm-edge-config</strong>              configmap. Use the following commands:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">NEW_TOKEN=&lt;new-agbot-token&gt;
+ENCODED_TOKEN=$(<span class="hljs-built_in">printf</span> <span class="hljs-string">&quot;<span class="hljs-variable">$NEW_TOKEN</span>&quot;</span> | base64)
+kubectl patch secret ibm-edge-auth -p <span class="hljs-string">&#x27;{&quot;data&quot;: {&quot;agbot-token&quot;: &quot;&#x27;</span><span class="hljs-variable">$ENCODED_TOKEN</span><span class="hljs-string">&#x27;&quot;}}&#x27;</span>
+kubectl delete deploy ibm-edge-agbot
+kubectl patch configmap ibm-edge-config --<span class="hljs-built_in">type</span>=json -p=<span class="hljs-string">&#x27;[{&quot;op&quot;: &quot;remove&quot;, &quot;path&quot;: &quot;/data/agbot_id&quot;}]&#x27;</span>
+</code></pre>
+          </section>
+        </section>
+        <section id="section-node-exchange-token">
+          <h2 id="node-exchange-token">Node exchange token</h2>
+          <p>When an edge node is registered with the Exchange, by default the agent will generate a token for it. The token can be changed and then confirmed using <code>hzn</code> from the node:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange node settoken &lt;node name&gt; &lt;chosen token&gt;
+hzn exchange node confirm &lt;node name&gt; &lt;chosen token&gt;
+</code></pre>
+          <p>If needed, use <code>hzn exchange node list</code> to obtain the name of the node.</p>
+        </section>
+        <section id="section-complexity-guidelines-for-password-generation">
+          <h2 id="complexity-guidelines-for-password-generation">Complexity guidelines for password generation</h2>
+          <p id="complexity_guidelines"></p>
+          <p>When changing authentication in any of the above steps, choose passwords with sufficient complexity. The following are some suggestions for choosing a strong password:</p>
+          <ul>
+            <li>Make your passwords a minimum of 15 characters long. The longer a password is, the better.</li>
+            <li>Use password generation tools and password or secret managers.</li>
+          </ul>
+          <p>The <code>openssl</code> command is a useful tool for generating complex passwords:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">openssl rand -hex 30
+openssl rand -base64 30
+</code></pre></section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

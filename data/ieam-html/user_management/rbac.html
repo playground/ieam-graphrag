@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="IBM Edge Application Manager (IEAM) supports several roles. Your role determines the actions that you can perform.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Role-based access control</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="role-based-access-control" role="article">
+      <section id="section-role-based-access-control">
+        <h1 id="role-based-access-control">Role-based access control</h1>
+        <p id="rbac"></p>
+        <p>IBM Edge Application Manager (IEAM) supports several roles. Your role determines the actions that you can perform.</p>
+        <section id="section-organizations">
+          <h2 id="organizations">Organizations</h2>
+          <p id="orgs"></p>
+          <p>IEAM supports the general concept of multitenancy through organizations, where each tenant has their own organization. Organizations separate resources; therefore, users within each organization cannot create or modify resources in a different
+            organization. Furthermore, resources in an organization can be viewed only by users in that organization (unless the resources are marked as public). Resources that are marked as public are the only resources that can be viewed across organizations.</p>
+          <p>The IBM organization provides predefined services and patterns. Although the resources in that organization are public, it is not intended to hold all public content in the IEAM management hub.</p>
+          <p>By default, one organization is created during IEAM installation with a name that you choose. You can create additional organizations as needed. For more information about adding organizations to your management hub, see <a href="../admin/multi_tenancy.html">Multitenancy</a>.</p>
+        </section>
+        <section id="section-identities">
+          <h2 id="identities">Identities</h2>
+          <p id="ids"></p>
+          <p>There are four types of identities within IEAM:</p>
+          <ul>
+            <li>Identity Provider (IDP) users. These users are defined in your IDP and are mapped to internal regular exchange users when they log in to the organization in the IEAM console for the first time.</li>
+            <li>Exchange-only user: This user is an automatically created exchange root user. You cannot create other local exchange-only users. Instead, manage users in IDP and use these user credentials to authenticate to the IEAM console.</li>
+            <li>Exchange nodes (edge devices or edge clusters)</li>
+            <li>Exchange Agbots</li>
+          </ul>
+        </section>
+        <section id="section-role-based-access-control-rbac">
+          <h2 id="role-based-access-control-rbac">Role-Based Access Control (RBAC)</h2>
+          <p id="rbac_roles"></p>
+          <p>IEAM includes the following roles:</p>
+          <table>
+            <caption caption-side="top">Table 1. RBAC roles</caption>
+            <thead>
+              <tr>
+                <th><strong>Role</strong></th>
+                <th><strong>Access</strong></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>IDP user</td>
+                <td>Accesses IEAM console by using IDP authentication. These users are mapped to internal regular exchange users when they log in to the organization in the IEAM console for the first time. You can assign an IDP user the organization admin
+                  role by using the <code>ieam_users.sh</code> script from the ibm-eam-5.0.0-bundle.</td>
+              </tr>
+              <tr>
+                <td>Exchange root user</td>
+                <td>Has unlimited privilege in the exchange. This user is the default user on the system. This user is defined in the exchange config file and the user's password can be defined in the config file too. You can also disable this user in the
+                  config file.</td>
+              </tr>
+              <tr>
+                <td>Exchange org admin user</td>
+                <td>Has unlimited exchange privilege within the organization.</td>
+              </tr>
+              <tr>
+                <td>Exchange user</td>
+                <td>Can create exchange resources (nodes, services, patterns, policies) in the organization. Can update or delete resources owned by this user. Can read all services, patterns, and policies in the organization, and public services and patterns
+                  in other organizations. Can read nodes owned by this user.</td>
+              </tr>
+              <tr>
+                <td>Exchange nodes</td>
+                <td>Can read its own node in the exchange, and read all services, patterns, and policies in the organization, and public service and patterns in other organizations. These are the only credentials that should be saved in the edge node, because
+                  they have the minimum privilege necessary to operate the edge node.</td>
+              </tr>
+              <tr>
+                <td>Exchange Agbots</td>
+                <td>Agbots in the IBM organization can read all nodes, services, patterns, and policies in all organizations.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

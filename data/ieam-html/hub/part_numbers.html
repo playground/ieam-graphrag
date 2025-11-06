@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-08">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="{{ shortdesc }}">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>IEAM part numbers and licensing</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="ieam-part-numbers-and-licensing" role="article">
+      <section id="section-ieam-part-numbers-and-licensing">
+        <h1 id="ieam-part-numbers-and-licensing">IEAM part numbers and licensing</h1>
+        <p id="part_numbers"></p>
+        <p>Use this content to locate IBM Edge Application Manager (IEAM) part numbers and learn about licensing requirements.</p>
+        <!--Complete the following procedure to download your IEAM packages:
+
+1. Find your IBM Edge Application Manager (IEAM) part number.
+2. Go to the IBM Passport Advantage Online tab at [Passport Advantage](https://www.ibm.com/software/passportadvantage/) and log in with your IBM ID.
+2. Search for your files by using the part numbers that are listed in [IEAM packages and part numbers](#part_numbers_table):
+3. Download the files to a directory on your computer. -->
+        <section id="section-ieam-packages-and-part-numbers">
+          <h2 id="ieam-packages-and-part-numbers">IEAM packages and part numbers</h2>
+          <p id="part_numbers_table"></p>
+          <table>
+            <caption caption-side="top">Table 1. IEAM packages and part numbers</caption>
+            <thead>
+              <tr>
+                <th>Part description</th>
+                <th>Passport Advantage part number</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>IBM Edge Application Manager BASE Install License SW Subscription &amp; Support 12 Months</td>
+                <td>D0BKHZX</td>
+              </tr>
+              <tr>
+                <td>IBM Edge Application Manager BASE Install Annual SW Subscription and Support Renewal 12 Months</td>
+                <td>E0BKGZX</td>
+              </tr>
+              <tr>
+                <td>IBM Edge Application Manager BASE Install SW Subscription &amp; Support Reinstatement 12 Monthss</td>
+                <td>D0BKKZX</td>
+              </tr>
+              <tr>
+                <td>IBM Edge Application Manager BASE Install Monthly License</td>
+                <td>D0BKIZX</td>
+              </tr>
+              <tr>
+                <td>IBM Edge Application Manager BASE Install Subscription Licensee</td>
+                <td>D0BKJZX</td>
+              </tr>
+              <tr>
+                <td>IBM Edge Application Manager 100k Pack Install License SW Subscription &amp; Support 12 Months</td>
+                <td>D0BKCZX</td>
+              </tr>
+              <tr>
+                <td>IBM Edge Application Manager 100k Pack Install Annual SW Subscription and Support Renewal 12 Months</td>
+                <td>E0BKBZX</td>
+              </tr>
+              <tr>
+                <td>IBM Edge Application Manager 100k Pack Install SW Subscription &amp; Support Reinstatement 12 Months</td>
+                <td>D0BKFZX</td>
+              </tr>
+              <tr>
+                <td>IBM Edge Application Manager 100k Pack Install Monthly License</td>
+                <td>D0BKDZX</td>
+              </tr>
+              <tr>
+                <td>IBM Edge Application Manager 100k Pack Install Subscription License</td>
+                <td>D0BKEZX</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section id="section-licensing">
+          <h2 id="licensing">Licensing</h2>
+          <p id="licensing"></p>
+          <p>Licensing requirements are calculated based on the registered node total. On any system, which has installed the <strong>hzn</strong> CLI that has been configured to authenticate with your management hub, determine your registered node total:</p>
+          <pre class="codeblock"><code class="lang-bash hljs"> hzn exchange status | jq .numberOfNodes
+</code></pre>
+          <p>The output is an integer.</p>
+          <p><strong>Notes</strong>:</p>
+          <ol>
+            <li>Based on the number of nodes that are returned, you must have entitlement for the total number of nodes.</li>
+            <li>If you are running multiple management hubs, run the above command on each one and add the numbers of nodes returned to determine the total number of entitlements that are required.</li>
+          </ol>
+        </section>
+        <section id="section-license-reporting">
+          <h2 id="license-reporting">License Reporting</h2>
+          <p>IBM Edge Application Manager utilization is automatically calculated and uploaded periodically to a Usage Metering Service installed locally on your cluster. For more information about the Usage Metering Service including how to view current
+            usage, generating usage reports and more see the <a href="https://www.ibm.com/docs/en/SSRV9V_4.13.0/usage-metering-service/usage_metring_service.html">Usage Metering Service documentation</a>.</p>
+        </section>
+        <section id="section-viewing-license-usage-information">
+          <h2 id="viewing-license-usage-information">Viewing license usage information</h2>
+          <p>To view your IEAM license usage information, complete the following steps:</p>
+          <ol>
+            <li>
+              <p>Make sure that you are connected to your cluster as an administrator.</p>
+            </li>
+            <li>
+              <p>Set the CLI context to the namespace where is IEAM installed.</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl config set-context --current --namespace=&lt;namespace&gt;
+</code></pre>
+            </li>
+            <li>
+              <p>Get the hostname of the usage metering service by running the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl get configmap ibm-edge-hostname-cm -o jsonpath=<span class="hljs-string">&quot;{.data.hostname}&quot;</span> 
+</code></pre>
+            </li>
+            <li>
+              <p>Get the secret token for the usage metering service by running the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl get secret ibm-usage-metering-upload-token -o jsonpath={.data.token}  | base64 -d 
+</code></pre>
+            </li>
+            <li>
+              <p>To view the usage information, run one of the following commands, depending on your environment:</p>
+              <p><strong>Red Hat OpenShift Container Platform (uses Route)</strong></p>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -k --output snapshot.zip  --request GET \
+--url https://ibm-usage-metering-fetch-&amp;lt;hostname&gt;/api/v1/snapshot \
+--header <span class="hljs-string">&#x27;Authorization: Bearer &amp;lt;token&gt;&#x27;</span>
+</code></pre>
+              <p><strong>Other CNCF-certified Kubernetes environments (use Ingress)</strong></p>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -k --output snapshot.zip  --request GET \
+--url https://&amp;lt;hostname&gt;/edge-ums/api/v1/snapshot \
+--header <span class="hljs-string">&#x27;Authorization: Bearer &amp;lt;token&gt;&#x27;</span>
+</code></pre>
+              <p><em>hostname</em> is the hostname that you got in step 2.
+                <em>token</em> is the secret token that you got in step 3.</p>
+            </li>
+          </ol>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

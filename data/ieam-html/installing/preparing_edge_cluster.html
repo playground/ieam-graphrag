@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-12">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Perform the following tasks to install an edge cluster and prepare it for the IBM Edge Application Manager agent.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Preparing an edge cluster</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="preparing_edge_cluster" role="article">
+      <section id="section-preparing_edge_cluster">
+        <h1 id="preparing_edge_cluster">Preparing an edge cluster</h1>
+        <p>Perform the following tasks to install an edge cluster and prepare it for the IBM Edge Application Manager agent.</p>
+        <p>Install one of these edge clusters and prepare it for the IBM Edge Application Manager agent:</p>
+        <ul>
+          <li><a href="#preparing_edge_cluster">Preparing an edge cluster</a>
+            <ul>
+              <li><a href="#install_ocp_edge_cluster">Install an OCP edge cluster</a></li>
+              <li><a href="#install_k3s_edge_cluster">Install and configure a K3s edge cluster</a></li>
+              <li><a href="#install_microk8s_edge_cluster">Install and configure a MicroK8s edge cluster</a> (for development and test, not recommended for production)</li>
+              <li><a href="#whats-next">What's next</a></li>
+            </ul>
+          </li>
+        </ul>
+        <p class="note">For edge clusters, IBM only provides and has only tested AMD64/x86_64 and s390x as an edge cluster platform.</p>
+        <section id="section-install_ocp_edge_cluster">
+          <h2 id="install_ocp_edge_cluster">Install an OpenShift Container Platform edge cluster</h2>
+          <ol>
+            <li>
+              <p>Install OpenShift Container Platform by following the installation instructions in the <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.17" target="_blank" class="externalLink">OpenShift Container Platform Documentation </a>.
+                (IEAM only supports OpenShift Container Platform on AMD64 or x86_64 platforms.)</p>
+            </li>
+            <li>
+              <p>Install the Kubernetes CLI (<strong>kubectl</strong>), OpenShift Container Platform CLI (<strong>oc</strong>) and Docker on the admin host where you administer your OpenShift Container Platform edge cluster. This is the same host where you
+                run the agent installation script. For more information, see <a href="../cli/cloudctl_oc_cli.html">Installing kubectl and oc</a>.</p>
+            </li>
+          </ol>
+        </section>
+        <section id="section-install_k3s_edge_cluster">
+          <h2 id="install_k3s_edge_cluster">Install and configure a K3s edge cluster</h2>
+          <p>This content provides a summary of how to install K3s (rancher), a lightweight and small Kubernetes cluster, on Ubuntu Linux AMD64/x86_64. For more information, see the <a href="https://rancher.com/docs/k3s/latest/en/" target="_blank" class="externalLink">K3s documentation</a>.</p>
+          <p class="note">If installed, uninstall <code>kubectl</code> before completing the following steps.</p>
+          <ol>
+            <li>
+              <p>Either login as <strong>root</strong> or elevate to <strong>root</strong> with <code>sudo -i</code></p>
+            </li>
+            <li>
+              <p>The full hostname of your machine must contain at least two dots. Check the full hostname:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hostname
+</code></pre>
+              <p>If the full hostname of your machine contains fewer than two dots, change the hostname:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hostnamectl set-hostname &lt;your-new-hostname-with-2-dots&gt;
+</code></pre>
+              <p>If you need to update it (for example, from <code>k3s</code> to <code>k.3.s</code>), use the following pattern:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hostnamectl hostname k.3.s
+</code></pre>
+              <p>For more information, see <a href="https://github.com/rancher/k3s/issues/53" target="_blank" class="externalLink">github issue </a>.</p>
+            </li>
+            <li>
+              <p>Install K3s:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -sfL https://get.k3s.io | sh -
+</code></pre>
+            </li>
+            <li>
+              <p>Specify the image registry types: remote image registry or edge cluster local registry. The image registry is the location of the agent image and agent cronjob image. For more information about how to choose the image registry, see the following
+                sections.</p>
+            </li>
+          </ol>
+          <ul>
+            <li><a href="#remote-image-registry">Remote image registry</a></li>
+            <li><a href="#k3s-local-image-registry-setup">Setup edge cluster local image registry for K3s</a></li>
+          </ul>
+          <section id="section-remote-image-registry">
+            <h3 id="remote-image-registry">Remote image registry</h3>
+            <p>Set the <code>USE_EDGE_CLUSTER_REGISTRY</code> environment variable to <code>false</code> to make the <code>agent-install.sh</code> script use a remote image registry. You must set the following environment variables if you use a remote image
+              registry:</p>
+            <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> USE_EDGE_CLUSTER_REGISTRY=<span class="hljs-literal">false</span>
+<span class="hljs-built_in">export</span> EDGE_CLUSTER_REGISTRY_USERNAME=&lt;remote-image-registry-username&gt;
+<span class="hljs-built_in">export</span> EDGE_CLUSTER_REGISTRY_TOKEN=&lt;remote-image-registry-password&gt;
+<span class="hljs-built_in">export</span> IMAGE_ON_EDGE_CLUSTER_REGISTRY=&lt;remote-image-registry-host&gt;/&lt;repository-name&gt;/amd64_anax_k8s
+or
+<span class="hljs-built_in">export</span> IMAGE_ON_EDGE_CLUSTER_REGISTRY=&lt;remote-image-registry-host&gt;/&lt;repository-name&gt;/s390x_anax_k8s
+</code></pre>
+          </section>
+          <section id="section-k3s-local-image-registry-setup">
+            <h3 id="k3s-local-image-registry-setup">Setup edge cluster local image registry for K3s</h3>
+            <p class="note">If you use a remote image registry, you can skip this section.</p>
+            <ol>
+              <li>
+                <p>Create the K3s image registry service:</p>
+                <ol>
+                  <li>
+                    <p>Set <code>USE_EDGE_CLUSTER_REGISTRY</code> environment variable to <code>true</code> to make the <code>agent-install.sh</code> script use a local image registry</p>
+                    <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> USE_EDGE_CLUSTER_REGISTRY=<span class="hljs-literal">true</span>
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Create a file called <strong>k3s-persistent-claim.yml</strong> that contains the following content:</p>
+                    <pre class="codeblock"><code class="lang-yaml hljs"><span class="hljs-attr">apiVersion:</span> <span class="hljs-string">v1</span>
+<span class="hljs-attr">kind:</span> <span class="hljs-string">PersistentVolumeClaim</span>
+<span class="hljs-attr">metadata:</span>
+<span class="hljs-attr">name:</span> <span class="hljs-string">docker-registry-pvc</span>
+<span class="hljs-attr">spec:</span>
+<span class="hljs-attr">storageClassName:</span> <span class="hljs-string">&quot;local-path&quot;</span>
+<span class="hljs-attr">accessModes:</span>
+   <span class="hljs-bullet">-</span> <span class="hljs-string">ReadWriteOnce</span>
+<span class="hljs-attr">resources:</span>
+   <span class="hljs-attr">requests:</span>
+      <span class="hljs-attr">storage:</span> <span class="hljs-string">10Gi</span>
+</code></pre>
+                    <p>Alternatively, you can download the YAML from the raw.githubusercontent.com server:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">curl -sSLO https://raw.githubusercontent.com/open-horizon/open-horizon.github.io/master/docs/installing/k3s-persistent-claim.yaml
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Create the persistent volume claim (PVC):</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">kubectl apply -f k3s-persistent-claim.yml
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Verify that the PVC exists and that it is in &quot;Pending&quot; status</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">kubectl get pvc
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Create a file called <strong>k3s-registry-deployment.yml</strong> that contains the following content:</p>
+                    <pre class="codeblock"><code class="lang-yaml hljs"><span class="hljs-attr">apiVersion:</span> <span class="hljs-string">apps/v1</span>
+<span class="hljs-attr">kind:</span> <span class="hljs-string">Deployment</span>
+<span class="hljs-attr">metadata:</span>
+<span class="hljs-attr">name:</span> <span class="hljs-string">docker-registry</span>
+<span class="hljs-attr">labels:</span>
+   <span class="hljs-attr">app:</span> <span class="hljs-string">docker-registry</span>
+<span class="hljs-attr">spec:</span>
+<span class="hljs-attr">replicas:</span> <span class="hljs-number">1</span>
+<span class="hljs-attr">selector:</span>
+   <span class="hljs-attr">matchLabels:</span>
+      <span class="hljs-attr">app:</span> <span class="hljs-string">docker-registry</span>
+<span class="hljs-attr">template:</span>
+   <span class="hljs-attr">metadata:</span>
+      <span class="hljs-attr">labels:</span>
+      <span class="hljs-attr">app:</span> <span class="hljs-string">docker-registry</span>
+   <span class="hljs-attr">spec:</span>
+      <span class="hljs-attr">volumes:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">registry-pvc-storage</span>
+      <span class="hljs-attr">persistentVolumeClaim:</span>
+         <span class="hljs-attr">claimName:</span> <span class="hljs-string">docker-registry-pvc</span>
+      <span class="hljs-attr">containers:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">docker-registry</span>
+      <span class="hljs-attr">image:</span> <span class="hljs-string">registry</span>
+      <span class="hljs-attr">ports:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">containerPort:</span> <span class="hljs-number">5000</span>
+      <span class="hljs-attr">volumeMounts:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">registry-pvc-storage</span>
+         <span class="hljs-attr">mountPath:</span> <span class="hljs-string">/var/lib/registry</span>
+<span class="hljs-meta">---</span>
+<span class="hljs-attr">apiVersion:</span> <span class="hljs-string">v1</span>
+<span class="hljs-attr">kind:</span> <span class="hljs-string">Service</span>
+<span class="hljs-attr">metadata:</span>
+<span class="hljs-attr">name:</span> <span class="hljs-string">docker-registry-service</span>
+<span class="hljs-attr">spec:</span>
+<span class="hljs-attr">selector:</span>
+   <span class="hljs-attr">app:</span> <span class="hljs-string">docker-registry</span>
+<span class="hljs-attr">type:</span> <span class="hljs-string">NodePort</span>
+<span class="hljs-attr">ports:</span>
+   <span class="hljs-bullet">-</span> <span class="hljs-attr">protocol:</span> <span class="hljs-string">TCP</span>
+      <span class="hljs-attr">port:</span> <span class="hljs-number">5000</span>
+</code></pre>
+                    <p>Alternatively, you can download the YAML from the raw.githubusercontent.com server:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">curl -sSLO https://raw.githubusercontent.com/open-horizon/open-horizon.github.io/master/docs/installing/k3s-registry-deployment.yaml
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Create the registry deployment and service:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">kubectl apply -f k3s-registry-deployment.yml
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Verify that the service was created:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">kubectl get deployment
+kubectl get service
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Define the registry endpoint:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> REGISTRY_ENDPOINT=$(kubectl get service docker-registry-service | grep docker-registry-service | awk <span class="hljs-string">&#x27;{print $3;}&#x27;</span>):5000
+cat &lt;&lt; <span class="hljs-string">EOF &gt;&gt; /etc/rancher/k3s/registries.yaml
+mirrors:
+&quot;$REGISTRY_ENDPOINT&quot;:
+   endpoint:
+      - &quot;http://$REGISTRY_ENDPOINT&quot;
+EOF</span>
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Restart K3s to apply the change that you made to <strong>/etc/rancher/k3s/registries.yaml</strong>:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">systemctl restart k3s
+</code></pre>
+                  </li>
+                </ol>
+              </li>
+              <li>
+                <p>Define this registry to Docker as an insecure registry:</p>
+                <ol>
+                  <li>
+                    <p>Install Docker:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">curl -fsSL get.docker.com | sh
+</code></pre>
+                    <p>To check if Docker is already installed, run this command: <code>docker --version</code></p>
+                  </li>
+                  <li>
+                    <p>Create or add to <strong>/etc/docker/daemon.json</strong> (replacing <code>&lt;registry-endpoint&gt;</code> with the value of the <code>$REGISTRY_ENDPOINT</code> environment variable you obtained in a previous step).</p>
+                    <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+   <span class="hljs-attr">&quot;insecure-registries&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span> <span class="hljs-string">&quot;&lt;registry-endpoint&gt;&quot;</span> <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Restart Docker to pick up the change:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">systemctl restart docker
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Install <code>jq</code>:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">apt-get -y install jq
+</code></pre>
+                  </li>
+                </ol>
+              </li>
+            </ol>
+          </section>
+        </section>
+        <section id="section-install_microk8s_edge_cluster">
+          <h2 id="install_microk8s_edge_cluster">Install and configure a MicroK8s edge cluster</h2>
+          <p>This content provides a summary of how to install MicroK8s, a lightweight and small Kubernetes cluster, on Ubuntu Linux AMD64/x86_64. (For more detailed instructions, see the <a href="https://microk8s.io/docs">MicroK8s documentation</a>.)</p>
+          <p class="note">This type of edge cluster is meant for development and test because a single worker node Kubernetes cluster does not provide scalability or high availability.</p>
+          <ol>
+            <li>
+              <p>Install MicroK8s:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo snap install microk8s --classic --channel=stable
+</code></pre>
+            </li>
+            <li>
+              <p>If you are not running as <strong>root</strong>, add your user to the <strong>microk8s</strong> group:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo usermod -a -G microk8s <span class="hljs-variable">$USER</span>
+sudo chown -f -R <span class="hljs-variable">$USER</span> ~/.kube
+su - <span class="hljs-variable">$USER</span>   <span class="hljs-comment"># create new session for group update to take place</span>
+</code></pre>
+            </li>
+            <li>
+              <p>Enable dns and storage modules in the <strong>microk8s</strong> group:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">microk8s.enable dns
+microk8s.enable hostpath-storage
+</code></pre>
+              <p class="note">MicroK8s uses <code>8.8.8.8</code> and <code>8.8.4.4</code> as upstream name servers by default. If these name servers cannot resolve the management hub hostname, you must change the name servers that MicroK8s is using:</p>
+              <ol>
+                <li>
+                  <p>Retrieve the list of upstream name servers in <code>/etc/resolv.conf</code> or <code>/run/systemd/resolve/resolv.conf</code>.</p>
+                </li>
+                <li>
+                  <p>Edit <code>coredns</code> configmap in the <code>kube-system</code> namespace. Replace all references to the defaults (8.8.8.8 and 8.8.4.4) with upstream nameservers.</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">microk8s.kubectl edit -n kube-system cm/coredns
+</code></pre>
+                </li>
+                <li>
+                  <p>For more information about Kubernetes DNS, see the <a href="https://kubernetes.io/docs/tasks/administer-cluster/dns-custom-nameservers/">Kubernetes documentation</a>.</p>
+                </li>
+              </ol>
+            </li>
+            <li>
+              <p>Check the status:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">microk8s.status --wait-ready
+</code></pre>
+            </li>
+            <li>
+              <p>The MicroK8s kubectl command is called <strong>microk8s.kubectl</strong> to prevent conflicts with an already installed <strong>kubectl</strong> command. Assuming that <strong>kubectl</strong> is not installed, add this alias for <strong>microk8s.kubectl</strong>:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;alias kubectl=microk8s.kubectl&#x27;</span> &gt;&gt; ~/.bash_aliases
+<span class="hljs-built_in">source</span> ~/.bash_aliases
+</code></pre>
+            </li>
+            <li>
+              <p>Specify the type of image registry that you want to use: remote image registry or edge cluster local registry. The image registry is the location of the agent image and agent cronjob image. For more information about how to choose the image
+                registry, see the following sections.</p>
+            </li>
+          </ol>
+          <ul>
+            <li><a href="#remote-image-registry">Remote image registry</a></li>
+            <li><a href="#microk8s-local-image-registry-setup">Setup edge cluster local image registry for MicroK8s</a></li>
+          </ul>
+          <section id="section-microk8s-local-image-registry-setup">
+            <h3 id="microk8s-local-image-registry-setup">Setup edge cluster local image registry for MicroK8s</h3>
+            <p class="note">If you use a remote image registry, you can skip this section.</p>
+            <p>Enable the container registry and configure Docker to tolerate the insecure registry:</p>
+            <ol>
+              <li>
+                <p>Enable the container registry:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">microk8s.enable registry
+<span class="hljs-built_in">export</span> REGISTRY_ENDPOINT=localhost:32000
+<span class="hljs-built_in">export</span> REGISTRY_IP_ENDPOINT=$(kubectl get service registry -n container-registry | grep registry | awk <span class="hljs-string">&#x27;{print $3;}&#x27;</span>):5000
+</code></pre>
+              </li>
+              <li>
+                <p>Install Docker:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">curl -fsSL get.docker.com | sh
+</code></pre>
+                <p>To check if Docker is already installed, run this command: <code>docker --version</code></p>
+              </li>
+              <li>
+                <p>Define this registry as insecure to Docker by completing the following steps in <strong>/etc/docker/daemon.json</strong>:</p>
+                <ol>
+                  <li>
+                    <p>Replace <code>&lt;registry-endpoint&gt;</code> with the <code>$REGISTRY_ENDPOINT</code> environment variable value that you got in step 1.</p>
+                  </li>
+                  <li>
+                    <p>Replace <code>&lt;registry-ip-endpoint&gt;</code> with the value of the <code>$REGISTRY_IP_ENDPOINT</code> environment variable value that you got in step 1. You might need to create <strong>/etc/docker/daemon.json</strong> if it doesn't
+                      exist already</p>
+                  </li>
+                </ol>
+                <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+   <span class="hljs-attr">&quot;insecure-registries&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span> <span class="hljs-string">&quot;&lt;registry-endpoint&gt;&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;&lt;registry-ip-endpoint&gt;&quot;</span> <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Restart Docker to apply the changes that you made to <strong>/etc/docker/daemon.json</strong>:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">systemctl restart docker
+</code></pre>
+              </li>
+            </ol>
+          </section>
+        </section>
+        <section id="section-whats-next">
+          <h2 id="whats-next">What's next</h2>
+          <ul>
+            <li><a href="edge_cluster_agent.html">Installing the agent</a></li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

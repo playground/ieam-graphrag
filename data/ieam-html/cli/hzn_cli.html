@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-07-16">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="The hzn command is the IEAM command line interface. When you install the IEAM agent software on an edge node, the hzn CLI is automatically installed. But you can also install the hzn CLI without the agent. For example, an edge administrator might want to query the IEAM exchange or an edge developer might want to test with hzn commands, without the full agent.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Installing the hzn CLI</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="using_hzn_cli" role="article">
+      <section id="section-using_hzn_cli">
+        <h1 id="using_hzn_cli">Installing the hzn CLI</h1>
+        <p>The <code>hzn</code> command is the IEAM command line interface. When you install the IEAM agent software on an edge node, the <code>hzn</code> CLI is automatically installed. But you can also install the <code>hzn</code> CLI without the agent.
+          For example, an edge administrator might want to query the IEAM exchange or an edge developer might want to test with <code>hzn</code> commands, without the full agent.</p>
+        <ol>
+          <li>
+            <p>Get the <code>horizon-cli</code> package. Depending on what your organization did in the <a href="../hub/gather_files.html">Gather edge node files</a> step, you can get the <code>horizon-cli</code> package from CSS or from the <code>agentInstallFiles-&lt;edge-node-type&gt;.tar.gz</code>              tar file:</p>
+            <ul>
+              <li>
+                <p>Get the <code>horizon-cli</code> package from CSS:</p>
+                <ul>
+                  <li>
+                    <p>If you do not already have an API key, create one by following the steps in <a href="../hub/creating-api-keys.html">Creating API keys</a>. To set the environment variables, see <a href="../hub/prepare_for_edge_nodes.html">Prepare for setting up edge nodes</a>:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> HZN_EXCHANGE_USER_AUTH=apikey:&lt;api-key&gt;
+<span class="hljs-built_in">export</span> HZN_ORG_ID=&lt;your-exchange-organization&gt;
+<span class="hljs-built_in">export</span> HZN_FSS_CSSURL=https://&lt;ieam-hostname&gt;/edge-css/
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Set <code>HOST_TYPE</code> to one of these values that matches the type of host you are installing the <code>horizon-cli</code> package on:</p>
+                  </li>
+                  <li>
+                    <p>linux-deb-amd64</p>
+                  </li>
+                  <li>
+                    <p>linux-deb-arm64</p>
+                  </li>
+                  <li>
+                    <p>linux-deb-armhf</p>
+                  </li>
+                  <li>
+                    <p>linux-rpm-x86_64</p>
+                  </li>
+                  <li>
+                    <p>linux-rpm-ppc64le</p>
+                  </li>
+                  <li>
+                    <p>macos-pkg-x86_64</p>
+                  </li>
+                  <li>
+                    <p>macos-pkg-arm64</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">HOST_TYPE=&lt;host-type&gt;
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Download the certificate, config file, and the tar file containing the <code>horizon-cli</code> package from CSS:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">curl -sSL -w <span class="hljs-string">&quot;%{http_code}&quot;</span> -u <span class="hljs-string">&quot;<span class="hljs-variable">$HZN_ORG_ID</span>/<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>&quot;</span> -k -o agent-install.crt <span class="hljs-variable">$HZN_FSS_CSSURL</span>/api/v1/objects/IBM/agent_files/agent-install.crt/data
+curl -sSL -w <span class="hljs-string">&quot;%{http_code}&quot;</span> -u <span class="hljs-string">&quot;<span class="hljs-variable">$HZN_ORG_ID</span>/<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>&quot;</span> --cacert agent-install.crt -o agent-install.cfg <span class="hljs-variable">$HZN_FSS_CSSURL</span>/api/v1/objects/IBM/agent_files/agent-install.cfg/data
+curl -sSL -w <span class="hljs-string">&quot;%{http_code}&quot;</span> -u <span class="hljs-string">&quot;<span class="hljs-variable">$HZN_ORG_ID</span>/<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>&quot;</span> --cacert agent-install.crt -o horizon-agent-<span class="hljs-variable">$HOST_TYPE</span>.tar.gz <span class="hljs-variable">$HZN_FSS_CSSURL</span>/api/v1/objects/IBM/agent_files/horizon-agent-<span class="hljs-variable">$HOST_TYPE</span>.tar.gz/data
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Extract the <code>horizon-cli</code> package from its tar file:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">rm -f horizon-cli*   <span class="hljs-comment"># remove any previous versions</span>
+tar -zxvf horizon-agent-<span class="hljs-variable">$HOST_TYPE</span>.tar.gz
+</code></pre>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <p>Alternatively, get the <code>horizon-cli</code> package from the <code>agentInstallFiles-&lt;edge-node-type&gt;.tar.gz</code> tar file:</p>
+                <ul>
+                  <li>
+                    <p>Get the <code>agentInstallFiles-&lt;edge-node-type&gt;.tar.gz</code> file from your management hub administrator, where <code>&lt;edge-node-type&gt;</code> matches the host you are installing <code>horizon-cli</code> on. Copy this
+                      file to this host.</p>
+                  </li>
+                  <li>
+                    <p>Unpack the tar file:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">tar -zxvf agentInstallFiles-&lt;edge-device-type&gt;.tar.gz
+</code></pre>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <p>Copy agent install configuration files</p>
+            <ul>
+              <li>Create the following directories if they don't already exist: <code>/etc/horizon</code> and <code>/etc/default/horizon</code>:</li>
+            </ul>
+            <pre class="codeblock"><code class="lang-bash hljs">sudo cp agent-install.cfg /etc/default/horizon
+sudo cp agent-install.crt /etc/horizon
+sudo sh -c <span class="hljs-string">&quot;echo &#x27;HZN_MGMT_HUB_CERT_PATH=/etc/horizon/agent-install.crt&#x27; &gt;&gt; /etc/default/horizon&quot;</span>
+</code></pre>
+          </li>
+          <li>
+            <p>Install the <code>horizon-cli</code> package:</p>
+            <ul>
+              <li>
+                <p>Confirm that the package version is the same as the device agent listed in <a href="../getting_started/components.html">Components</a>.</p>
+              </li>
+              <li>
+                <p>On a debian-based distro:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">sudo apt update &amp;&amp; sudo apt install ./horizon-cli*.deb
+</code></pre>
+              </li>
+              <li>
+                <p>On a RPM-based distro:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">sudo yum install ./horizon-cli*.rpm
+</code></pre>
+              </li>
+              <li>
+                <p>On macOS:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain horizon-cli.crt
+sudo installer -pkg horizon-cli-*.pkg -target /
+pkgutil --pkg-info com.github.open-horizon.pkg.horizon-cli   <span class="hljs-comment"># confirm version installed</span>
+</code></pre>
+              </li>
+            </ul>
+          </li>
+        </ol>
+        <section id="section-uninstalling-the-hzn-cli">
+          <h2 id="uninstalling-the-hzn-cli">Uninstalling the hzn CLI</h2>
+          <p>If you want to remove the <code>horizon-cli</code> package from a host:</p>
+          <ul>
+            <li>
+              <p>Uninstall <code>horizon-cli</code> from a debian-based distro:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo apt-get remove horizon-cli
+</code></pre>
+            </li>
+            <li>
+              <p>Uninstall <code>horizon-cli</code> from an RPM-based distro:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo yum remove horizon-cli
+</code></pre>
+            </li>
+            <li>
+              <p>Or uninstall <code>horizon-cli</code> from macOS:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo horizon-cli-uninstall.sh
+</code></pre>
+            </li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

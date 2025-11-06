@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="You must use API keys to authenticate requests to the Open Horizon hzn CLI and the IEAM API. API keys are not required to authenticate to IEAM console. Instead, you use your OAuth credentials.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Managing API keys</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="managing-api-keys" role="article">
+      <section id="section-managing-api-keys">
+        <h1 id="managing-api-keys">Managing API keys</h1>
+        <p>You must use API keys to authenticate requests to the Open Horizon <code>hzn</code> CLI and the IEAM API. API keys are not required to authenticate to IEAM console. Instead, you use your OAuth credentials.</p>
+        <p>To get an API key, you must create one in the IEAM console. For more information, see <a href="creating-api-keys.html">Creating API keys</a>.</p>
+        <p>When you need to authenticate on the <code>hzn</code> CLI, you can export the values of your exchange organization and your API key as variables. See the following example:</p>
+        <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> HZN_EXCHANGE_USER_AUTH=apikey:&lt;api-key&gt;
+<span class="hljs-built_in">export</span> HZN_ORG_ID=&lt;your-exchange-organization&gt;
+hzn exchange status
+</code></pre>
+        <p>Alternatively, you can provide the credentials when you run the <code>hzn</code> CLI command. See the following example:</p>
+        <pre class="codeblock"><code class="lang-bash hljs">hzn exchange status -o &lt;your-exchange-organization&gt; -u apikey:&lt;your-api-key&gt;
+</code></pre>
+        <ul>
+          <li><a href="creating-api-keys.html">Creating API keys</a></li>
+          <li><a href="deleting-api-keys.html">Deleting API keys</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

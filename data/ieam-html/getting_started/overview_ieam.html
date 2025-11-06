@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-05">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="IBM Edge Application Manager (IEAM) provides you with edge computing features to help you manage and deploy workloads from a management hub cluster to edge devices and remote instances of OpenShift Container Platform or other Kubernetes environments. IEAM supports all Kubernetes environments that are certified as part of the Cloud Native Computing Foundation (CNCF) Certified Kubernetes Conformance program, including IBM Cloud ROKS, K3s, and AWS EKS.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Overview of IBM Edge Application Manager</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="overviewofedge" role="article">
+      <section id="section-overviewofedge">
+        <h1 id="overviewofedge">Overview of IBM Edge Application Manager</h1>
+        <p>IBM Edge Application Manager (IEAM) provides you with edge computing features to help you manage and deploy workloads from a management hub cluster to edge devices and remote instances of OpenShift Container Platform or other Kubernetes environments.
+          IEAM supports all Kubernetes environments that are certified as part of the <a href="https://www.cncf.io/certification/software-conformance/">Cloud Native Computing Foundation (CNCF) Certified Kubernetes Conformance program</a>, including IBM
+          Cloud ROKS, K3s, and AWS EKS.</p>
+        <section id="section-architecture">
+          <h2 id="architecture">Architecture</h2>
+          <p>The goal of edge computing is to harness the disciplines that have been created for hybrid cloud computing to support remote operations of edge computing facilities. IEAM is designed for that purpose.</p>
+          <p>The deployment of IEAM includes the management hub that runs in an instance of Kubernetes that is installed in your data center. The management hub is where the management of all of your remote edge nodes (edge devices and edge clusters) occurs.</p>
+          <p>These edge nodes can be installed in remote on-premises locations to make your application workloads local to where your critical business operations physically occur, such as at your factories, warehouses, retail outlets, distribution centers,
+            and more.</p>
+          <p>The following diagram depicts the high-level topology for a typical edge computing setup:</p>
+          <p><img src="../images/edge/01_OH_overview.svg" alt="IEAM overview" title="IEAM overview" style="margin: 3%"></p>
+          <p>The IEAM management hub is designed specifically for edge node management to minimize deployment risks and to manage the service software lifecycle on edge nodes fully autonomously. A Cloud installer installs and manages the IEAM management
+            hub components. Software developers develop and publish edge services to the management hub. Administrators define the deployment policies that control where edge services are deployed. IEAM handles everything else.</p>
+        </section>
+      </section>
+      <section id="section-components">
+        <h1 id="components">Components</h1>
+        <p>For more information about components that are bundled with IEAM, see <a href="components.html">Components</a>.</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

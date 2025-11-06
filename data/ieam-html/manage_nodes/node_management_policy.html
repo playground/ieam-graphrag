@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-07-18">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="The IBM Edge Application Manager policy based, autonomous node management capability is described here.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Node management policy</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="nmp-policy" role="article">
+      <section id="section-nmp-policy">
+        <h1 id="nmp-policy">Node management policy</h1>
+        <section id="section-nmp-overview">
+          <h2 id="nmp-overview">Overview</h2>
+          <p>The IBM Edge Application Manager policy based, autonomous node management capability is described <a href="./node_management_overview.html">here</a>.</p>
+          <p>A Node Management Policy (NMP) is used to define management jobs that run autonomously on the Agent. Once a NMP is added to the Exchange, all of the nodes registered with the Exchange will check to see if they are compatible, and if so, carry
+            out the job(s) defined in the NMP. A NMP operates very similarly to a deployment policy, defined <a href="./deployment_policy.html">here</a>, with the main difference being that a NMP is used to carry out jobs that manage the node in some
+            way. For example, a NMP can be used to automatically upgrade the agent software. Another key difference between a deployment policy and a NMP is that the NMP can specify pattern(s) instead of only properties and constraints. However, patterns
+            are mutually exclusive with properties and constraints.</p>
+          <p>Use the <code>hzn exchange nmp new</code> command to generate an empty NMP.</p>
+        </section>
+        <section id="section-nmp-definition">
+          <h2 id="nmp-definition">Definition</h2>
+          <p>Following are the fields in the JSON representation of a NMP:</p>
+          <ul>
+            <li><code>label</code>: A short description of the node management policy suitable to be displayed in a UI.</li>
+            <li><code>description</code>: A longer description of the node management policy.</li>
+            <li><code>constraints</code>: Policy constraints as described <a href="./properties_and_constraints.html">here</a> which refer to node policy properties.</li>
+            <li><code>properties</code>: Policy properties as described <a href="./properties_and_constraints.html">here</a> which a node policy constraint can refer to.</li>
+            <li><code>patterns</code>: A list of patterns that this policy is compatible with. This field is mutually exclusive with the properties and constraints fields.</li>
+            <li><code>enabled</code>: A Boolean to indicate whether this NMP can be deployed to nodes or not.</li>
+            <li><code>start</code>: A RFC3339 formatted timestamp for when the NMP should run on compatible nodes. The value &quot;now&quot; can be specified to indicate that the NMP should run immediately.</li>
+            <li><code>startWindow</code>: A value (in seconds) used to randomize the NMP start time in order to reduce the number of nodes running the same NMP simultaneously. The NMP will start within <code>start</code> + <code>startWindow</code> seconds.
+              For 1000's of agents, it is recommended a startWindow of an hour or more (3600 seconds) be used.</li>
+            <li><code>agentUpgradePolicy</code>: A JSON structure to define an automatic agent upgrade job.
+              <ul>
+                <li><code>manifest</code>: The name of a manifest that exists in the Management Hub that describes the packages and versions that will be installed. Manifests are described in more detail <a href="./agentfile_manifest.html">here</a></li>
+                <li><code>allowDowngrade</code>: A Boolean to indicate whether this upgrade job can perform a downgrade to a previous version.</li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+        <section id="section-example" nmp-example>
+          <h2 id="example">Example</h2>
+          <p>The following is an example of a NMP json file. In this example, the properties and constraints are being used to specify deployment, so the patterns field is omitted. This NMP will run on the next node heartbeat since the start field is set
+            to &quot;now&quot; and it has been enabled. The job being performed in this NMP is an automatic agent upgrade job, so a manifest has been specified in the <code>agentUpgradePolicy</code> field. This manifest should contain the software, certificate,
+            and / or config files and versions that the agent will be upgraded to. In this case, if any of the versions specified in the manifest are lower than currently installed, they will be skipped since the <code>allowDowngrade</code> field is set
+            to false.</p>
+          <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Sample NMP&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;A sample description of the NMP&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;constraints&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-string">&quot;myproperty == myvalue&quot;</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;myproperty&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;myvalue&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;enabled&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;start&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;now&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;startWindow&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">300</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;agentUpgradePolicy&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;manifest&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;sample_manifest&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;allowDowngrade&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">false</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+        </section>
+        <section id="section-adding-a-nmp-to-the-exchange" nmp-mgmthub>
+          <h2 id="adding-a-nmp-to-the-exchange">Adding a NMP to the Exchange</h2>
+          <p>Adding a NMP to the Management Hub can only be performed by the <strong>org admin</strong> or root user.</p>
+          <p>Once the json file obtained by running <code>hzn exchange nmp new</code> is filled out, adding the file to the Exchange can be performed by running the following command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange nmp add &amp;lt;nmp-name&gt; --json-file &amp;lt;path-to-nmp&gt;
+</code></pre>
+          <section id="section-required-flags">
+            <h3 id="required-flags">Required flags</h3>
+            <ul>
+              <li><code>--json-file, -f</code>: The path that contains the NMP json.</li>
+            </ul>
+          </section>
+          <section id="section-optional-flags">
+            <h3 id="optional-flags">Optional Flags</h3>
+            <ul>
+              <li>
+                <p><code>--no-constraints</code>: This flag must be specified if the patterns field is omitted and the constraints field is omitted. By specifying this flag, the user is verifying that this NMP should apply to all nodes that also omitted
+                  constraints in their node policy, as well as the nodes who have constraints that match this NMP's properties.</p>
+              </li>
+              <li>
+                <p><code>--applies-to</code>: This flag will output a list of nodes that are compatible with this NMP. If the <code>--dry-run</code> flag is also specified, the NMP will not be added to the Exchange - this is useful when checking the compatiility
+                  of a NMP without the risk of deploying to unintended nodes.</p>
+              </li>
+            </ul>
+          </section>
+        </section>
+        <section id="section-listing-nmps-currently-stored-in-the-exchange" npm-list>
+          <h2 id="listing-nmps-currently-stored-in-the-exchange">Listing NMPs currently stored in the Exchange</h2>
+          <p>To list all the NMPs that exist in the Exchange, use the following command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange nmp list [&amp;lt;nmp-name&gt;]
+</code></pre>
+          <p>The <code>nmp-name</code> argument is optional and lets the user list a single NMP. This is useful when used with the <code>--long</code> flag.</p>
+          <section id="section-optional-flags-2">
+            <h3 id="optional-flags-2">Optional flags</h3>
+            <ul>
+              <li><code>--long, -l</code>: List the contents of the NMP specified with the <code>nmp-name</code> argument, or all the NMPs, if <code>nmp-name</code> is omitted.</li>
+              <li><code>--nodes</code>: Return a list of compatible nodes for the NMP specified with the <code>nmp-name</code> argument, or a map of all NMPs stored in the Exchange with their corresponding compatible node lists, if <code>nmp-name</code> is
+                omitted.</li>
+            </ul>
+          </section>
+        </section>
+        <section id="section-removing-a-nmp-from-the-exchange" npm-remove>
+          <h2 id="removing-a-nmp-from-the-exchange">Removing a NMP from the Exchange</h2>
+          <p>Removing a NMP from the Exchange can only be performed by the <strong>org admin</strong> or root user.</p>
+          <p>To remove a NMP from the Exchange, use the following command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange nmp remove &amp;lt;nmp-name&gt;
+</code></pre>
+          <section id="section-optional-flags-3">
+            <h3 id="optional-flags-3">Optional flags</h3>
+            <ul>
+              <li><code>--force, -f</code>: Use this flag to skip the 'Are you sure prompt?'</li>
+            </ul>
+          </section>
+        </section>
+        <section id="section-enabling-and-disabling-nmps-currently-stored-in-the-exchange" nmp-enable>
+          <h2 id="enabling-and-disabling-nmps-currently-stored-in-the-exchange">Enabling and Disabling NMP's currently stored in the Exchange</h2>
+          <p>Enabling and disabling a NMP stored in the Exchange can only be performed by the <strong>org admin</strong> or root user.</p>
+          <p>To enable a NMP that exist in the Exchange, use the following command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange nmp <span class="hljs-built_in">enable</span> &amp;lt;nmp_name&gt;
+</code></pre>
+          <section id="section-optional-flags-4">
+            <h3 id="optional-flags-4">Optional flags</h3>
+            <ul>
+              <li><code>--start-time, -s</code>: Set a new start time for the enabled NMP.</li>
+              <li><code>--start-window, -w</code>: Set a new start window for the enabled NMP.</li>
+            </ul>
+            <p>To disable a NMP that exists in the Exchange, use the following command:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn exchange nmp <span class="hljs-built_in">disable</span> &amp;lt;nmp_name&gt;
+</code></pre></section>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

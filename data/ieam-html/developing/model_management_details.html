@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-12">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="This example helps you learn how to develop an IBM Edge Application Manager service that uses the model management system (MMS). You can use this system to deploy and update the learning machine models that are used by edge services that run on your edge nodes.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Model Management Details</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="model_management_details" role="article">
+      <section id="section-model_management_details">
+        <h1 id="model_management_details">Model Management Details</h1>
+        <p>The model management system (MMS) eases the burden of Artificial Intelligence (AI) model management for cognitive services that run on edge nodes. The MMS can also be used to deliver other data file types to edge nodes. The MMS facilitates the
+          storage, delivery, and security of models, data, and other metadata packages needed by edge services. This enables edge nodes to easily send and receive models and metadata to and from the cloud.</p>
+        <p>The MMS runs in the IBM Edge Application Manager (IEAM) hub and on edge nodes. The Cloud Sync Service(CSS), delivers models, metadata, or data to specific nodes or groups of nodes within an organization. After the objects are delivered to the
+          edge nodes, an API is available that enables the edge service to obtain the models or data from the Edge Sync Service (ESS).</p>
+        <p>Objects are populated in the MMS by service developers, devops administrators, and model authors. The MMS components facilitate integration between AI model tools and the cognitive services running on the edge. As authors complete models, the
+          models are published to the MMS, which makes them immediately available to edge nodes. By default, integrity of the model is ensured by hashing and signing the model, and then uploading the signature and verification key before publishing the
+          model. The MMS uses the signature and key to verify that the uploaded model has not been tampered with. This same procedure is also used when the MMS deploys the model to edge nodes.</p>
+        <p>IEAM also provides a CLI (<strong>hzn mms</strong>) that enables manipulation of the model objects and their metadata.</p>
+        <p>The following diagrams show the work flow associated with developing and updating AI models using MMS.</p>
+        <section id="section-developing-and-using-an-ai-model-with-mms">
+          <h2 id="developing-and-using-an-ai-model-with-mms">Developing and using an AI model with MMS</h2>
+          <p><img src="../images/edge/02a_Developing_AI_model_using_MMS.svg" alt="Developing an AI service using MMS" title="Developing an AI service using MMS" style="margin: 3%"></p>
+        </section>
+        <section id="section-updating-an-ai-model-with-mms">
+          <h2 id="updating-an-ai-model-with-mms">Updating an AI model with MMS</h2>
+          <p><img src="../images/edge/02b_Updating_AI_model_using_MMS.svg" alt="Updating an AI service using MMS" title="Updating an AI service using MMS" style="margin: 3%"></p>
+        </section>
+        <section id="section-mms-concepts">
+          <h2 id="mms-concepts">MMS concepts</h2>
+          <p>Several components make up the MMS: CSS, ESS, and objects.</p>
+          <p>The CSS and ESS provide APIs that developers and administrators use to interact with the MMS. Objects are the machine learning models and other types of data files that are deployed to edge nodes.</p>
+          <section id="section-css">
+            <h3 id="css">CSS</h3>
+            <p>The CSS is deployed in the IEAM management hub when IEAM is installed. The CSS uses the mongoDB database to store objects and maintain the status of each edge node.</p>
+          </section>
+          <section id="section-ess">
+            <h3 id="ess">ESS</h3>
+            <p>The ESS is embedded in the IEAM agent that runs on the edge node. The ESS continually polls the CSS for object updates and stores any objects that are delivered to the node in a local database on the edge node. ESS APIs can be used by services
+              that are deployed on the edge node to access the metadata and data or model objects.</p>
+          </section>
+          <section id="section-objects-metadata-and-data">
+            <h3 id="objects-metadata-and-data">Objects (metadata and data)</h3>
+            <p>Metadata describes your data models. An object is published to the MMS with metadata and data, or with metadata only. In the metadata, the fields <strong>objectType</strong> and <strong>objectID</strong> define the identity of the object within
+              a given organization. These destination-related fields determine which edge nodes to send the object to:</p>
+            <ul>
+              <li><strong>destinationOrgID</strong></li>
+              <li><strong>destinationType</strong></li>
+              <li><strong>destinationID</strong></li>
+              <li><strong>destinationList</strong></li>
+              <li><strong>destinationPolicy</strong></li>
+            </ul>
+            <p>Other object information including description, version, and others can be specified in the metadata. The version value has no semantic meaning to the sync service; therefore, only one copy of the object exists in the CSS.</p>
+            <p>A data file is the file that contains the ML-specific model definition that is used by a cognitive service. AI model files, configuration files, and binary data are examples of data files.</p>
+          </section>
+          <section id="section-ai-model">
+            <h3 id="ai-model">AI model</h3>
+            <p>The AI (Artificial Intelligence) model is not an MMS specific concept, but it is a major use case of the MMS. AI models are mathematical representations of a real-world process that relates to AI. Cognitive services that mimic the cognitive
+              functions of humans use and consume the AI model. To generate an AI model, apply AI algorithms on training data. In summary, the AI model is distributed by the MMS and used by a cognitive service running on an edge node.</p>
+          </section>
+        </section>
+        <section id="section-mms-concepts-in-ieam">
+          <h2 id="mms-concepts-in-ieam">MMS concepts in IEAM</h2>
+          <p>Specific relationships exist between the MMS concepts and other concepts in IEAM.</p>
+          <p>IEAMcan register a node with a pattern or with a policy. When you are creating the metadata for an object, set the <strong>destinationType</strong> field in the object metadata to the pattern name of nodes that should receive this object. All
+            IEAM nodes by using the same pattern can be thought of as being in the same group. Therefore, this mapping makes it possible to target objects to all nodes of a given type. The <strong>destinationID</strong> field is the same as the IEAM edge
+            node node ID. If you do not set the <strong>destinationID</strong> metadata field, the object is broadcast to all nodes with the pattern (<strong>destinationType</strong>).</p>
+          <p>When you create metadata for objects that should be delivered to nodes registered with a policy, leave <strong>destinationType</strong> and <strong>destinationID</strong> blank, and instead set the <strong>destinationPolicy</strong> field. It
+            holds the destination information (policy property, constraint, and service) that defines which nodes receive the object. Set the <strong>services</strong> fields to indicate which service processes the object. The <strong>properties</strong>            and <strong>constraints</strong> fields are optional and are used to further narrow which nodes should receive the object.</p>
+          <p>An edge node can have several services running on it, which could have been developed by different entities. The IEAM agent authentication and authorization layer controls which services can access a given object. Objects deployed through policy
+            are only visible to the services referred to in <strong>destinationPolicy</strong>. However, objects deployed to nodes running a pattern do not have this level of isolation available to them. On a node that uses a pattern, all the objects
+            that are delivered to that node are visible to all services on the node.</p>
+        </section>
+        <section id="section-mms-cli-commands">
+          <h2 id="mms-cli-commands">MMS CLI commands</h2>
+          <p>This section describes an MMS example and describes how to use some MMS commands.</p>
+          <p>For example, a user operates three cameras where a machine learning service (<strong>weaponDetector</strong>) is deployed to identify people who are carrying weapons. This model is already trained, and the service is running on the cameras (which
+            act as nodes).</p>
+          <section id="section-check-the-mms-status">
+            <h3 id="check-the-mms-status">Check the MMS status</h3>
+            <p>Before publishing the model, issue the <strong>hzn mms status</strong> command to check the MMS status. Check <strong>heathStatus</strong> under <strong>general</strong> and <strong>dbStatus</strong> under <strong>dbHealth</strong>. The values
+              of these fields should be green, which indicate that CSS and the database are running.</p>
+            <pre class="codeblock"><code class="lang-bash hljs">$ hzn mms status
+{
+  <span class="hljs-string">&quot;general&quot;</span>: {
+    <span class="hljs-string">&quot;nodeType&quot;</span>: <span class="hljs-string">&quot;CSS&quot;</span>,
+    <span class="hljs-string">&quot;healthStatus&quot;</span>: <span class="hljs-string">&quot;green&quot;</span>,
+    <span class="hljs-string">&quot;upTime&quot;</span>: 21896
+  },
+  <span class="hljs-string">&quot;dbHealth&quot;</span>: {
+    <span class="hljs-string">&quot;dbStatus&quot;</span>: <span class="hljs-string">&quot;green&quot;</span>,
+    <span class="hljs-string">&quot;disconnectedFromDB&quot;</span>: <span class="hljs-literal">false</span>,
+    <span class="hljs-string">&quot;dbReadFailures&quot;</span>: 0,
+    <span class="hljs-string">&quot;dbWriteFailures&quot;</span>: 0
+  }
+}
+</code></pre>
+          </section>
+          <section id="section-create-the-mms-object">
+            <h3 id="create-the-mms-object">Create the MMS Object</h3>
+            <p>In the MMS, the data model file is not published independently. The MMS requires a metadata file along with the data model file for publishing and distribution. The metadata file configures a set of attributes for the data model. The MMS stores,
+              distributes, and retrieves the model objects based on the attributes that are defined in metadata.</p>
+            <p>The metadata file is a json file.</p>
+            <ol>
+              <li>
+                <p>View a template of metadata file:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">hzn mms object new
+</code></pre>
+              </li>
+              <li>
+                <p>Copy the template to a file named <strong>my_metadata.json</strong>:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">hzn mms object new &gt;&gt; my_metadata.json
+</code></pre>
+                <p>Alternatively, you can copy the template from the terminal and paste it into a file.</p>
+              </li>
+            </ol>
+            <p>It is important to understand the meaning of the metadata fields and how they relate to the metadata example.</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Description</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>objectID</strong></td>
+                  <td>The object ID.</td>
+                  <td>A required unique identifier of the object within your organization.</td>
+                </tr>
+                <tr>
+                  <td><strong>objectType</strong></td>
+                  <td>The object type.</td>
+                  <td>A required field that is defined by the user; there are no built-in object types.</td>
+                </tr>
+                <tr>
+                  <td><strong>destinationOrgID</strong></td>
+                  <td>The destination organization.</td>
+                  <td>A required field used to distribute the object to nodes within the same organization.</td>
+                </tr>
+                <tr>
+                  <td><strong>destinationType</strong></td>
+                  <td>The destination type.</td>
+                  <td>The pattern used by nodes that should receive this object.</td>
+                </tr>
+                <tr>
+                  <td><strong>destinationID</strong></td>
+                  <td>The destination ID.</td>
+                  <td>An optional field set to the single node ID (without org prefix) where the object should be placed. If omitted, the object is sent to all nodes with the destinationType.</td>
+                </tr>
+                <tr>
+                  <td><strong>destinationsList</strong></td>
+                  <td>The destination list.</td>
+                  <td>An optional field set to an array of pattern:nodeId pairs that should receive this object. This is an alternative to setting <strong>destinationType</strong> and <strong>destinationID</strong>.</td>
+                </tr>
+                <tr>
+                  <td><strong>destinationPolicy</strong></td>
+                  <td>The destination policy.</td>
+                  <td>Use when distributing the object to nodes registered with policy. Do not set <strong>destinationType</strong>, <strong>destinationID</strong>, or <strong>destinationsList</strong> in this case.</td>
+                </tr>
+                <tr>
+                  <td><strong>expiration</strong></td>
+                  <td>An optional field.</td>
+                  <td>Indicates when the object will expire and be removed from the MMS.</td>
+                </tr>
+                <tr>
+                  <td><strong>activationTime</strong></td>
+                  <td>An optional field.</td>
+                  <td>The date when this object should automatically be activated. It is not delivered to any nodes until after the activation time.</td>
+                </tr>
+                <tr>
+                  <td><strong>version</strong></td>
+                  <td>An optional field.</td>
+                  <td>Arbitrary string value. The value is not semantically interpreted. The Model Management System does not keep multiple version of an object.</td>
+                </tr>
+                <tr>
+                  <td><strong>description</strong></td>
+                  <td>An optional field.</td>
+                  <td>An arbitrary description.</td>
+                </tr>
+              </tbody>
+            </table>
+            <p><strong>Notes:</strong></p>
+            <ol>
+              <li>If using <strong>destinationPolicy</strong>, remove the <strong>destinationType</strong>, <strong>destinationID</strong>, and <strong>destinationsList</strong> fields from the metadata. The <strong>properties</strong>, <strong>constraints</strong>,
+                and <strong>services</strong> inside <strong>destinationPolicy</strong> will determine the destinations to receive this object.</li>
+              <li><strong>version</strong> and <strong>description</strong> can be given as strings within metadata. The value of version is not semantically interpreted. The MMS does not keep multiple versions of an object.</li>
+              <li><strong>expiration</strong> and <strong>activationTime</strong> should be provided in RFC3339 format.</li>
+            </ol>
+            <p>Fill out the fields in <strong>my_metadata.json</strong> using one of these two options:</p>
+            <ol>
+              <li>
+                <p>Send the MMS object to the edge nodes running with policy.</p>
+                <p>In this example, camera edge nodes node1, node2, and node3 are registered with policy. <strong>weaponDetector</strong> is one of the services running on the nodes, and you want your model file to be used by the <strong>weaponDetector</strong>                  service running on the camera edge nodes. Because the target nodes are registered with policy, only use <strong>destinationOrgID</strong> and <strong>destinationPolicy</strong>. Set the <strong>ObjectType</strong> field to <strong>model</strong>,
+                  but it could be set to any string that is meaningful to the service that retrieves the object.</p>
+                <p>In this scenario, the metadata file can be:</p>
+                <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;objectID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;my_model&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;objectType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;model&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;destinationOrgID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;$HZN_ORG_ID&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;destinationPolicy&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;constraints&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;services&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;orgID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;$SERVICE_ORG_ID&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;arch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;$ARCH&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;serviceName&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;weaponDetector&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;$VERSION&quot;</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1.0.0&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;weaponDetector model&quot;</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Send the MMS object to the edge nodes running with pattern.</p>
+                <p>In this scenario, the same nodes are used, but now they are registered with pattern <strong>pattern.weapon-detector</strong>, which has <strong>weaponDetector</strong> as one of the services.</p>
+                <p>To send the model to the nodes with a pattern, change the metadata file:</p>
+                <ol>
+                  <li>Specify the node pattern in the <strong>destinationType</strong> field.</li>
+                  <li>Remove the <strong>destinationPolicy</strong> field.</li>
+                </ol>
+                <p>The metadata file is similar to:</p>
+                <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;objectID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;my_model&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;objectType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;model&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;destinationOrgID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;$HZN_ORG_ID&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;destinationType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;pattern.weapon-detector&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1.0.0&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;weaponDetector model&quot;</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+              </li>
+            </ol>
+            <p>Now, the model file and metadata file are ready to publish.</p>
+          </section>
+          <section id="section-publish-the-mms-object">
+            <h3 id="publish-the-mms-object">Publish the MMS object</h3>
+            <p>Publish the object with both the metadata and data file:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn mms object publish -m my_metadata.json -f my_model
+</code></pre>
+          </section>
+          <section id="section-list-the-mms-object">
+            <h3 id="list-the-mms-object">List the MMS object</h3>
+            <p>List the MMS object with this <strong>objectID</strong> and <strong>objectType</strong> within the given organization:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn mms object list --objectType=model --objectId=my_model
+</code></pre>
+            <p>The result of the command will be similar to:</p>
+            <pre><code class="lang-json hljs"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;objectID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;my_model&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;objectType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;model&quot;</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span>
+</code></pre>
+            <p>To show all of the MMS object metadata, add <strong>-l</strong> to the command:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn mms object list --objectType=model --objectId=my_model -l
+</code></pre>
+            <p>To show object status and destinations along with the object, add <strong>-d</strong> to the command. The following destination result indicates that the object is delivered to the cameras: node1, node2, and node3.</p>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn mms object list --objectType=model --objectId=my_model -d
+</code></pre>
+            <p>The output of the previous command looks like:</p>
+            <pre><code class="lang-json hljs"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;objectID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;my_model&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;objectType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;model&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;destinations&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;destinationType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;pattern.mask-detector&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;destinationID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;node1&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;delivered&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>
+      <span class="hljs-punctuation">}</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;destinationType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;pattern.mask-detector&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;destinationID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;node2&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;delivered&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>
+      <span class="hljs-punctuation">}</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;destinationType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;pattern.mask-detector&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;destinationID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;node3&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;delivered&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>
+      <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;objectStatus&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ready&quot;</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span>
+</code></pre>
+            <p>More advanced filtering options are available to narrow the MMS object list. To see a full list of flags:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn mms object list --<span class="hljs-built_in">help</span>
+</code></pre>
+          </section>
+          <section id="section-delete-the-mms-object">
+            <h3 id="delete-the-mms-object">Delete the MMS object</h3>
+            <p>Delete the MMS object:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn mms object delete --<span class="hljs-built_in">type</span>=model --id=my_model
+</code></pre>
+            <p>The object is removed from the MMS.</p>
+          </section>
+          <section id="section-update-the-mms-object">
+            <h3 id="update-the-mms-object">Update the MMS object</h3>
+            <p>Models can change over time. To publish an updated model, use <strong>hzn mms object publish</strong> with the same metadata file (version value <strong>upgrade</strong> is suggested). With the MMS, there is no need to update models one by
+              one for all three cameras. Use this to update the <strong>my_model</strong> object on all three nodes.</p>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn mms object publish -m my_metadata.json -f my_updated_model
+</code></pre>
+          </section>
+        </section>
+        <section id="section-appendix">
+          <h2 id="appendix">Appendix</h2>
+          <p class="note">See <a href="../getting_started/document_conventions.html">Conventions used in this document</a> for more information about command syntax.</p>
+          <p>The following is an example of the output of the <strong>hzn mms object new</strong> command used to generate a template of the MMS object metadata:</p>
+          <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;objectID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>            <span class="hljs-comment">/* Required: A unique identifier of the object. */</span>
+  <span class="hljs-attr">&quot;objectType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>          <span class="hljs-comment">/* Required: The type of the object. */</span>
+  <span class="hljs-attr">&quot;destinationOrgID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;$HZN_ORG_ID&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-comment">/* Required: The organization ID of the object (an object belongs to exactly one organization). */</span>
+  <span class="hljs-attr">&quot;destinationID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>       <span class="hljs-comment">/* The node id (without org prefix) where the object should be placed. */</span>
+                             <span class="hljs-comment">/* If omitted the object is sent to all nodes with the same destinationType. */</span>
+                             <span class="hljs-comment">/* Delete this field when you are using destinationPolicy. */</span>
+  <span class="hljs-attr">&quot;destinationType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>     <span class="hljs-comment">/* The pattern in use by nodes that should receive this object. */</span>
+                             <span class="hljs-comment">/* If omitted (and if destinationsList is omitted too) the object is broadcast to all known nodes. */</span>
+                             <span class="hljs-comment">/* Delete this field when you are using policy. */</span>
+  <span class="hljs-attr">&quot;destinationsList&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">null</span><span class="hljs-punctuation">,</span>  <span class="hljs-comment">/* The list of destinations as an array of pattern:nodeId pairs that should receive this object. */</span>
+                             <span class="hljs-comment">/* If provided, destinationType and destinationID must be omitted. */</span>
+                             <span class="hljs-comment">/* Delete this field when you are using policy. */</span>
+  <span class="hljs-attr">&quot;destinationPolicy&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>     <span class="hljs-comment">/* The policy specification that should be used to distribute this object. */</span>
+                             <span class="hljs-comment">/* Delete these fields if the target node is using a pattern. */</span>
+    <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>          <span class="hljs-comment">/* A list of policy properties that describe the object. */</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">null</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>           <span class="hljs-comment">/* Valid types are string, bool, int, float, list of string (comma separated), version. */</span>
+                             <span class="hljs-comment">/* Type can be omitted if the type is discernable from the value, e.g. unquoted true is boolean. */</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;constraints&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>         <span class="hljs-comment">/* A list of constraint expressions of the form &lt;property name&gt; &lt;operator&gt; &lt;property value&gt;, separated by boolean operators AND (&amp;&amp;) or OR (||). */</span>
+      <span class="hljs-string">&quot;&quot;</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;services&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>            <span class="hljs-comment">/* The service(s) that will use this object. */</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;orgID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>         <span class="hljs-comment">/* The org of the service. */</span>
+        <span class="hljs-attr">&quot;serviceName&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>   <span class="hljs-comment">/* The name of the service. */</span>
+        <span class="hljs-attr">&quot;arch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>          <span class="hljs-comment">/* Set to &#x27;*&#x27; to indcate services of any hardware architecture. */</span>
+        <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>        <span class="hljs-comment">/* A version range. */</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;expiration&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>          <span class="hljs-comment">/* A timestamp/date indicating when the object expires (it is automatically deleted). The time stamp should be provided in RFC3339 format.  */</span>
+  <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>             <span class="hljs-comment">/* Arbitrary string value. The value is not semantically interpreted. The Model Management System does not keep multiple version of an object. */</span>
+  <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>         <span class="hljs-comment">/* An arbitrary description. */</span>
+  <span class="hljs-attr">&quot;activationTime&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>       <span class="hljs-comment">/* A timestamp/date as to when this object should automatically be activated. The timestamp should be provided in RFC3339 format. */</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+        </section>
+        <section id="section-example">
+          <h2 id="example">Example</h2>
+          <p id="mms"></p>
+          <p>This example helps you learn how to develop an IBM Edge Application Manager service that uses the model management system (MMS). You can use this system to deploy and update the learning machine models that are used by edge services that run
+            on your edge nodes.</p>
+          <p>For an example that uses MMS, see <a href="https://github.com/open-horizon/examples/tree/master/edge/services/helloMMS" target="_blank" class="externalLink">Horizon Hello Model Management Service (MMS) Example Edge Service </a>.</p>
+        </section>
+        <section id="section-before-you-begin">
+          <h2 id="before-you-begin">Before you begin</h2>
+          <p id="mms_begin"></p>
+          <p>Complete the prerequisite steps in <a href="service_containers.html">Preparing to create an edge service</a>. As a result, these environment variables should be set, these commands should be installed, and these files should exist:</p>
+          <pre><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;HZN_ORG_ID=<span class="hljs-variable">$HZN_ORG_ID</span>, HZN_EXCHANGE_USER_AUTH=<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>, DOCKER_HUB_ID=<span class="hljs-variable">$DOCKER_HUB_ID</span>&quot;</span>
+<span class="hljs-built_in">which</span> git jq make
+ls ~/.hzn/keys/service.private.key ~/.hzn/keys/service.public.pem
+cat /etc/default/horizon
+</code></pre>
+        </section>
+        <section id="section-procedure">
+          <h2 id="procedure">Procedure</h2>
+          <p id="mms_procedure"></p>
+          <p>This example is part of the <a href="https://github.com/open-horizon/" target="_blank" class="externalLink">Open Horizon </a> open source project. Follow the steps in <a href="https://github.com/open-horizon/examples/blob/master/edge/services/helloMMS/CreateService.md"
+              target="_blank" class="externalLink">Creating Your Own Hello MMS Edge Service </a> and then return here.</p>
+        </section>
+        <section id="section-what-to-do-next">
+          <h2 id="what-to-do-next">What to do next</h2>
+          <p id="mms_what_next"></p>
+          <ul>
+            <li>Try the other edge service examples at <a href="developing.html">Developing an edge service for devices</a>.</li>
+          </ul>
+        </section>
+        <section id="section-further-reading">
+          <h2 id="further-reading">Further reading</h2>
+          <ul>
+            <li><a href="model_management_system.html">Hello world using model management</a></li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

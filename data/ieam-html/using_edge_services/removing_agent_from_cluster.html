@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-12">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="To unregister an edge cluster and remove the IEAM agent from that cluster, perform these steps:">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Removing agent from edge cluster</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="remove_agent" role="article">
+      <section id="section-remove_agent">
+        <h1 id="remove_agent">Removing agent from edge cluster</h1>
+        <p>To unregister an edge cluster and remove the IEAM agent from that cluster, perform these steps:</p>
+        <ol>
+          <li>
+            <p>Extract the <strong>agent-uninstall.sh</strong> script from the tar file:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">tar -zxvf agentInstallFiles-x86_64-Cluster.tar.gz agent-uninstall.sh
+</code></pre>
+          </li>
+          <li>
+            <p>If you don't already have an API key, create one by following the steps in <a href="../hub/creating-api-keys.html">Creating API keys</a>. Then export your Horizon exchange user credentials:</p>
+            <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> HZN_EXCHANGE_USER_AUTH=apikey:&lt;api-key&gt;
+</code></pre>
+          </li>
+          <li>
+            <p>Remove the agent:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">./agent-uninstall.sh -u <span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span> -d
+</code></pre>
+          </li>
+        </ol>
+        <p class="note">Occasionally, deleting the namespace stalls in the &quot;Terminating&quot; state. In this situation, see <a href="https://www.ibm.com/docs/en/cloud-private/3.1.1?topic=console-namespace-is-stuck-in-terminating-state" target="_blank" class="externalLink">A namespace is stuck in the Terminating state </a>          to manually delete namespace.</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

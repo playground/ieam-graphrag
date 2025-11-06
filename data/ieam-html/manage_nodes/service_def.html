@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-12">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="IBM Edge Application Manager deploys services to edge nodes, where those services are comprised of at least one container image and a configuration that conditions how the service executes.
+Services are defined by a service definition, encoded in JSON. The attributes of a service definition are defined in this document.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Service definition</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="service-definition" role="article">
+      <section id="section-service-definition">
+        <h1 id="service-definition">Service definition</h1>
+        <p>IBM Edge Application Manager deploys services to edge nodes, where those services are comprised of at least one container image and a configuration that conditions how the service executes. Services are defined by a service definition, encoded
+          in JSON. The attributes of a service definition are defined in this document.</p>
+        <section id="section-structure">
+          <h2 id="structure">Structure</h2>
+          <p>Service definitions come in two forms;</p>
+          <ul>
+            <li>
+              <p><code>source</code>: A service definition file that is part of the source code in a service project. Review an example: <a href="https://github.com/open-horizon/examples/blob/master/edge/services/helloworld/horizon/service.definition.json"
+                  target="_blank" class="externalLink">https://github.com/open-horizon/examples/blob/master/edge/services/helloworld/horizon/service.definition.json</a>. In this case, the service definition is used to create or update a service definition
+                in the IBM Edge Application Manager Exchange.</p>
+            </li>
+            <li>
+              <p><code>display</code>: A service definition displayed by <code>hzn exchange service list</code>. In this case, the service definition has extra fields and some fields have a different datatype as compared to the source form version of a service
+                definition. The differences are noted below.</p>
+            </li>
+            <li>
+              <p><code>owner</code>: This is only part of the <code>display</code> form, reflecting the user that created the definition in the Exchange.</p>
+            </li>
+            <li>
+              <p><code>org</code>: The organization where the service is defined. IBM Edge Application Manager supports multitenancy through the concept of an organization (org).</p>
+            </li>
+            <li>
+              <p><code>label</code>: A short textual label assigned to the service definition which could be displayed in a UI.</p>
+            </li>
+            <li>
+              <p><code>description</code>: A long textual description describing the service.</p>
+            </li>
+            <li>
+              <p><code>documentation</code>: A text field used to describe where to find formal documentation for a service. Usually this in the form of a URL.</p>
+            </li>
+            <li>
+              <p><code>public</code>: A Boolean describing whether (true) or not (false) this service is available to be used by orgs other than the org where the service resides. This field should only be set to true if the service is truly reusable and
+                the container image(s) contain publicly available information.</p>
+            </li>
+            <li>
+              <p><code>url</code>: The name of the service. The service does not have to be in form of a URL, but it does have to be unique. A best practice is to adhere to conventions that enable the owner of the service to provide a unique name, for example
+                including your domain name, my-service.me.com.</p>
+            </li>
+            <li>
+              <p><code>version</code>: A three part, dotted decimal version string. In IBM Edge Application Manager, versions have semantic meaning. Version <code>1.0.0</code> is known to be older than <code>1.0.1</code>. The last two decimal parts are optional.
+                Version <code>1</code> is valid and semantically equivalent to <code>1.0</code> and <code>1.0.0</code>.</p>
+            </li>
+            <li>
+              <p><code>arch</code>: The hardware architecture of the service implementation in the container image. Valid values are those returned from the GOARCH constant in <a href="https://golang.org/pkg/runtime/" target="_blank" class="externalLink">https://golang.org/pkg/runtime/</a>.
+                The anax agent can be configured to define aliases for these values, see <a href="https://github.com/open-horizon/anax/blob/master/test/docker/fs/etc/colonus/anax-combined.config.tmpl" target="_blank" class="externalLink">https://github.com/open-horizon/anax/blob/master/test/docker/fs/etc/colonus/anax-combined.config.tmpl </a>                for an example. A service is deployed to edge nodes with the same hardware architecture.</p>
+            </li>
+            <li>
+              <p><code>sharable</code>: Can be one of two values; <code>singleton</code> or <code>multiple</code>. Services should be defined as multiple in most cases. The value of this field determines how many instances of the service's containers will
+                be running on a node when the service is deployed more than once to the same node. Use <code>singleton</code> when the service is going to be used as a dependency by more than one service, AND those services all run together on a single
+                node, AND the service implementation cannot tolerate multiple instances OR there are not enough resources to support multiple instances.</p>
+            </li>
+            <li>
+              <p><code>matchHardware</code>: Unused</p>
+            </li>
+            <li>
+              <p><code>requiredServices</code>: The list of services on which this service directly depends. A service in this list might have its own required services. When deploying a service to a node, the full dependency tree is analyzed so that leaf
+                services are started first, working recursively up the tree until the top level service is reached, and is started last. However, just because a service's dependencies are started first, does NOT guarantee that the dependencies are ready
+                to process requests when the parent service is started. Parent services should be prepared to tolerate unavailable dependent services.</p>
+            </li>
+            <li>
+              <p><code>userInputs</code>: The list of variables that condition the behavior of the service implementation in the container image(s). These variables are typed; <code>string</code>, <code>int</code>, <code>float</code>, <code>boolean</code>,
+                <code>list of strings</code> and MAY have a default value. If the <code>defaultValue</code> property is present, it MUST be populated with a string value, even if the <code>type</code> property is NOT a <code>string</code>. userInputs
+                that DO NOT have a default value must be set in the <code>pattern</code> or <code>policy</code> that deploys the service. In some cases, userInputs need to be set on a per node basis, and therefore can be set on a node definition in the
+                exchange <code>hzn exchange node update -f &lt;userinput-settings-file&gt;</code></p>
+            </li>
+            <li>
+              <p><code>deployment</code>: The list of container images and container specific config for this service. See <a href="./deployment_string.html">deployment structure</a> for more information on this field. In <code>display</code> form, this
+                field is shown as stringified JSON. This field MAY be omitted if <code>clusterDeployment</code> is provided.</p>
+            </li>
+            <li>
+              <p><code>deploymentSignature</code>: The digital signature of the deployment field, created using an RSA key pair provided to <code>hzn exchange service publish</code>. It is a best practice to ALWAYS use the <code>-K</code> option when publishing
+                a service, to ensure that the public key used to verify this signature is available for the agent to verify the signature.</p>
+            </li>
+            <li>
+              <p><code>clusterDeployment</code>: The Kubernetes Operator yaml for this service. See <a href="./deployment_string.html">deployment structure</a> for more information on this field. In <code>display</code> form, this field is shown as stringified
+                bytes and truncated. This field MAY be omitted if <code>deployment</code> is provided. The yaml files of a published service can be retrieved from the exchange using <code>hzn exchange service list -f &lt;downloaded-yaml-file&gt;</code>.</p>
+            </li>
+            <li>
+              <p><code>clusterDeploymentSignature</code>: The digital signature of the clusterDeployment field, created using an RSA key pair provided to <code>hzn exchange service publish</code>. It is a best practice to ALWAYS use the <code>-K</code> option
+                when publishing a service, to ensure that the public key used to verify this signature is available for the agent to verify the signature.</p>
+            </li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

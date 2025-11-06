@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-05-21">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Services on edge nodes are usually performing critical functions, so when a new version of an edge service is rolled out to many edge nodes, it is important to monitor the success of the deployment, and if it fails on any edge node, revert the node back to the previous version of the edge service. IBM Edge Application Manager (IEAM) can do this automatically. In patterns or deployment policies, you can define which previous service version or versions should be used when a new service version fails.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Updating an edge service with rollback</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="service_rollback" role="article">
+      <section id="section-service_rollback">
+        <h1 id="service_rollback">Updating an edge service with rollback</h1>
+        <p>Services on edge nodes are usually performing critical functions, so when a new version of an edge service is rolled out to many edge nodes, it is important to monitor the success of the deployment, and if it fails on any edge node, revert the
+          node back to the previous version of the edge service. IBM Edge Application Manager (IEAM) can do this automatically. In patterns or deployment policies, you can define which previous service version or versions should be used when a new service
+          version fails.</p>
+        <p>The following content provides additional details on how to roll out a new version of an existing edge service and the software development best practices for updating rollback settings in pattern or deployment policies.</p>
+        <section id="section-creating_edge_service_definition">
+          <h2 id="creating_edge_service_definition">Creating a new edge service definition</h2>
+          <p>As explained in the <a href="../developing/developing.html">Developing an edge service for devices</a> and <a href="../developing/developing_details.html">Development details</a> sections, the main steps to release a new version of an edge service
+            are:</p>
+          <ul>
+            <li>Edit the edge service code as needed for the new version.</li>
+            <li>Edit the semantic version number of the code in the service version variable in the <strong>hzn.json</strong> configuration file.</li>
+            <li>Rebuild your service containers.</li>
+            <li>Sign and publish the new edge service version into the Horizon exchange.</li>
+          </ul>
+        </section>
+        <section id="section-updating_rollback_settings">
+          <h2 id="updating_rollback_settings">Updating rollback settings in pattern or deployment policy</h2>
+          <p>A new edge service specifies its version number in the <code>version</code> field of the service definition.</p>
+          <p>Patterns or deployment policies determine which services are deployed to which edge nodes. To use edge service rollback capabilities, you need to add the reference for your new service version number in the <strong>serviceVersions</strong> section
+            in either the pattern or deployment policy configuration files.</p>
+          <p>When an edge service is deployed to an edge node as a result of a pattern or policy, the agent deploys the service version with the top priority value.</p>
+          <p>For example:</p>
+          <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-attr">&quot;serviceVersions&quot;</span><span class="hljs-punctuation">:</span>
+<span class="hljs-punctuation">[</span>
+ <span class="hljs-punctuation">{</span>
+   <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2.3.1&quot;</span><span class="hljs-punctuation">,</span>
+   <span class="hljs-attr">&quot;priority&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;priority_value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;retries&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;retry_durations&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1800</span>
+   <span class="hljs-punctuation">}</span>
+ <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-punctuation">{</span>
+   <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1.0.0&quot;</span><span class="hljs-punctuation">,</span>
+   <span class="hljs-attr">&quot;priority&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;priority_value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">6</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;retries&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;retry_durations&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2400</span>
+   <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">{</span>
+   <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2.3.0&quot;</span><span class="hljs-punctuation">,</span>
+   <span class="hljs-attr">&quot;priority&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;priority_value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;retries&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;retry_durations&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3600</span>
+   <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span>
+</code></pre>
+          <p>Additional variables are provided in the priority section. The <code>priority_value</code> property sets the order of which service version to try first, in practical terms a lower number means higher priority. The <code>retries</code> variable
+            value defines the number of times Horizon will attempt to start this service version within the time frame that is specified by <code>retry_durations</code> before rolling back to the next highest priority version. The <code>retry_durations</code>            variable defines the specific time interval in seconds. For example, three service failures over the course of a month might not warrant rolling the service back to an earlier version, but 3 failures within 5 mins might be an indication that
+            there is something wrong with the new service version.</p>
+          <p>Next, either republish your deployment pattern or update the deployment policy with the <strong>serviceVersion</strong> section changes in the Horizon exchange.</p>
+          <p>Notice that you can also verify the compatibility of the deployment policy or pattern settings updates with the CLI <code>deploycheck</code> command. To view more details, issue:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn deploycheck -h
+</code></pre>
+          <p>The IEAM Agbots quickly detect the deployment pattern or deployment policy changes. The Agbots then reach out to each agent whose edge node is either registered to run the deployment pattern or is compatible with the updated deployment policy.
+            The Agbot and the agent coordinate to download the new containers, stop and remove the old containers, and start the new containers.</p>
+          <p>As a result, your edge nodes that are either registered to run the updated deployment pattern or are compatible with the deployment policy quickly runs the new edge service version with the top priority value, regardless of where the edge node
+            is geographically located.</p>
+          <p>A complete example Deployment Policy is available in the <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/business_policy.json">Open Horizon GitHub repository CLI examples</a>.</p>
+        </section>
+        <section id="section-viewing_rollback_progress">
+          <h2 id="viewing_rollback_progress">Viewing progress of new service version being rolled out</h2>
+          <p>Repeatedly query the device agreements until the <code>agreement_finalized_time</code> and <code>agreement_execution_start_time</code> fields are filled in:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn agreement list
+</code></pre>
+          <p>Notice that the listed agreement shows the version that is associated with the service, and the date-time values appear in the variables (for example, &quot;agreement_creation_time&quot;: &quot;&quot;,)</p>
+          <p>Additionally, the version field is populated with the new (and operational) service version with the top priority value:</p>
+          <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span>
+    …
+    <span class="hljs-attr">&quot;agreement_creation_time&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2020-04-01 11:55:08 -0600 MDT&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;agreement_accepted_time&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2020-04-01 11:55:17 -0600 MDT&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;agreement_finalized_time&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2020-04-01 11:55:18 -0600 MDT&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;agreement_execution_start_time&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2020-04-01 11:55:20 -0600 MDT&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;agreement_data_received_time&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;agreement_protocol&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Basic&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;workload_to_run&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ibm.helloworld&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;org&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ibm&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2.3.1&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;arch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;amd64&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span>
+</code></pre>
+          <p>For additional details, you can inspect the event logs for the current node with the CLI command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn eventlog list
+</code></pre>
+          <p>Lastly, you can also use the <a href="../console/accessing_ui.html">management console</a> to modify rollback deployment versions settings. You can do this when creating a new deployment policy or by viewing and editing existing policy details
+            including rollbacks settings. Note the term “time frame” in the rollback section of the UI is equivalent to “retry_durations” in the CLI.</p>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-12">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="IBM Edge Application Manager (IEAM) is built on the Open Horizon open source software.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Edge development concepts</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="developing_intro" role="article">
+      <section id="section-developing_intro">
+        <h1 id="developing_intro">Edge development concepts</h1>
+        <p>IBM Edge Application Manager (IEAM) is built on the <a href="https://www.lfedge.org/projects/openhorizon/" target="_blank" class="externalLink">Open Horizon</a> open source software.</p>
+        <p>With IEAM, you can develop any service containers that you want for your edge machines. You can then cryptographically sign the container configuration and publish it. Finally, you can deploy your service containers using a deployment policy or
+          pattern to govern software installation, monitoring, and updating. After you complete these tasks, you can view the Horizon agents and Horizon agbots forming agreements to collaborate on managing the software lifecycle. These components autonomously
+          manage the software lifecycle details on your IBM Edge Application Manager edge nodes. IEAM can also use policies to autonomously deploy machine learning models. For information on machine learning model deployment, see <a href="model_management_system.html">Model Management System</a>.</p>
+        <p>The software development process within IEAM is focused on maintaining system security and integrity, while greatly simplifying the effort that is required for active software management on your edge nodes. You can build IEAM publishing procedures
+          into your continuous integration and deployment pipeline. When the distributed autonomous agents discover published changes in the software or a policy, such as within the IBM Edge Application Manager deployment pattern or deployment policy,
+          the autonomous agents independently act to update the software and enforce your policies across your entire fleet of edge machines, wherever they are located.</p>
+        <section id="section-services_deploy_patterns">
+          <h2 id="services_deploy_patterns">Services</h2>
+          <p>IBM Edge Application Manager services are the building blocks of edge solutions. Each service contains one or more Docker containers. Each Docker container can in turn contain one or more long-running processes. These processes can be written
+            in almost any programming language, and use any libraries or utilities. However, the processes must be developed for, and run in, the context of a Docker container. This flexibility means that there are almost no constraints on the code that
+            IEAM can manage for you. When a container runs, the container is constrained in a secure sandbox. This sandbox restricts access to hardware devices, some operating system services, the host file system, the host edge machine networks and most
+            importantly other services running on the edge node. For information on sandbox constraints, see <a href="#sandbox">Sandbox</a>.</p>
+          <p>The <code>cpu2evtstreams</code> example code consists of a Docker container that uses two other edge services. These edge services connect over local private Docker virtual networks by using HTTP REST APIs. These services are named <code>cpu</code>            and <code>gps</code>. The agent deploys each service on a separate private network along with each service that declared a dependency on the service. One network is created for <code>cpu2evtstreams</code> and <code>cpu</code>, and another
+            network is created for <code>cpu2evtstreams</code> and <code>gps</code>. If there is a fourth service in this deployment that is also sharing the <code>cpu</code> service, then another private network is created for just the <code>cpu</code>            and the fourth service. In IEAM, this network strategy restricts access for services to only the other services that are listed in <code>requiredServices</code> when the other services were published. The following diagram shows the <code>cpu2evtstreams</code>            deployment when the pattern runs on an edge node:</p>
+          <p><img src="../images/edge/07_What_is_an_edge_node.svg" alt="Services in a pattern" title="Services in a pattern" style="margin: 3%"></p>
+          <p class="note">Set up IBM Event Streams only needed for some examples.</p>
+          <p>The two virtual networks enable the <code>cpu2evtstreams</code> service container to access the REST APIs that are provided by the <code>cpu</code> and <code>gps</code> service containers. These two containers manage access to operating system
+            services and the hardware devices. Although REST APIs are used, there are many other possible forms of communication that you can use to enable your services to share data and control.</p>
+          <p>Often the most effective coding pattern for edge nodes involves deploying multiple small, independently configurable, and deployable services. For example, Internet of Things patterns often have low-level services that need access to the edge
+            node hardware, such as sensors or actuators. These services provide shared access to this hardware for other services to use.</p>
+          <p>This pattern is useful when the hardware requires exclusive access to provide a useful function. The low-level service can properly manage this access. The role of the <code>cpu</code> and <code>gps</code> service containers is similar in principle
+            to that of the device driver software in the host's operating system, but at a higher level. Segmenting the code into independent small services, some specializing in low-level hardware access, enables a clear separation of concerns. Each
+            component is free to evolve and be updated in the field independently. Third-party applications can also be securely deployed together along with your proprietary traditional embedded software stack by selectively allowing them access to particular
+            hardware or other services.</p>
+          <p>For example, an industrial controller deployment might be composed of a low-level service for monitoring power usage sensors and other low-level services. These other low-level services can be used to enable control of the actuators for powering
+            the devices that are monitored. The deployment might also have another top-level service container that consumes the services of the sensor and actuator. This top-level service can use the services to alert operators or to automatically power
+            down devices when anomalous power consumption readings are detected. This deployment might also include a history service that records and archives sensor and actuator data, and possibly complete analysis on the data. Other useful components
+            of such a deployment might be a GPS location service.</p>
+          <p>Each individual service container can be independently versioned and updated with this design. Each individual service might also be reconfigured and composed into other useful deployments without any code changes. If needed, a third-party analytics
+            service can be added to the deployment. This third-party service can be given access to only a particular set of read-only APIs, which prevents the service from interacting with the actuators on the platform.</p>
+          <p>Alternatively, all of the tasks in this industrial controller example can be run within a single service container. This alternative is not usually the best approach since a collection of smaller independent and interconnected services usually
+            makes software updates faster and more flexible. Collections of smaller services can also be more robust in the field. For more information about how to design a deployment, see <a href="best_practices.html">Edge-native development practices</a>.</p>
+        </section>
+        <section id="section-sandbox">
+          <h2 id="sandbox">Sandbox</h2>
+          <p>The sandbox in which deployments run restricts access to APIs that are provided by other service containers. Only services that explicitly state dependencies on your services are permitted access. Other processes on the host are unable to access
+            to these services. Similarly, other remote hosts are unable to access any of your services unless your service explicitly publishes a port to the host's external network interface. The sandbox's access control restrictions are determined by
+            network addressability, not by an administered access control list. This is accompished by creating virtual networks for each service, and only service containers that are allowed to communicate are connected to the same network. This alleviates
+            the need to configure access control on each edge node.</p>
+        </section>
+        <section id="section-using_services">
+          <h2 id="using_services">Services that use other services</h2>
+          <p>Edge services often use various API interfaces that are provided by other edge services to acquire data from them, or to deliver control commands to them. These API interfaces are commonly HTTP REST APIs, like the ones provided by the low-level
+            <code>cpu</code> and <code>gps</code> services in the <code>cpu2evtstreams</code> example. However, those interfaces can really be anything that you want, such as shared memory, TCP, or UDP, and can be with or without encryption. Since these
+            communications typically take place within a single edge node, with messages never leaving this host, often encryption is unnecessary.</p>
+          <p>As an alternative to REST APIs, you can use a publishing and subscribing interface, such as the interface that is provided by MQTT. When a service provides data intermittently only, a publishing and subscribing interface is usually simpler than
+            repeatedly polling a REST API as the REST APIs can timeout. For example, consider a service that monitors a hardware button, and provides an API for other services to detect whether a button press occurred. If a REST API is used, the caller
+            cannot call the REST API and wait for a reply that would come when the button was pressed. If the button remained unpressed for too long, the REST API would timeout. Instead, the API provider would need to respond promptly to avoid an error.
+            The caller must repeatedly and frequently call the API to be sure not to miss a brief button press. A better solution is for the caller to subscribe to an appropriate topic on a publishing and subscribing service and block. Then, the caller
+            can wait for something to be published, which might occur far in the future. The API provider can take care of monitoring the button hardware and then publish only the state changes to that topic, such as <code>button pressed</code>, or <code>button released</code>.</p>
+          <p>MQTT is one of the more popular publishing and subscribing tools that you can use. You can deploy an MQTT broker as an edge service, and have your publisher and subscriber services require it. MQTT is also frequently used as a cloud service.
+            The IBM Watson IoT Platform, for example, uses MQTT to communicate with IoT devices. For more information, see <a href="https://www.ibm.com/cloud/watson-iot-platform" target="_blank" class="externalLink">IBM Watson IoT Platform </a>. Some
+            of the Open Horizon project examples use MQTT. For more information, see <a href="../using_edge_services/additional_examples.html">Edge service examples</a>.</p>
+          <p>Another popular publishing and subscribing tool is Apache Kafka, which is also frequently used as a cloud service. IBM Event, which is used by the <code>cpu2evtstreams</code> example to send data to the IBM Cloud, is also based on Kafka. For
+            more information, see <a href="https://www.ibm.com/cloud/event-streams" target="_blank" class="externalLink">IBM Event </a>.</p>
+          <p>Any edge service container can provide or consume other local edge services on the same host, and edge services provided on nearby hosts on the local LAN. Containers might communicate with centralized systems in a remote corporate or cloud provider
+            data center. As a service author, you determine with whom and how your services communicate. When communicating with cloud provider services, use secrets to contain the authentication credentials as described in <a href="developing_secrets.html">Developing Secrets</a>.</p>
+          <p>You might find it useful to review the <code>cpu2evtstreams</code> example again to see how the example code uses the other two local services. For instance, how the example code specifies dependencies on the two local services, declares and
+            uses configuration variables, and communicates with Kafka. For more information, see <a href="../developing/cpu_msg_example.html">CPU to IBM Event service</a>.</p>
+        </section>
+        <section id="section-priv_services">
+          <h2 id="priv_services">Privileged mode services</h2>
+          <p>On a host machine, some tasks can only be performed by an account with root access. The equivalent for containers is privileged mode. While containers generally do not need privileged mode on the host, there are some use cases where it is required.
+            In IEAM you have the ability to specify that a service should be deployed with privileged process execution enabled. By default, it is disabled. You must explicitly enable it in the <a href="../manage_nodes/deployment_string.html">IEAM deployment strings</a>            of the respective Service Definition file for each service that needs to run in this mode. And further, any node on which you want to deploy that service must also explicitly allow privileged mode containers. This ensures that node owners
+            have some control over which services are executing on their edge nodes. For an example of how to enable privileged mode policy on an edge node , see <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/privileged_node_policy.json"
+              target="_blank" class="externalLink">privileged node policy </a>. If the service definition or one of its dependencies requires privileged mode, the node policy must also allow privileged mode, or else none of the services will not be deployed
+            to the node. For an in-depth discussion of privileged mode see <a href="https://lf-edge.atlassian.net/wiki/spaces/OH/blog/2021/08/08/15206249/What+is+privileged+mode+and+do+I+need+it" target="_blank" class="externalLink">What is privileged mode and do I need it?</a>.</p>
+        </section>
+        <section id="section-service_definition">
+          <h2 id="service_definition">Service definition</h2>
+          <p class="note">See <a href="../getting_started/document_conventions.html">Conventions used in this document</a> for more information about command syntax.</p>
+          <p>In every IEAM project, you have a <code>horizon/service.definition.json</code> file. This file defines your edge service for two purposes. One of these purposes is to enable you to simulate the running of your service using the <code>hzn dev</code>            tool. This tool simulates a real agent environment including the <a href="#sandbox">network Sandbox</a>. This simulation is useful for working out any special deployment instructions that you might need, such as port bindings, and hardware
+            device access. The simulation is also useful for verifying communications between service containers on the docker virtual private networks that the agent creates for you. The other reason for this file is to enable you to publish your service
+            to the Horizon exchange. In the provided examples, the <code>horizon/service.definition.json</code> file is either provided for you within the example GitHub repository or is generated by the <code>hzn dev service new</code> command.</p>
+          <p>Open the <code>horizon/service.definition.json</code> file that contains the Horizon metadata for one of the example service implementations, for example, the <a href="https://github.com/open-horizon/examples/blob/master/edge/evtstreams/cpu2evtstreams/horizon/service.definition.json"
+              target="_blank" class="externalLink">cpu2evtstreams </a>.</p>
+          <p>Every service that is published in Horizon needs to have a name that uniquely identifies it within your organization. The name is placed in the <code>url</code> field and forms a globally unique identifier, when combined with your organization
+            name, and a specific implementation <code>version</code> and hardware <code>arch</code>. For a full description of the service definition see <a href="../manage_nodes/service_def.html">Service Definition</a>. The <a href="https://github.com/open-horizon/examples/blob/master/edge/evtstreams/cpu2evtstreams/horizon/service.definition.json"
+              target="_blank" class="externalLink">cpu2evtstreams </a> example exploits some additional features of a basic service definition such as required services and service variables.</p>
+          <p>The <code>requiredServices</code> section of the <code>horizon/service.definition.json</code> file itemizes any service dependencies that this service uses. The <code>hzn dev dependency fetch</code> tool lets you add dependencies to this list,
+            so you do not need to manually edit the list. After dependencies are added, when the agent runs the container, those other <code>requiredServices</code> are automatically run (for example, when you use <code>hzn dev service start</code> or
+            when you register a node to which this service is deployed). For more information about required services, see <a href="../manage_nodes/service_def.html">Service Definition</a> and <a href="../developing/cpu_msg_example.html">CPU to IBM Event service</a>.</p>
+          <p>In the <code>userInput</code> section, you declare the service variables that your Service can consume to configure itself for a particular deployment. You declare variable names, data types, and default values here and you might also provide
+            a human-readable description for each. When you use <code>hzn dev service start</code> or when you register an edge node on which this service is deployed, you need to configure these service variables. The <a href="cpu_msg_example.html">cpu2evtstreams</a>            example does this by providing a <code>userinput.json</code> file during node registration. It is also possible to set service variables remotely via the CLI command <code>hzn exchange node update -f &lt;userinput-settings-file&gt;</code>.
+            For more information about service variables see <a href="../manage_nodes/service_def.html">Service Definition</a> and <a href="../developing/cpu_msg_example.html">CPU to IBM Event service</a>.</p>
+          <p>The <code>horizon/service.definition.json</code> file also contains a <code>deployment</code> section, toward the end of the file. The fields in this section name each Docker container that implements your logical Service. The name of each container
+            in the <code>services</code> array is the DNS name that other containers use to identify the container on the shared virtual private network. If this container provides a REST API for other containers to consume, you can access this REST API
+            within the consuming container by using <code>curl http://&lt;name&gt;/&lt;your-rest-api-uri&gt;</code>. The <code>image</code> field for each name provides a reference to the corresponding Docker container image, such as within DockerHub
+            or some private container registry. Other fields in the <code>deployment</code> section can be used to configure the container with runtime options that Docker uses to run the container. For more information, see <a href="../manage_nodes/deployment_string.html">IEAM deployment strings</a>.</p>
+        </section>
+        <section id="section-developing_what_next">
+          <h2 id="developing_what_next">What to do next</h2>
+          <p>For more information about developing edge node code, review the following documentation:</p>
+          <ul>
+            <li>
+              <p><a href="best_practices.html">Edge-native development practices</a></p>
+              <p>Review the important principles and best practices for developing edge services for IEAM software development.</p>
+            </li>
+            <li>
+              <p><a href="container_registry.html">Using IBM Cloud Container Registry</a></p>
+              <p>With IEAM, you can optionally put service containers into the IBM private secure container registry instead of the public Docker Hub. For instance, if you have a software image that includes assets that are not appropriate to include in
+                a public registry, you can use a private Docker container registry like the IBM Cloud Container Registry.</p>
+            </li>
+            <li>
+              <p><a href="../api/index.html">APIs</a></p>
+              <p>IEAM provides RESTful APIs to collaborate and enables your organization's developers and users to control the components.</p>
+            </li>
+            <li>
+              <p><a href="../using_edge_services/service_rollbacks.html">Updating an edge service with rollback</a></p>
+              <p>Review additional details on how to roll out a new version of an existing edge service and the software development best practices for updating rollback settings in pattern or deployment policies.</p>
+            </li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

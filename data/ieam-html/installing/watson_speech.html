@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-05">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="This service listens for the word Watson. When it is detected, the service captures an audio clip and sends it to an instance of Speech to Text.  Stop words are removed (optionally), and the transcribed text is sent to IBM Event Streams Service.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Watson speech to text</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="watson-speech" role="article">
+      <section id="section-watson-speech">
+        <h1 id="watson-speech">Watson speech to text</h1>
+        <p>This service listens for the word Watson. When it is detected, the service captures an audio clip and sends it to an instance of Speech to Text. Stop words are removed (optionally), and the transcribed text is sent to IBM Event Streams Service.</p>
+        <section id="section-before-you-begin">
+          <h2 id="before-you-begin">Before you begin</h2>
+          <p>Ensure that your system meets these requirements:</p>
+          <ul>
+            <li>You must register and unregister by performing the steps in <a href="adding_devices.html">Preparing an edge device</a>.</li>
+            <li>A USB sound card and microphone is installed on your Raspberry Pi.</li>
+          </ul>
+          <p>This service requires both an instance of IBM Event Streams Service and IBM Speech to Text to run correctly. For instructions about how to deploy an instance of event streams, see <a href="../using_edge_services/cpu_load_example.html">Host CPU load percentage example (cpu2evtstreams)</a>.</p>
+          <p>Ensure the necessary IBM Event Streams Service environment variables are set:</p>
+          <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$EVTSTREAMS_API_KEY</span>, <span class="hljs-variable">$EVTSTREAMS_BROKER_URL</span>&quot;</span>
+</code></pre>
+          <p>The event streams topic this sample uses is <code>myeventstreams</code> by default, but you can use any topic by setting the following environment variable:</p>
+          <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> EVTSTREAMS_TOPIC=&lt;your-topic-name&gt;
+</code></pre>
+        </section>
+        <section id="section-deploy_watson">
+          <h2 id="deploy_watson">Deploying an instance of IBM Speech to Text</h2>
+          <p>If an instance is deployed currently, obtain the access information and set the environment variables, or follow these steps:</p>
+          <ol>
+            <li>
+              <p>Navigate to the IBM Cloud.</p>
+            </li>
+            <li>
+              <p>Click <strong>Create resource</strong>.</p>
+            </li>
+            <li>
+              <p>Enter <code>Speech to Text</code> in the search box.</p>
+            </li>
+            <li>
+              <p>Select the <code>Speech to Text</code> tile.</p>
+            </li>
+            <li>
+              <p>Select a region, select a pricing plan, enter a service name, and click <strong>Create</strong> to provision the instance.</p>
+            </li>
+            <li>
+              <p>After provisioning is complete, click the instance and note the credentials API Key and URL and export them as the following environment variable:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> STT_IAM_APIKEY=&lt;speech-to-text-api-key&gt;
+<span class="hljs-built_in">export</span> STT_URL=&lt;speech-to-text-url&gt;
+</code></pre>
+            </li>
+            <li>
+              <p>Go to the Getting Started section for instructions of how to test the Speech to Text service.</p>
+            </li>
+          </ol>
+        </section>
+        <section id="section-watson_reg">
+          <h2 id="watson_reg">Registering your edge device</h2>
+          <p>To run the watsons2text service example on your edge node, you must register your edge node with the <code>IBM/pattern-ibm.watsons2text-arm</code> deployment pattern. Perform the steps in the <a href="https://github.com/open-horizon/examples/tree/master/edge/evtstreams/watson_speech2text#-using-the-ibm-watson-speech-to-text-to-ibm-event-streams-service-with-deployment-pattern"
+              target="_blank" class="externalLink">Using Watson Speech to Text to IBM Event Streams Service with Deployment Pattern </a> section of the readme file.</p>
+        </section>
+        <section id="section-additional-information">
+          <h2 id="additional-information">Additional information</h2>
+          <p>The <code>processtect</code> example source code is also available in the Horizon GitHub repository as an example for IBM Edge Application Managerdevelopment. This source includes the code for all of the four services that run on the edge nodes
+            for this example.</p>
+          <p>These services include:</p>
+          <ul>
+            <li>The <a href="https://github.com/open-horizon/examples/tree/master/edge/services/hotword_detection" target="_blank" class="externalLink">hotworddetect </a> service listens and detects the hot word Watson, and then records an audio clip and
+              published it to the mqtt broker.</li>
+            <li>The <a href="https://github.com/open-horizon/examples/tree/master/edge/evtstreams/watson_speech2text" target="_blank" class="externalLink">watsons2text </a> service receives an audio clip and sends it to the IBM Speech to Text service and
+              publishes the deciphered text to the mqtt broker.</li>
+            <li>The <a href="https://github.com/open-horizon/examples/tree/master/edge/services/stopword_removal" target="_blank" class="externalLink">stopwordremoval </a>service runs as a WSGI server takes a JSON object, such as {&quot;text&quot;: &quot;how
+              are you today&quot;} and removes common stop words and returns {&quot;result&quot;: &quot;how you today&quot;}.</li>
+            <li>The <a href="https://github.com/open-horizon/examples/tree/master/edge/services/mqtt2kafka" target="_blank" class="externalLink">mqtt2kafka </a> service publishes data to IBM Event Streams Service when it receives something on the mqtt topic
+              where it is subscribed.</li>
+            <li>The <a href="https://github.com/open-horizon/examples/tree/master/edge/services/mqtt_broker" target="_blank" class="externalLink">mqtt_broker </a> is responsible for all inter-container communication.</li>
+          </ul>
+        </section>
+        <section id="section-what-to-do-next">
+          <h2 id="what-to-do-next">What to do next</h2>
+          <ul>
+            <li>
+              <p>For instructions about building and publishing your own version of the Offline Voice Assistant Edge Service, see <a href="https://github.com/open-horizon/examples/blob/master/edge/evtstreams/watson_speech2text/CreateService.md#-building-and-publishing-your-own-version-of-the-watson-speech-to-text-to-ibm-event-streams-service"
+                  target="_blank" class="externalLink">Offline Voice Assistant Edge Service </a>. Follow the steps in the <code>watson_speech2text</code> directory of the Open Horizon examples repository.</p>
+            </li>
+            <li>
+              <p>See the <a href="https://github.com/open-horizon/examples" target="_blank" class="externalLink">Open Horizon examples repository </a>.</p>
+            </li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

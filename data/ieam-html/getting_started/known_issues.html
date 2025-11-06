@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="{{ shortdesc }}">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Known issues and limitations</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="known-issues-and-limitations" role="article">
+      <section id="section-known-issues-and-limitations">
+        <h1 id="known-issues-and-limitations">Known issues and limitations</h1>
+        <p id="knownissues"></p>
+        <p>IBM® strives to keep issues in IBM Edge Application Manager (IEAM) to a minimum, but occasionally they can't be avoided. Learn about the issues and limitations in this version. IBM is aware of these issues and is working hard to address them as
+          quickly as possible.</p>
+        <p>For a full list of open issues for the IEAM open source layer, review the GitHub issues in each of the <a href="https://github.com/open-horizon/" target="_blank" class="externalLink">Open Horizon repositories</a>.</p>
+        <p></p>
+        <section id="section-known-issues">
+          <h2 id="known-issues">Known issues</h2>
+          <ul>
+            <li>
+              <p>IEAM doesn't support self-signed TLS for Identity Providers.
+                <!--Known issue IEAM-1832-->
+              </p>
+            </li>
+            <li>
+              <p>The last release of <code>cert-manager</code> on OperatorHub that will be available for use with IEAM is 1.16.5.</p>
+            </li>
+            <li>
+              <p>In the service container, the Model Management System (MMS) and the Secrets Manager do not work with curl version 7.88.0 and 7.88.1. For curl version 7.88.0 and 7.88.1, <code>https</code> over Unix sockets cannot connect to the server. If
+                your service uses the MMS or the Secrets Manager, avoid installing these curl versions in your service container.</p>
+            </li>
+            <li>
+              <p>IEAM 5 does not support the Spectrum Scale CSI driver below version 2.6.0.</p>
+            </li>
+            <li>
+              <p>IEAM does not perform a malware or virus scan on data that is uploaded to the model management system (MMS). For more information about MMS security, see <a href="../user_management/security_privacy.html#malware">Security and privacy</a>.</p>
+            </li>
+            <li>
+              <p>You might encounter a <strong>504 Gateway Time-out</strong> when you publish content to the CSS API. The timeout can occur when you publish content manually or when you run the <strong>edgeNodeFiles.sh</strong> script to gather the edge
+                node files. To work around this problem, you can adjust the timeout of the ingress or route. The default timeout is 30 seconds. To increase the timeout to 2 minutes, run the following commands, depending on your environment:</p>
+              <p><strong>Red Hat OpenShift Container Platform (uses Route)</strong></p>
+              <pre class="codeblock"><code class="lang-bash hljs">oc -n &amp;lt;namespace&gt; annotate route &amp;lt;route-name&gt; haproxy.router.openshift.io/timeout=120s --overwrite
+</code></pre>
+              <p><strong>Other CNCF-certified Kubernetes environments (use Ingress with nginx controller)</strong></p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl -n &amp;lt;namespace&gt; annotate ingress &amp;lt;ingress-name&gt; nginx.ingress.kubernetes.io/proxy-read-timeout=<span class="hljs-string">&quot;120&quot;</span> --overwrite
+kubectl -n &amp;lt;namespace&gt; annotate ingress &amp;lt;ingress-name&gt; nginx.ingress.kubernetes.io/proxy-send-timeout=<span class="hljs-string">&quot;120&quot;</span> --overwrite
+kubectl -n &amp;lt;namespace&gt; annotate ingress &amp;lt;ingress-name&gt; nginx.ingress.kubernetes.io/proxy-connect-timeout=<span class="hljs-string">&quot;120&quot;</span> --overwrite
+</code></pre>
+              <p class="note">Timeouts of up to 20 minutes have been validated to have no impact on IEAM performance.</p>
+            </li>
+          </ul>
+        </section>
+        <section id="section-limitations">
+          <h2 id="limitations">Limitations</h2>
+          <ul>
+            <li>
+              <p>When you set <code>ieam_database_HA</code> to <code>false</code>, multiple databases for Agbot, Exchange, and FDO are created but they are not used.
+                <!--Known issue IEAM-1745-->
+              </p>
+            </li>
+            <li>
+              <p>If you change the <strong>owner</strong> or <strong>public</strong> attributes of services, patterns, or deployment policies in the exchange, it can take as long as five minutes to access those resources to view the change. Similarly, when
+                you give an exchange user admin privilege, it can take as long as five minutes for that change to propagate to all of the exchange instances. The length of time can be reduced by setting <code>api.cache.resourcesTtlSeconds</code> to a
+                lower value (the default is 300 seconds) in the exchange <code>config.json</code> file, at the cost of slightly lower performance.</p>
+            </li>
+            <li>
+              <p>The agent does not support the <a href="../developing/model_management_system.html">Model Management System</a> (MMS) for dependent services.</p>
+            </li>
+            <li>
+              <p>For edge clusters, IBM only provides and has only tested AMD64 and s390x as an edge cluster platform.</p>
+            </li>
+            <li>
+              <p>The secret binding does not work for an agreement-less service defined in a pattern.</p>
+            </li>
+            <li>
+              <p>Each IEAM edge node agent initiates all network connections with the IEAM management hub. The management hub never initiates connections to its edge nodes. Therefore, an edge node can be behind a NAT firewall if the firewall has TCP connectivity
+                to the management hub. However, edge nodes cannot currently communicate with the management hub through a SOCKS proxy.</p>
+            </li>
+            <li>
+              <p>Installation of edge devices with SuSE is only supported by the <a href="../installing/advanced_man_install.html">Advanced manual agent installation and registration</a> method.</p>
+            </li>
+            <li>
+              <p>For services built with the operator SDK for deploying Helm charts on edge clusters, make sure that all variables in the templates and Helm charts have assigned values. A good practice is to ensure that all variables have assigned default
+                values in the templates. Variables without assigned values will prevent the application from deploying successfully.</p>
+            </li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

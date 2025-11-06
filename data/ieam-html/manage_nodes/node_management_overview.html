@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Automatic agent upgrade is a policy-based node management feature that allows an org admin to create node management policies that deploy upgrade jobs to nodes and manages them autonomously. This allows the admin to ensure that all the nodes in the system are using the intended versions.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Node management overview</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="overview-nmp" role="article">
+      <section id="section-overview-nmp">
+        <h1 id="overview-nmp">Node management overview</h1>
+        <section id="section-auto-agent-upgrade">
+          <h2 id="auto-agent-upgrade">Automatic agent upgrade</h2>
+          <p>Automatic agent upgrade is a policy-based node management feature that allows an org admin to create node management policies that deploy upgrade jobs to nodes and manages them autonomously. This allows the admin to ensure that all the nodes
+            in the system are using the intended versions.</p>
+          <p>This feature utilizes existing agent artifacts that reside in Cloud Sync Service (CSS) from the edgeNodeFiles.sh installation script.</p>
+          <section id="section-how-to-set-up-an-automatic-agent-upgrade-policy" auto-agent-setup>
+            <h3 id="how-to-set-up-an-automatic-agent-upgrade-policy">How to set-up an Automatic agent upgrade policy</h3>
+            <p>The following steps describe how to set up an Automatic agent upgrade policy.</p>
+            <ol>
+              <li>
+                <p>Determine the manifestID for the new version of agent software.</p>
+                <ul>
+                  <li>
+                    <p>List the available manifests present in the IBM org on your system. Execute the following</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">hzn nodemanagement manifest list -o IBM -u <span class="hljs-variable">$HZN_ORG_ID</span>/<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Alternatively, if a custom manifest has been created (see <a href="./agentfile_manifest.html">here</a>), those can be listed in the customers org by executing</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">hzn nodemanagement manifest list -o <span class="hljs-variable">$HZN_ORG_ID</span> -u <span class="hljs-variable">$HZN_ORG_ID</span>/<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>
+</code></pre>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <p>Create a node management policy.</p>
+                <ul>
+                  <li>
+                    <p>Use the following command to save a node management policy (NMP) template to a file. An NMP determines which nodes to upgrade, when to do the upgrade, and what to upgrade. In this example, the file is named <code>nmp.json</code></p>
+                    <pre class="codeblock"><code class="lang-bash hljs">hzn exchange nmp new &gt; nmp.json
+</code></pre>
+                    <p class="note">For more detailed information about NMP's, see <a href="./node_management_policy.html">here</a>.</p>
+                  </li>
+                  <li>
+                    <p>Using a text editor, edit the NMP file to set the parameters of the upgrade. In this example, <code>constraints</code> and <code>properties</code> are used to identify the nodes to upgrade, the <code>start</code> and <code>startWindows</code>                      values indicate the upgrade will be attempted with a randomized start time of 300 seconds from now, and the <code>manifestID</code> indicates to use manifest <code>edgeNodeFiles_manifest_2.30.0-123</code> found in the IBM org.</p>
+                    <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Sample NMP&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;A sample description of the NMP&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;constraints&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+     <span class="hljs-string">&quot;myconstraint == myvalue&quot;</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;myproperty&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;myvalue&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;enabled&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;start&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;now&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;startWindow&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">300</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;agentUpgradePolicy&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+     <span class="hljs-attr">&quot;manifest&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;IBM/edgeNodeFiles_manifest_2.30.0-123&quot;</span><span class="hljs-punctuation">,</span>
+     <span class="hljs-attr">&quot;allowDowngrade&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">false</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <p>(Optional) Verify the impacted edge nodes. The following command can be used to check which nodes the NMP applies to before publishing the NMP to the Exchange. This is useful to confirm the NMP parameters will target the desired edge nodes
+                  only.</p>
+                <pre class="codeblock"><code class="lang-bash hljs">hzn exchange nmp add sample_nmp -f nmp.json --dry-run --applies-to
+</code></pre>
+              </li>
+              <li>
+                <p>Add the NMP to the Exchange.</p>
+                <pre class="codeblock"><code class="lang-bash hljs">hzn exchange nmp add sample_nmp -f nmp.json
+</code></pre>
+              </li>
+              <li>
+                <p>(Optional) Observe the status of the upgrade job.</p>
+                <ul>
+                  <li>
+                    <p>Now that the NMP has been published, it will soon get picked up by the worker on the agent to perform the upgrade. The status of the NMP can then be observed using the following command.</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">hzn exchange nmp status sample-nmp
+</code></pre>
+                    <p>or</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">hzn exchange node management status {node-name}
+</code></pre>
+                  </li>
+                </ul>
+              </li>
+            </ol>
+          </section>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-07-18">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="{{ shortdesc }}">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Horizon Attributes</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="horizon-attributes" role="article">
+      <section id="section-horizon-attributes">
+        <h1 id="horizon-attributes">Horizon Attributes</h1>
+        <p id="attributes"></p>
+        <p>This section contains the definition for each attribute that can be set on the <a href="./api.html#api-post--attribute">POST /attribute</a> API or the <a href="./api.html#api-post--serviceconfig">POST /service/config</a> API. Attributes are used
+          to condition the behavior of the Horizon agent and services running on the agent.</p>
+        <p>The body of the attribute section always follows this format:</p>
+        <pre class="codeblock"><code class="lang-json hljs">    <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&amp;lt;attribute_type&gt;&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;a string that could be displayed in a user interface&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;publishable&quot;</span><span class="hljs-punctuation">:</span> boolean<span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;host_only&quot;</span><span class="hljs-punctuation">:</span> boolean<span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;mappings&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+          <span class="hljs-attr">&quot;variable&quot;</span><span class="hljs-punctuation">:</span> value
+        <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span>
+</code></pre>
+        <p>The <code>type</code> field is a string that indicates which attribute you want to set. Valid values are:</p>
+        <ul>
+          <li><a href="#uia">UserInputAttributes</a></li>
+          <li><a href="#httpsa">HTTPSBasicAuthAttributes</a></li>
+          <li><a href="#bxa">DockerRegistryAuthAttributes</a></li>
+          <li><a href="#ma">MeteringAttributes</a></li>
+          <li><a href="#agpa">AgreementProtocolAttributes</a></li>
+        </ul>
+        <p>Each attribute type is described below.</p>
+        <table>
+          <caption caption-side="top">Table 1. Attribute field descriptions</caption>
+          <thead>
+            <tr>
+              <th>attribute</th>
+              <th>description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>label</code></td>
+              <td>a string that is displayed in the Horizon user interface when working with this attribute.</td>
+            </tr>
+            <tr>
+              <td><code>publishable</code></td>
+              <td>a Boolean that indicates whether or not the variables in the mapping section are published for the workload to see.</td>
+            </tr>
+            <tr>
+              <td><code>host_only</code></td>
+              <td>a Boolean that indicates whether or not this attribute should be applied to the Horizon agent runtime, not to a specific service.</td>
+            </tr>
+            <tr>
+              <td><code>mappings</code></td>
+              <td>is a map of variables and values that are specific to the type of the attribute.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>If an attribute type has any specific variables to be set, they are described in the type's section below.</p>
+        <section id="section-a-nameuiaauserinputattributes">
+          <h2 id="a-nameuiaauserinputattributes">
+            <a name="uia"></a>UserInputAttributes</h2>
+          <p id="userinputattributes"></p>
+          <p>This attribute sets user input variables from a service definition. Every service can define variables that the node user can configure. Only service variables that do not have default values in the service definition must be set through the
+            UserInputAttributes attribute. The variables are typed, which can also be found in the service definition. The supported types are: <code>string</code>, <code>int</code>, <code>float</code>, <code>boolean</code>, <code>list of strings</code>.
+            These variables are converted to environment variables (and the value is converted to a string) so they can be passed into the service implementation container.</p>
+          <p>The value for <code>publishable</code> should be <code>true</code>.</p>
+          <p>The value for <code>host_only</code> should be <code>false</code>.</p>
+          <p>The <code>service_specs</code> specifies what services the attribute applies to. If the <code>url</code> is an empty string, it applies to all the services. If you set the UserInputAttributes through the <code>/service/config</code> api, you
+            do not need to specify the <code>service_specs</code> because the service is specified in other fields. However, if you use <code>/attribute</code> api to set the UserInputAttributes, you must specify the <code>service_specs</code>.</p>
+          <p>The variables you can set are defined by the service definition. Consider the service definition example containing the following userInputs section:</p>
+          <pre class="codeblock"><code class="lang-json hljs">    <span class="hljs-attr">&quot;userInput&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;test&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;a label description&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;string&quot;</span>
+        <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;testdefault&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;a label description&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;string&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;defaultValue&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;default&quot;</span>
+        <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span>
+</code></pre>
+          <p>The <code>test</code> variable has no default; it must be set through a UserInputAttributes attribute. The <code>testDefault</code> variable has a default, it can be optionally set by the same attribute.</p>
+          <p>For example:</p>
+          <pre class="codeblock"><code class="lang-json hljs">    <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;UserInputAttributes&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;variables&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;publishable&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;host_only&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">false</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;service_specs&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+            <span class="hljs-punctuation">{</span>
+                <span class="hljs-attr">&quot;url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://bluehorizon.network/services/netspeed&quot;</span><span class="hljs-punctuation">,</span>
+                <span class="hljs-attr">&quot;organization&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;myorg&quot;</span>
+            <span class="hljs-punctuation">}</span>
+        <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;mappings&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;test&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;aValue&quot;</span>
+        <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span>
+</code></pre>
+        </section>
+        <section id="section-a-namehttpsaahttpsbasicauthattributes">
+          <h2 id="a-namehttpsaahttpsbasicauthattributes">
+            <a name="httpsa"></a>HTTPSBasicAuthAttributes</h2>
+          <p id="authattributes"></p>
+          <p>This attribute sets a host-wide basic auth user and password for HTTPS communication. The <code>url</code> variable sets the HTTP network domain and path to which this attribute applies. HTTPS communication to other URLs will not use this basic
+            auth configuration.</p>
+          <p>The value for <code>publishable</code> should be <code>false</code>.</p>
+          <p>The value for <code>host_only</code> should be <code>true</code>.</p>
+          <p>The <code>username</code> variable is a string containing the basic auth user name.</p>
+          <p>The <code>password</code> variable is a string containing the basic auth user's password.</p>
+          <p>For example:</p>
+          <pre class="codeblock"><code class="lang-json hljs">    <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;HTTPSBasicAuthAttributes&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;HTTPS Basic auth&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;publishable&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">false</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;host_only&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;mappings&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;url&quot;</span><span class="hljs-punctuation">:</span>      <span class="hljs-string">&quot;https://us.internetofthings.ibmcloud.com/api/v0002/horizon-image/common&quot;</span>
+            <span class="hljs-attr">&quot;username&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;me&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;password&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;myPassword&quot;</span>
+        <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span>
+</code></pre>
+        </section>
+        <section id="section-a-namebxaadockerregistryauthattributes">
+          <h2 id="a-namebxaadockerregistryauthattributes">
+            <a name="bxa"></a>DockerRegistryAuthAttributes</h2>
+          <p id="regattributes"></p>
+          <p>This attribute sets a container registry authentication user name and password or token that enables the Horizon agent to access a container registry when downloading images for services and workloads.</p>
+          <p>The value for <code>publishable</code> should be <code>false</code>.</p>
+          <p>The value for <code>host_only</code> should be <code>true</code>.</p>
+          <p>The value for <code>token</code> can be a token, an API key or a password.</p>
+          <p>For example:</p>
+          <pre class="codeblock"><code class="lang-json hljs">    <span class="hljs-comment">/* Use this if your docker images are in the IBM Cloud container registry, you can use either token or Identity and Access Management (IAM) API key. */</span>
+    <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;DockerRegistryAuthAttributes&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Docker auth&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;publishable&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">false</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;host_only&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;mappings&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;auths&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+                <span class="hljs-punctuation">{</span>
+                    <span class="hljs-attr">&quot;registry&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;mydockerrepo&quot;</span><span class="hljs-punctuation">,</span>
+                    <span class="hljs-attr">&quot;username&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;user1&quot;</span><span class="hljs-punctuation">,</span>
+                    <span class="hljs-attr">&quot;token&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;myDockerhubPassword&quot;</span>
+                <span class="hljs-punctuation">}</span>
+            <span class="hljs-punctuation">]</span>
+        <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span>
+
+    <span class="hljs-comment">/* Use this if your docker images are in the IBM Cloud container registry. The `myDockerToken` variable is a string containing the docker token used to access the repository. */</span>
+    <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;DockerRegistryAuthAttributes&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Docker auth&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;publishable&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">false</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;host_only&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;mappings&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;auths&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+                <span class="hljs-punctuation">{</span>
+                    <span class="hljs-attr">&quot;registry&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;registry.ng.bluemix.net&quot;</span><span class="hljs-punctuation">,</span>
+                    <span class="hljs-attr">&quot;username&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;token&quot;</span><span class="hljs-punctuation">,</span>
+                    <span class="hljs-attr">&quot;token&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;myDockerToken&quot;</span>
+                <span class="hljs-punctuation">}</span>
+            <span class="hljs-punctuation">]</span>
+        <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span>
+
+    <span class="hljs-comment">/* Use this if your docker images are in the IBM Cloud container registry. The `myIAMApiKey` variable is a string containing the API key. The user is `apikey`. */</span>
+    <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;DockerRegistryAuthAttributes&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Docker auth&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;publishable&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">false</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;host_only&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;mappings&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;auths&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+                <span class="hljs-punctuation">{</span>
+                    <span class="hljs-attr">&quot;registry&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;registry.ng.bluemix.net&quot;</span><span class="hljs-punctuation">,</span>
+                    <span class="hljs-attr">&quot;username&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;iamapikey&quot;</span><span class="hljs-punctuation">,</span>
+                    <span class="hljs-attr">&quot;token&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;myIAMApiKey&quot;</span><span class="hljs-punctuation">}</span>
+            <span class="hljs-punctuation">]</span>
+        <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span>
+</code></pre>
+        </section>
+        <section id="section-a-namemaameteringattributes">
+          <h2 id="a-namemaameteringattributes">
+            <a name="ma"></a>MeteringAttributes</h2>
+          <p id="meteringattributes"></p>
+          <p>This attribute configures how the service wants to be metered as part of an agreement.</p>
+          <p>The value for <code>publishable</code> should be <code>true</code>.</p>
+          <p>The value for <code>host_only</code> should be <code>false</code>.</p>
+          <p>The variables that can be configured are:</p>
+          <ul>
+            <li><code>tokens</code> - The number of tokens to be granted per unit time as specified below.</li>
+            <li><code>perTimeUnit</code> - The unit of time over which the tokens are granted. Valid values are: <code>min</code>, <code>hour</code>, <code>day</code>.</li>
+            <li><code>notificationInterval</code> - An integer indication how often, in seconds, the agbot should notify the node that tokens are being granted.</li>
+            <li><code>service_specs</code> - An array specifies what services the attribute applies to. If the <code>url</code> is an empty string, it applies to all the services. If you set the MeteringAttributes through the <code>/service/config</code>              api, you do not need to specify the <code>service_specs</code> because the service is specified in other fields. However, if you use <code>/attribute</code> api to set the MeteringAttributes, you must specify the <code>service_specs</code>.</li>
+          </ul>
+          <p>If the agbot also specifies a metering policy, the metering attributes specified by the node must be satisfied by the agbot's policy. If a nodes wants more token per unit time than the agbot is willing to provide, then an agreement cannot be
+            made. If an agbot is able to satisfy the node, then the tokens per unit time specified by the node will be used.</p>
+          <p>For example, the service wants the agbot to grant two tokens per hour, and notify the mode that the agreement is still valid every hour (3600 seconds).</p>
+          <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;MeteringAttributes&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Metering Policy&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;publishable&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;host_only&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">false</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;service_specs&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://bluehorizon.network/services/netspeed&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;organization&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;myorg&quot;</span>
+        <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;mappings&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;tokens&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;perTimeUnit&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;hour&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;notificationInterval&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3600</span>
+    <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+        </section>
+        <section id="section-a-nameagpaaagreementprotocolattributes">
+          <h2 id="a-nameagpaaagreementprotocolattributes">
+            <a name="agpa"></a>AgreementProtocolAttributes</h2>
+          <p id="protocolattributes"></p>
+          <p>This attribute is used when a service has a specific requirement for an agreement protocol. An agreement protocol is a pre-defined mechanism for enabling two entities (a node and an agbot) to agree on which services and workloads to run. The
+            Horizon system supports one protocol; &quot;Basic&quot;. By default, the Horizon system uses the &quot;Basic&quot; protocol, which requires a TCP network only; therefore, use this attribute in advanced situations where more than one protocol
+            is available.</p>
+          <p>Agreement protocols are chosen by the agbot based on the order they appear in the node's service's attributes.</p>
+          <p>The <code>service_specs</code> specifies what services the attribute applies to. If the <code>url</code> is an empty string, it applies to all the services. If you set the AgreementProtocolAttributes through the <code>/service/config</code>            api, you do not need to specify the <code>service_specs</code> because the service is specified in other fields. However, if you use <code>/attribute</code> api to set the AgreementProtocolAttributes, you must specify the <code>service_specs</code>.</p>
+          <pre class="codeblock"><code class="lang-json hljs">    <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;AgreementProtocolAttributes&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Agreement Protocols&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;publishable&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;host_only&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">false</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;service_specs&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+            <span class="hljs-punctuation">{</span>
+                <span class="hljs-attr">&quot;url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://bluehorizon.network/services/netspeed&quot;</span><span class="hljs-punctuation">,</span>
+                <span class="hljs-attr">&quot;organization&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;myorg&quot;</span>
+            <span class="hljs-punctuation">}</span>
+        <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;mappings&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;protocols&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+                <span class="hljs-punctuation">{</span>
+                    <span class="hljs-attr">&quot;Basic&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span>
+                <span class="hljs-punctuation">}</span>
+            <span class="hljs-punctuation">]</span>
+        <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span>
+</code></pre></section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-09-08">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="The main configuration for IEAM is done through the EamHub custom resource, particularly the spec field of that custom resource.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Configure IEAM</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="configure-ieam" role="article">
+      <section id="section-configure-ieam">
+        <h1 id="configure-ieam">Configure IEAM</h1>
+        <section id="section-cr">
+          <h2 id="cr">EamHub Custom Resource Configuration</h2>
+          <p>The main configuration for IEAM is done through the EamHub custom resource, particularly the <strong>spec</strong> field of that custom resource.</p>
+          <p>This document assumes:</p>
+          <ul>
+            <li>The namespace that you are running these commands for is in where the IEAM management hub operator is deployed.</li>
+            <li>The binary <strong><a href="https://jqlang.org/">jq</a></strong> is installed, which ensures that the output is displayed in a readable format.</li>
+          </ul>
+          <p>The defined default <strong>spec</strong> is minimal, only containing the license acceptance, which you can view with:</p>
+          <pre><code class="lang-bash hljs">$ kubectl get eamhub -o yaml
+...
+spec:
+  license:
+    accept: <span class="hljs-literal">true</span>
+...
+</code></pre>
+          <section id="section-loop">
+            <h3 id="loop">Operator Control Loop</h3>
+            <p>The IEAM Management Hub operator runs in a continuous idempotent loop to synchronize the current state of resources with the expected state of resources.</p>
+            <p>Due to that continuous loop, you need to understand two things when you try to configure your operator-managed resources:</p>
+            <ul>
+              <li>Any change to the custom resource will be read asynchronously by the control loop. After you make the change, it might take a few minutes for that change to be enacted through the operator.</li>
+              <li>Any manual change that is made to a resource the operator controls might be overwritten (undone) by the operator enforcing a specific state.</li>
+            </ul>
+            <p>Watch the operator pod logs to observe this loop:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">kubectl logs $(kubectl get pods | grep ibm-eamhub-controller-manager | awk <span class="hljs-string">&#x27;{print $1}&#x27;</span>) --tail 20 -f
+</code></pre>
+            <p>When a loop finishes, it generates a <strong>PLAY RECAP</strong> summary. To see the most recent summary, run:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">kubectl logs $(kubectl get pods | grep ibm-eamhub-controller-manager | awk <span class="hljs-string">&#x27;{print $1}&#x27;</span>) --tail 5000 | grep -A 1 <span class="hljs-string">&#x27;^PLAY RECAP&#x27;</span> | tail -n 1
+</code></pre>
+            <p>The following indicates a loop that completed with no operations taking place (In its current state, the <strong>PLAY RECAP</strong> will always show <strong>changed=1</strong>):</p>
+            <pre class="codeblock"><code class="lang-bash hljs">$ kubectl logs $(kubectl get pods | grep ibm-eamhub-controller-manager | awk <span class="hljs-string">&#x27;{print $1}&#x27;</span>) --tail 5000 | grep -A 1 <span class="hljs-string">&#x27;^PLAY RECAP&#x27;</span> | tail -n 1
+localhost                  : ok=51   changed=1    unreachable=0    failed=0    skipped=11   rescued=0    ignored=0
+</code></pre>
+            <p>Review these three fields when making configuration changes:</p>
+            <ul>
+              <li><strong>changed</strong>: When greater than <strong>1</strong> indicates the operator performed a task that altered the state of one or more resources (this might be at your request by altering the custom resource, or the operator reverting
+                a manual change that was made).</li>
+              <li><strong>rescued</strong>: A task failed; however, it was a known possible failure and the task will be attempted again on the next loop.</li>
+              <li><strong>failed</strong>: On initial install there are some expected failures, if you are repeatedly seeing the same failure and the message is not clear (or hidden) this likely indicates a problem.</li>
+            </ul>
+          </section>
+          <section id="section-common-config-options">
+            <h3 id="common-config-options">EamHub Common Configuration Options</h3>
+            <p>Several configuration changes can be made, but some are more likely to be changed than others. This section describes some of the more common settings.</p>
+            <table>
+              <caption caption-side="top">Table 1. EamHub common configuration options</caption>
+              <thead>
+                <tr>
+                  <th style="text-align:center">Configuration value</th>
+                  <th style="text-align:center">Default</th>
+                  <th style="text-align:center">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align:center">Global values</td>
+                  <td style="text-align:center">--</td>
+                  <td style="text-align:center">--</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">pause_control_loop</td>
+                  <td style="text-align:center">false</td>
+                  <td style="text-align:center">Pauses the control loop that is mentioned above, for enabling temporary manual changes for debugging. Not to be used for steady-state.</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">ieam_maintenance_mode</td>
+                  <td style="text-align:center">false</td>
+                  <td style="text-align:center">Sets all pod replica counts without persistent storage to 0. Used for backup restoration purposes.</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">ieam_local_databases</td>
+                  <td style="text-align:center">true</td>
+                  <td style="text-align:center">Enables or disables local databases. Switching between states is not supported. See <a href="./configuration.html#remote">remote database configuration</a>.</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">ieam_database_HA</td>
+                  <td style="text-align:center">true</td>
+                  <td style="text-align:center">Enables or disables HA mode for local databases. This sets the replica count for all database pods to <strong>3</strong> when <strong>true</strong>, and <strong>1</strong> when <strong>false</strong>.</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">hide_sensitive_logs</td>
+                  <td style="text-align:center">true</td>
+                  <td style="text-align:center">Hides operator logs that deal with setting <strong>Kubernetes Secrets</strong>, if set to <strong>false</strong> task failures might result in the operator logging encoded authentication values.</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">storage_class_name</td>
+                  <td style="text-align:center">&quot;&quot;</td>
+                  <td style="text-align:center">Uses the default storage class if not set.</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">ieam_enable_tls</td>
+                  <td style="text-align:center">false</td>
+                  <td style="text-align:center">Enables or disables internal TLS for traffic between IEAM components. <strong>Caution:</strong> If overriding default configuration for the exchange, CSS, or Vault, TLS configuration must be manually modified in the configuration override.</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">ieam_local_secrets_manager</td>
+                  <td style="text-align:center">true</td>
+                  <td style="text-align:center">Enables or disables the local secrets manager component (<a href="https://developer.hashicorp.com/vault">vault</a>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+          <section id="section-eamhub-component-scaling-configuration-options">
+            <h3 id="eamhub-component-scaling-configuration-options">EamHub Component Scaling Configuration Options</h3>
+            <table>
+              <caption caption-side="top">Table 2. EamHub component scaling configuration options</caption>
+              <thead>
+                <tr>
+                  <th style="text-align:center">Component scaling value</th>
+                  <th style="text-align:center">Default number of replicas</th>
+                  <th style="text-align:center">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align:center">exchange_replicas</td>
+                  <td style="text-align:center">3</td>
+                  <td style="text-align:center">The default number of replicas for the exchange. If overriding the default exchange configuration (exchange_config), <strong>maxPoolSize</strong> must be adjusted manually using this formula <code>((exchangedb_max_connections - 8) / exchange_replicas)</code></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">css_replicas</td>
+                  <td style="text-align:center">3</td>
+                  <td style="text-align:center">The default number of replicas for the CSS.</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">ui_replicas</td>
+                  <td style="text-align:center">3</td>
+                  <td style="text-align:center">The default number of replicas for the UI.</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">agbot_replicas</td>
+                  <td style="text-align:center">2</td>
+                  <td style="text-align:center">The default number of replicas for the agbot. If overriding the default agbot configuration (agbot_config), <strong>MaxOpenConnections</strong> must be adjusted manually using this formula <code>((agbotdb_max_connections - 8) / agbot_replicas)</code></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">nginx_replicas</td>
+                  <td style="text-align:center">3</td>
+                  <td style="text-align:center">The default number of nginx replicas. Only for CNCF-certified Kubernetes environments other than OpenShift Container Platform.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+          <section id="section-eamhub-component-resource-configuration-options">
+            <h3 id="eamhub-component-resource-configuration-options">EamHub Component Resource Configuration Options</h3>
+            <p class="note">Because Ansible operators require a nested dictionary be added as a whole, you must add nested configuration values in their entirety. See <a href="./configuration.html#scale">Scaling Configuration</a> for an example.</p>
+            <table>
+              <tr>
+                <td><b>Component resource value</b></td>
+                <td><b>Default</b></td>
+                <td><b>Description</b></td>
+              </tr>
+              <tr>
+                <td> exchange_resources </td>
+                <td>
+                  &nbsp;&nbsp;exchange_resources:<br> &nbsp;&nbsp;&nbsp;&nbsp;requests:
+                  <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;memory: 512Mi<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu: 180m<br> &nbsp;&nbsp;&nbsp;&nbsp;limits:
+                  <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;memory: 2Gi<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu: 2
+                </td>
+                <td>
+                  The default requests and limits for the exchange.
+                </td>
+              </tr>
+              <tr>
+                <td> agbot_resources </td>
+                <td>
+                  &nbsp;&nbsp;agbot_resources:<br> &nbsp;&nbsp;&nbsp;&nbsp;requests:
+                  <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;memory: 128Mi<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu: 30m<br> &nbsp;&nbsp;&nbsp;&nbsp;limits:
+                  <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;memory: 2Gi <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu: 2
+                </td>
+                <td>
+                  The default requests and limits for the agbot.
+                </td>
+              </tr>
+              <tr>
+                <td> css_resources </td>
+                <td>
+                  &nbsp;&nbsp;css_resources:<br> &nbsp;&nbsp;&nbsp;&nbsp;requests:
+                  <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;memory: 64Mi<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu: 50m<br> &nbsp;&nbsp;&nbsp;&nbsp;limits:
+                  <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;memory: 2Gi<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu: 2
+                </td>
+                <td>
+                  The default requests and limits for the CSS.
+                </td>
+              </tr>
+              <tr>
+                <td> ui_resources </td>
+                <td>
+                  &nbsp;&nbsp;ui_resources:<br> &nbsp;&nbsp;&nbsp;&nbsp;requests:
+                  <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;memory: 128Mi<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu: 100m<br> &nbsp;&nbsp;&nbsp;&nbsp;limits:
+                  <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;memory: 2Gi<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu: 2
+                </td>
+                <td>
+                  The default requests and limits for the UI.
+                </td>
+              </tr>
+              <tr>
+                <td> vault_resources </td>
+                <td>
+                  &nbsp;&nbsp;vault_resources:<br> &nbsp;&nbsp;&nbsp;&nbsp;requests:
+                  <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;memory: 1024Mi<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu: 50m<br> &nbsp;&nbsp;&nbsp;&nbsp;limits:
+                  <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;memory: 2Gi<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu: 2
+                </td>
+                <td>
+                  The default requests and limits for the secrets manager.
+                </td>
+              </tr>
+              <tr>
+                <td> mongo_resources </td>
+                <td>
+                  &nbsp;&nbsp;mongo_resources:<br> &nbsp;&nbsp;&nbsp;&nbsp;limits:
+                  <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu: 2<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;memory: 6Gi<br> &nbsp;&nbsp;&nbsp;&nbsp;requests:
+                  <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu: 200m<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;memory: 1024Mi
+                </td>
+                <td>
+                  The default requests and limits for the CSS mongo database.
+                </td>
+              </tr>
+            </table>
+          </section>
+          <section id="section-eamhub-local-database-size-configuration-options">
+            <h3 id="eamhub-local-database-size-configuration-options">EamHub Local Database Size Configuration Options</h3>
+            <table>
+              <caption caption-side="top">Table 3. EamHub local database size configuration options</caption>
+              <thead>
+                <tr>
+                  <th style="text-align:center">Component configuration value</th>
+                  <th style="text-align:center">Default persistent volume size</th>
+                  <th style="text-align:center">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align:center">postgres_exchangedb_storage_size</td>
+                  <td style="text-align:center">20Gi</td>
+                  <td style="text-align:center">Size of the postgres exchange database.</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">postgres_agbotdb_storage_size</td>
+                  <td style="text-align:center">20Gi</td>
+                  <td style="text-align:center">Size of the postgres agbot database.</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">mongo_cssdb_storage_size</td>
+                  <td style="text-align:center">20Gi</td>
+                  <td style="text-align:center">Size of the mongo CSS database.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </section>
+        <section id="section-exchange-api-translation-configuration">
+          <h2 id="exchange-api-translation-configuration">Exchange API Translation Configuration</h2>
+          <p>You can configure the IEAM exchange API to return responses in a specific language. To do this, define an environment variable with a supported <strong>LANG</strong> of your choice (the default is <strong>en</strong>):</p>
+          <pre class="codeblock"><code class="lang-bash hljs">kubectl <span class="hljs-built_in">set</span> env deployment &amp;lt;custom-resource-name&gt;-exchange HZN_EXCHANGE_LANG=&amp;lt;lang&gt;
+</code></pre>
+          <p class="note">For a list of supported language codes, see the first table on the <a href="../getting_started/languages.html">Supported languages</a> page.</p>
+        </section>
+        <section id="section-remote">
+          <h2 id="remote">Remote Database Configuration</h2>
+          <p class="note">Switching between remote and local databases is not supported.</p>
+          <p>To install with remote databases, create the EamHub custom resource during installation with the extra value in the <strong>spec</strong> field:</p>
+          <pre class="codeblock"><code class="lang-yaml hljs"><span class="hljs-attr">spec:</span>
+  <span class="hljs-attr">ieam_local_databases:</span> <span class="hljs-literal">false</span>
+  <span class="hljs-attr">license:</span>
+    <span class="hljs-attr">accept:</span> <span class="hljs-literal">true</span>
+</code></pre>
+          <p>Complete the following template to create an authentication secret, be sure to read each comment to ensure it is filled out accurately and save it to <strong>edge-auth-overrides.yaml</strong>:</p>
+          <pre class="codeblock"><code class="lang-yaml hljs"><span class="hljs-attr">apiVersion:</span> <span class="hljs-string">v1</span>
+<span class="hljs-attr">kind:</span> <span class="hljs-string">Secret</span>
+<span class="hljs-attr">metadata:</span>
+  <span class="hljs-comment"># <span class="hljs-doctag">NOTE:</span> The name -must- be prepended by the name given to your Custom Resource, this defaults to &#x27;ibm-edge&#x27;</span>
+  <span class="hljs-comment">#name: &lt;CR_NAME&gt;-auth-overrides</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">ibm-edge-auth-overrides</span>
+<span class="hljs-attr">type:</span> <span class="hljs-string">Opaque</span>
+<span class="hljs-attr">stringData:</span>
+  <span class="hljs-comment"># agbot postgresql connection settings uncomment and replace with your settings to use</span>
+  <span class="hljs-attr">agbot-db-host:</span> <span class="hljs-string">&quot;&amp;lt;Single hostname of the remote database&gt;&quot;</span>
+  <span class="hljs-attr">agbot-db-port:</span> <span class="hljs-string">&quot;&amp;lt;Single port the database runs on&gt;&quot;</span>
+  <span class="hljs-attr">agbot-db-name:</span> <span class="hljs-string">&quot;&amp;lt;The name of the database to utilize on the postgresql instance&gt;&quot;</span>
+  <span class="hljs-attr">agbot-db-user:</span> <span class="hljs-string">&quot;&amp;lt;Username used to connect&gt;&quot;</span>
+  <span class="hljs-attr">agbot-db-pass:</span> <span class="hljs-string">&quot;&amp;lt;Password used to connect&gt;&quot;</span>
+  <span class="hljs-attr">agbot-db-ssl:</span> <span class="hljs-string">&quot;&amp;lt;disable|require|verify-full&gt;&quot;</span>
+  <span class="hljs-comment"># Ensure proper indentation (four spaces)</span>
+  <span class="hljs-attr">agbot-db-cert:</span> <span class="hljs-string">|-
+    -----BEGIN CERTIFICATE-----
+    ....
+    -----END CERTIFICATE-----
+</span>
+  <span class="hljs-comment"># exchange postgresql connection settings</span>
+  <span class="hljs-attr">exchange-db-host:</span> <span class="hljs-string">&quot;&amp;lt;Single hostname of the remote database&gt;&quot;</span>
+  <span class="hljs-attr">exchange-db-port:</span> <span class="hljs-string">&quot;&amp;lt;Single port the database runs on&gt;&quot;</span>
+  <span class="hljs-attr">exchange-db-name:</span> <span class="hljs-string">&quot;&amp;lt;The name of the database to utilize on the postgresql instance&gt;&quot;</span>
+  <span class="hljs-attr">exchange-db-user:</span> <span class="hljs-string">&quot;&amp;lt;Username used to connect&gt;&quot;</span>
+  <span class="hljs-attr">exchange-db-pass:</span> <span class="hljs-string">&quot;&amp;lt;Password used to connect&gt;&quot;</span>
+  <span class="hljs-attr">exchange-db-ssl:</span> <span class="hljs-string">&quot;&amp;lt;disable|require|verify-full&gt;&quot;</span>
+  <span class="hljs-comment"># Ensure proper indentation (four spaces)</span>
+  <span class="hljs-attr">exchange-db-cert:</span> <span class="hljs-string">|-
+    -----BEGIN CERTIFICATE-----
+    ....
+    -----END CERTIFICATE-----
+</span>
+  <span class="hljs-comment"># css mongodb connection settings</span>
+  <span class="hljs-attr">css-db-host:</span> <span class="hljs-string">&quot;&amp;lt;Comma separated list including ports: hostname.domain:port,hostname2.domain:port2 &gt;&quot;</span>
+  <span class="hljs-attr">css-db-name:</span> <span class="hljs-string">&quot;&amp;lt;The name of the database to utilize on the mongodb instance&gt;&quot;</span>
+  <span class="hljs-attr">css-db-user:</span> <span class="hljs-string">&quot;&amp;lt;Username used to connect&gt;&quot;</span>
+  <span class="hljs-attr">css-db-pass:</span> <span class="hljs-string">&quot;&amp;lt;Password used to connect&gt;&quot;</span>
+  <span class="hljs-attr">css-db-auth:</span> <span class="hljs-string">&quot;&amp;lt;The name of the database used to store user credentials&gt;&quot;</span>
+  <span class="hljs-attr">css-db-ssl:</span> <span class="hljs-string">&quot;&amp;lt;true|false&gt;&quot;</span>
+  <span class="hljs-comment"># Ensure proper indentation (four spaces)</span>
+  <span class="hljs-attr">css-db-cert:</span> <span class="hljs-string">|-
+    -----BEGIN CERTIFICATE-----
+    ....
+    -----END CERTIFICATE-----
+</span>
+  <span class="hljs-comment"># FDO postgresql connection settings</span>
+  <span class="hljs-attr">fdo-db-host:</span> <span class="hljs-string">&quot;&amp;lt;Single hostname of the remote database&gt;&quot;</span>
+  <span class="hljs-attr">fdo-db-port:</span> <span class="hljs-string">&quot;&amp;lt;Single port the database runs on&gt;&quot;</span>
+  <span class="hljs-attr">fdo-db-name:</span> <span class="hljs-string">&quot;&amp;lt;The name of the database to utilize on the postgresql instance&gt;&quot;</span>
+  <span class="hljs-attr">fdo-db-user:</span> <span class="hljs-string">&quot;&amp;lt;Username used to connect&gt;&quot;</span>
+  <span class="hljs-attr">fdo-db-pass:</span> <span class="hljs-string">&quot;&amp;lt;Password used to connect&gt;&quot;</span>
+  <span class="hljs-attr">fdo-db-ssl:</span> <span class="hljs-string">&quot;&amp;lt;disable|require|verify-full&gt;&quot;</span>
+  <span class="hljs-comment"># Ensure proper indentation (four spaces)</span>
+  <span class="hljs-attr">fdo-db-cert:</span> <span class="hljs-string">|-
+    -----BEGIN CERTIFICATE-----
+    ...
+    -----END CERTIFICATE-----
+</span></code></pre>
+          <p>Create the secret:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">kubectl apply -f edge-auth-overrides.yaml
+</code></pre>
+          <p>Watch the operator logs as documented in the <a href="./configuration.html#loop">Operator Control Loop</a> section.</p>
+          <section id="section-mongodb-configuration-on-ibm-cloud">
+            <h3 id="mongodb-configuration-on-ibm-cloud">MongoDB configuration on IBM Cloud</h3>
+            <p>When you set up MongoDB on IBM Cloud, you must select either a public endpoint or private endpoint. This choice is permanent. Unlike PostgreSQL, you can't change the type of endpoint later. To allow external services to connect, you must select
+              the public endpoint during provisioning.</p>
+          </section>
+        </section>
+        <section id="section-scale">
+          <h2 id="scale">Scaling Configuration</h2>
+          <p>The EamHub custom resource configuration exposes configuration parameters that might be needed to increase resources to pods on the IEAM Management Hub to support high numbers of edge nodes. Customers should monitor the resource consumption
+            of the IEAM pods, especially the Exchanges and Agreement bots (agbots) and add resources when needed. Kubernetes recognizes these updates and automatically applies them to the IEAM pods running under Kubernetes.</p>
+          <section id="section-hubs-that-support-up-to-10000-edge-nodes">
+            <h3 id="hubs-that-support-up-to-10000-edge-nodes">Hubs that support up to 10,000 edge nodes</h3>
+            <p>IEAM has been tested with up to 10,000 agents with the default configuration.</p>
+          </section>
+          <section id="section-hubs-that-support-up-to-25000-edge-nodes">
+            <h3 id="hubs-that-support-up-to-25000-edge-nodes">Hubs that support up to 25,000 edge nodes</h3>
+            <p>To support 25,000 agents, make the following changes for additional resources. Add the following section under the <strong>spec</strong>:</p>
+            <pre class="codeblock"><code class="lang-yaml hljs"><span class="hljs-attr">spec:</span>
+  <span class="hljs-attr">exchange_jvm_opts:</span> <span class="hljs-string">-Xmx2G</span>
+  <span class="hljs-attr">exchange_resources:</span>
+    <span class="hljs-attr">requests:</span>
+      <span class="hljs-attr">memory:</span> <span class="hljs-string">1Gi</span>
+      <span class="hljs-attr">cpu:</span> <span class="hljs-string">500m</span>
+    <span class="hljs-attr">limits:</span>
+      <span class="hljs-attr">memory:</span> <span class="hljs-string">4Gi</span>
+      <span class="hljs-attr">cpu:</span> <span class="hljs-number">4</span>
+</code></pre>
+          </section>
+          <section id="section-hubs-that-support-up-to-40000-edge-nodes">
+            <h3 id="hubs-that-support-up-to-40000-edge-nodes">Hubs that support up to 40,000 edge nodes</h3>
+            <p>To support up to 40,000 agents, make the following changes for additional resources. Add the following section under the <strong>spec</strong>:</p>
+            <pre class="codeblock"><code class="lang-yaml hljs"><span class="hljs-attr">spec:</span>
+  <span class="hljs-attr">agbot_resources:</span>
+    <span class="hljs-attr">limits:</span>
+      <span class="hljs-attr">cpu:</span> <span class="hljs-number">3</span>
+      <span class="hljs-attr">memory:</span> <span class="hljs-string">2Gi</span>
+    <span class="hljs-attr">requests:</span>
+      <span class="hljs-attr">cpu:</span> <span class="hljs-string">10m</span>
+      <span class="hljs-attr">memory:</span> <span class="hljs-string">64Mi</span>
+  <span class="hljs-attr">exchange_replicas:</span> <span class="hljs-number">4</span>
+  <span class="hljs-attr">exchange_jvm_opts:</span> <span class="hljs-string">-Xmx2G</span>
+  <span class="hljs-attr">exchange_config:</span> <span class="hljs-string">|
+    {
+      &quot;api&quot;: {
+        &quot;db&quot;: {
+          &quot;maxLifetime&quot;: 3600000,
+          &quot;maxPoolSize&quot;: &quot;22&quot;,
+          &quot;minimumIdle&quot;: 10
+        },
+        &quot;logging&quot;: {
+          &quot;level&quot;: &quot;INFO&quot;
+        }
+      }
+    }
+</span>  <span class="hljs-attr">exchange_resources:</span>
+    <span class="hljs-attr">requests:</span>
+      <span class="hljs-attr">memory:</span> <span class="hljs-string">1Gi</span>
+      <span class="hljs-attr">cpu:</span> <span class="hljs-string">500m</span>
+    <span class="hljs-attr">limits:</span>
+      <span class="hljs-attr">memory:</span> <span class="hljs-string">4Gi</span>
+      <span class="hljs-attr">cpu:</span> <span class="hljs-number">4</span>
+</code></pre>
+            <p>For more than 25,000 edge nodes, adjust the heartbeat interval too. See <a href="../admin/multi_tenancy.html#agent-hb">Agent heartbeat polling interval</a>.</p>
+            <!--
+With the default resource allocations and internal TLS between the IEAM pods disabled, IBM has tested up to 40,000 registered edge nodes getting 40,000 service instances deployed with deployment policy updates that impact 25% (or 10,000) of the deployed services.
+
+To support 40,000 registered edge nodes, when internal TLS between the IEAM pods is enabled, the Exchange pods require additional CPU resources.
+Make the following change in the EamHub custom resource configuration
+
+Add the following section under **spec**:
+
+```yaml {: codeblock}
+spec:
+  exchange_resources:
+    requests:
+      memory: 512Mi
+      cpu: 10m
+    limits:
+      memory: 2Gi
+      cpu: 5
+```-->
+            <p>To support more than 90,000 service deployments, make the following change in the EamHub custom resource configuration to add memory to the agbots.</p>
+            <p>Add the following section under <strong>spec</strong>:</p>
+            <pre class="codeblock"><code class="lang-yaml hljs"><span class="hljs-attr">spec:</span>
+  <span class="hljs-attr">agbot_resources:</span>
+    <span class="hljs-attr">requests:</span>
+      <span class="hljs-attr">memory:</span> <span class="hljs-string">1Gi</span>
+      <span class="hljs-attr">cpu:</span> <span class="hljs-string">10m</span>
+    <span class="hljs-attr">limits:</span>
+      <span class="hljs-attr">memory:</span> <span class="hljs-string">4Gi</span>
+      <span class="hljs-attr">cpu:</span> <span class="hljs-number">2</span>
+</code></pre>
+          </section>
+          <section id="section-scale_ingress">
+            <h3 id="scale_ingress">Scaling ingress controllers </h3>
+            <p>The following table shows the number of ingresses that are required to support large numbers of edge nodes:</p>
+            <table>
+              <thead>
+                <tr>
+                  <th style="text-align:center">Edge devices</th>
+                  <th style="text-align:center">OpenShift Container Platform</th>
+                  <th style="text-align:center">Other CNCF-certified Kubernetes environments</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align:center">Up to 10,000</td>
+                  <td style="text-align:center">2 (default)</td>
+                  <td style="text-align:center">3 (default)</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">Up to 25,000</td>
+                  <td style="text-align:center">3</td>
+                  <td style="text-align:center">3</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center">Up to 40,000</td>
+                  <td style="text-align:center">4</td>
+                  <td style="text-align:center">3</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="note">On OpenShift Container Platform, a worker node is needed for every ingress controller. If your cluster has less than the needed number of worker nodes, contact you cluster administrator.</p>
+            <p>To check your current setting on OpenShift Container Platform, run the following command:</p>
+            <pre class="codeblock"><code class="lang-ingress hljs">oc get ingresscontroller default -n openshift-ingress-operator -o yaml | grep replicas
+</code></pre>
+            <p>If your environment has less than the required number of replicas, you can scale the ingress controllers with a command like this:</p>
+            <pre class="codeblock"><code class="lang-ingress hljs"> oc -n openshift-ingress-operator scale --replicas=&lt;number_of_replicas&gt; ingresscontroller/default
+</code></pre>
+          </section>
+        </section>
+        <section id="section-custom-root-certificate-configuration">
+          <h2 id="custom-root-certificate-configuration">Custom Root Certificate Configuration</h2>
+          <p>To configure the Management Hub to use your own root certificate, create a secret named <strong>ibm-edge-ca-certificate-secret-override</strong> that contains the <strong>tls.crt</strong> and <strong>tls.key</strong> values of your root certificate.</p>
+          <p class="note">This must be done prior to creating the EamHub custom resource and cannot be changed after installation.</p>
+          <pre class="codeblock"><code class="lang-bash hljs">kubectl create secret tls ibm-edge-ca-certificate-secret-override --cert=tls.crt --key=tls.key
+</code></pre></section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

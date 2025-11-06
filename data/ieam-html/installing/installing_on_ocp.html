@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-14">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="To install IEAM on an OpenShift Container Platform system, you can use the OpenShift Container Platform console or the CLI (oc).">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Installing IEAM on an OpenShift Container Platform cluster</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="installing-ieam-on-an-openshift-container-platform-cluster" role="article">
+      <section id="section-installing-ieam-on-an-openshift-container-platform-cluster">
+        <h1 id="installing-ieam-on-an-openshift-container-platform-cluster">Installing IEAM on an OpenShift Container Platform cluster</h1>
+        <p>To install IEAM on an OpenShift Container Platform system, you can use the OpenShift Container Platform console or the CLI (oc).</p>
+        <section id="section-prerequisites">
+          <h2 id="prerequisites">Prerequisites</h2>
+          <p>Before you install and configure IEAM on a OpenShift Container Platform cluster, make sure that your system meets the following prerequisites:</p>
+          <ul>
+            <li>Your OpenShift Container Platform cluster is provisioned.</li>
+            <li>The OpenShift CLI (<strong>oc</strong>) is installed on the cluster. For more information, see the <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/cli_tools/openshift-cli-oc#installing-openshift-cli">OpenShift CLI documentation</a>.</li>
+            <li>You are logged in to the cluster by using <strong>oc</strong>.</li>
+            <li>The cluster has a supported default storage class defined, for example, Rook Ceph. For more information, see the <a href="https://rook.io/docs/rook/latest-release/Getting-Started/quickstart/">Rook Ceph documentation</a>.</li>
+            <li>IEAM is configured with an external Identity Provider (IDP). For more information, see <a href="../hub/integrate_with_idp.html#configuring-idp">Configuring the IDP</a>.</li>
+            <li>An active internet connection is available. This connection might be required for dependencies.</li>
+          </ul>
+        </section>
+        <section id="section-deploying-ieam-on-openshift-container-platform-cluster-by-using-the-openshift-container-platform-console">
+          <h2 id="deploying-ieam-on-openshift-container-platform-cluster-by-using-the-openshift-container-platform-console">Deploying IEAM on OpenShift Container Platform cluster by using the OpenShift Container Platform console</h2>
+          <p id="process"></p>
+          <p>By default, a local development secrets manager and development databases are provisioned as part of operator deployment. For more information about connecting to your own provisioned databases and other configuration options, see <a href="../hub/configuration.html">Configure IEAM</a>.</p>
+          <p>Complete the following steps to install IEAM:</p>
+          <ol>
+            <li>
+              <p>Log in through the OpenShift Container Platform UI with cluster admin privileges.</p>
+            </li>
+            <li>
+              <p>Click <strong>Storage</strong> to navigate to the <strong>Storage Classes</strong> page and confirm that a supported default storage class is defined. For example, <strong>ibmc-block-gold</strong>.</p>
+              <p>For more information about using a non-default storage class, see <a href="../hub/configuration.html">Configure IEAM</a>.</p>
+            </li>
+            <li>
+              <p>Create the IBM Operator Catalog Source, which provides the capability to install the <strong>IEAM Management Hub</strong> bundle.</p>
+              <ol>
+                <li>
+                  <p>Select <strong>(+) Import YAML</strong> to import, then copy and paste the following into the editor:</p>
+                  <pre class="codeblock"><code class="lang-yaml hljs"><span class="hljs-attr">apiVersion:</span> <span class="hljs-string">operators.coreos.com/v1alpha1</span>
+<span class="hljs-attr">kind:</span> <span class="hljs-string">CatalogSource</span>
+<span class="hljs-attr">metadata:</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">ibm-operator-catalog</span>
+  <span class="hljs-attr">namespace:</span> <span class="hljs-string">openshift-marketplace</span>
+<span class="hljs-attr">spec:</span>
+  <span class="hljs-attr">displayName:</span> <span class="hljs-string">ibm-operator-catalog</span>
+  <span class="hljs-attr">publisher:</span> <span class="hljs-string">IBM</span> <span class="hljs-string">Content</span>
+  <span class="hljs-attr">sourceType:</span> <span class="hljs-string">grpc</span>
+  <span class="hljs-attr">image:</span> <span class="hljs-string">icr.io/cpopen/ibm-operator-catalog</span>
+  <span class="hljs-attr">updateStrategy:</span>
+    <span class="hljs-attr">registryPoll:</span>
+      <span class="hljs-attr">interval:</span> <span class="hljs-string">45m</span>
+</code></pre>
+                </li>
+                <li>
+                  <p>Click <strong>Create</strong>.</p>
+                </li>
+              </ol>
+            </li>
+            <li>
+              <p>Click <strong>Projects</strong> and complete the <strong>Create Project</strong> fields to create the project where you want to install the operator. For example, set the name to <code>ibm-edge</code>. This name refers to a default namespace
+                often referenced in IEAM documentation.</p>
+            </li>
+            <li>
+              <p>Define an image pull secret called <strong>ibm-entitlement-key</strong> to authenticate to the IBM Entitled Registry.</p>
+              <p class="note">Ensure that this resource is created in the same project that was created in the previous step.</p>
+              <ol>
+                <li>
+                  <p>Click <strong>Workloads</strong>, then <strong>Secrets</strong>. From the <strong>Create</strong> drop-down, select <strong>Image Pull Secret</strong>.</p>
+                </li>
+                <li>
+                  <p>Complete these required fields, fill in <strong>Password</strong> with your <a href="https://myibm.ibm.com/products-services/containerlibrary">My IBM Key</a>.</p>
+                  <ul>
+                    <li>Secret Name: ibm-entitlement-key</li>
+                    <li>Authentication Type: Image Registry Credentials</li>
+                    <li>Registry Server Address: cp.icr.io</li>
+                    <li>Username: cp</li>
+                    <li>Password: &lt;ibm-entitlement-key&gt;</li>
+                  </ul>
+                </li>
+                <li>
+                  <p>Click <strong>Create</strong>.</p>
+                </li>
+              </ol>
+            </li>
+            <li>
+              <p>Create a secret that contains the client secret of the client application in your IDP.</p>
+              <p class="note">Ensure that this resource is created in the same project that was created in step 4.</p>
+              <ol>
+                <li>
+                  <p>Click <strong>Workloads</strong>, then <strong>Secrets</strong>. From the <strong>Create</strong> drop-down, select <strong>Key/value secret</strong>.</p>
+                </li>
+                <li>
+                  <p>Complete these required fields:</p>
+                  <ul>
+                    <li>Secret Name: idp-client-secret</li>
+                    <li>Key: client-secret</li>
+                    <li>Value: <code>&lt;idp-client-secret&gt;</code></li>
+                  </ul>
+                </li>
+                <li>
+                  <p>Click <strong>Create</strong>.</p>
+                </li>
+              </ol>
+              <p>For more information about the client secret, see <a href="../hub/integrate_with_idp.html">Integrating IEAM with an IDP</a>.</p>
+            </li>
+            <li>
+              <p>Navigate to the <strong>OperatorHub page</strong> and search for <strong>IEAM Management Hub</strong>.</p>
+            </li>
+            <li>
+              <p>Click the <strong>IEAM Management Hub</strong> card, make sure that the Channel is set to <code>v5.0</code>, then click <strong>Install</strong> to install the operator.</p>
+              <p><strong>Notes:</strong></p>
+              <ul>
+                <li>Ensure that the <strong>Installed Namespace</strong> (project) matches the one that you created in Step 5.</li>
+                <li>This is the only project that the <strong>IEAM Management Hub</strong> operator watches after it is installed.</li>
+              </ul>
+            </li>
+            <li>
+              <p>Navigate to <strong>Installed Operators</strong> and ensure the <strong>Project</strong> in the dropdown refers to the project that you created in Step 5 (ibm-edge).</p>
+            </li>
+            <li>
+              <p>Click <strong>EamHub</strong> in the <strong>Provided APIs</strong> column, then click <strong>Create EamHub</strong>.</p>
+            </li>
+            <li>
+              <p>In the <strong>License</strong> area, accept the license.</p>
+            </li>
+            <li>
+              <p>Complete the required IDP parameters in the <strong>Authentication configuration</strong> area. For more information about the parameters, see <a href="../hub/integrate_with_idp.html">Integrating IEAM with an IDP</a>.</p>
+            </li>
+            <li>
+              <p>Click <strong>Advanced configuration</strong>, then enter the name of the cluster in the <strong>Cluster's domain</strong> field.</p>
+            </li>
+            <li>
+              <p>Click <strong>Create</strong>.</p>
+              <p>The <strong>EamHub</strong> custom resource is created. This CR defines and configures your management hub.</p>
+            </li>
+          </ol>
+          <p>For more information about customization options, see <a href="../hub/configuration.html">Configure IEAM</a>.</p>
+          <p>The operator deploys the defined workloads in the project that you specified in Step 4.</p>
+          <p><strong>Warning:</strong> If you attempt to create an <strong>EamHub</strong> CR immediately after you install the operator, you might see a timeout error from the webhooks. Wait approximately 10 seconds, then try to create the <strong>EamHub</strong>            CR again.</p>
+        </section>
+        <section id="section-deploying-ieam-on-openshift-container-platform-cluster-by-using-a-cli">
+          <h2 id="deploying-ieam-on-openshift-container-platform-cluster-by-using-a-cli">Deploying IEAM on OpenShift Container Platform cluster by using a CLI</h2>
+          <ol>
+            <li>
+              <p>Export the variables that are required to deploy IEAM:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> NAMESPACE=<span class="hljs-string">&quot;ibm-edge&quot;</span>
+<span class="hljs-built_in">export</span> CLUSTER_DOMAIN=&amp;lt;domain_of_your_cluster&gt;
+</code></pre>
+            </li>
+            <li>
+              <p>Create the project or namespace where you want to install IEAM:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">oc new-project <span class="hljs-variable">$NAMESPACE</span>
+</code></pre>
+            </li>
+            <li>
+              <p>Create an entitlement key to authenticate to the IBM Entitled Registry: <a href="https://myibm.ibm.com/products-services/containerlibrary">https://myibm.ibm.com/products-services/containerlibrary</a></p>
+            </li>
+            <li>
+              <p>Define an image pull secret called <code>ibm-entitlement-key</code> that contains the entitlement key created in the previous step:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">oc create secret  docker-registry ibm-entitlement-key --docker-server=cp.icr.io --docker-username=cp --docker-password=&amp;lt;your-ibm-key-value&gt;
+</code></pre>
+            </li>
+            <li>
+              <p>Create the catalog source for the IBM Operator Catalog:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">oc apply -f - &amp;lt;&amp;lt;EOF
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-operator-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-operator-catalog
+  publisher: IBM Content
+  sourceType: grpc
+  image: icr.io/cpopen/ibm-operator-catalog
+  updateStrategy:
+    registryPoll:
+      interval: 45min
+EOF
+</code></pre>
+            </li>
+            <li>
+              <p>Create the <code>ibm-edge-operatorgroup</code> operator group:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">oc apply -f - &amp;lt;&amp;lt;EOF
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: ibm-edge-operatorgroup
+  namespace: <span class="hljs-variable">$NAMESPACE</span>
+spec:
+  targetNamespaces:
+    - <span class="hljs-variable">$NAMESPACE</span>
+EOF
+</code></pre>
+            </li>
+            <li>
+              <p>Subscribe to the IEAM operator catalog:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">oc apply -f - &amp;lt;&amp;lt;EOF
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: ibm-eamhub-subscription
+  namespace: <span class="hljs-variable">$NAMESPACE</span>
+spec:
+  channel: v5.0
+  name: ibm-eamhub-operator-catalog
+  <span class="hljs-built_in">source</span>: ibm-operator-catalog
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic
+EOF
+</code></pre>
+            </li>
+            <li>
+              <p>Create a secret that contains the client secret of the client application in your IDP:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">oc apply -f - &lt;&lt; <span class="hljs-string">EOF
+apiVersion: v1
+kind: Secret
+metadata:
+  name: idp-client-secret
+  namespace: $NAMESPACE
+type: Opaque
+stringData:
+  client-secret: &lt;idp-client-secret&gt;
+EOF</span>
+</code></pre>
+              <p>For more information about the client secret, see <a href="../hub/integrate_with_idp.html">Integrating IEAM with an IDP</a>.</p>
+            </li>
+            <li>
+              <p>Create an EamHub instance:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">oc apply -f - &amp;lt;&amp;lt;EOF
+apiVersion: eam.edge.ibm.com/v1beta1
+kind: EamHub
+metadata:
+  name: ibm-edge
+  namespace: <span class="hljs-variable">$NAMESPACE</span>
+spec:
+  clusterDomain: <span class="hljs-variable">$CLUSTER_DOMAIN</span>
+  license:
+    accept: <span class="hljs-literal">true</span>
+  authConfig:
+    oidcIssuerUrl: &lt;issuer-url&gt;
+    userInfoUrl: &lt;user-info-url&gt;
+    clientId: &lt;idp-client-id&gt;
+    clientSecret:
+      name: idp-client-secret
+      key: client-secret
+    groupsClaim: &lt;name-of-group-claim&gt;
+EOF
+</code></pre>
+            </li>
+            <li>
+              <p>To verify the installation, follow the steps in <a href="../hub/post_install.html">Post installation configuration</a>.</p>
+            </li>
+          </ol>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

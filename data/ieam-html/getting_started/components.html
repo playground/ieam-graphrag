@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-07">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="IBM Edge Application Manager (IEAM) includes several components that are bundled with the product.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Components</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="components" role="article">
+      <section id="section-components">
+        <h1 id="components">Components</h1>
+        <p>IBM Edge Application Manager (IEAM) includes several components that are bundled with the product.</p>
+        <p>For an illustration of the components that IEAM uses, see <a href="../hub/hub.html">Installing the management hub</a>.</p>
+        <p>View the following table for a description of the IEAM components:</p>
+        <table>
+          <caption caption-side="top">Table 1. IEAM components</caption>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Agbot</td>
+              <td>Agreement bot (agbot) instances are created centrally and are responsible for deploying workloads and machine learning models to IEAM.</td>
+            </tr>
+            <tr>
+              <td>cert-manager</td>
+              <td>IEAM uses the <a href="https://cert-manager.io">cert-manager</a> component for certificate management of the IEAM components. This component provides security for ingresses and routes, and for internal TLS traffic.</td>
+            </tr>
+            <tr>
+              <td>CloudNative PostgreSQL</td>
+              <td>Manages the lifecycle of local databases, if you are using them.</td>
+            </tr>
+            <tr>
+              <td>Cluster Agent</td>
+              <td>This is a container image, which is installed as an agent on edge clusters to enable node workload management by IEAM.</td>
+            </tr>
+            <tr>
+              <td>Device Agent</td>
+              <td>This component is installed on edge devices to enable node workload management by IEAM.</td>
+            </tr>
+            <tr>
+              <td>Exchange API</td>
+              <td>The Exchange provides the REST API that holds all the definitions (patterns, policies, services, and so on) used by all the other components in IEAM.</td>
+            </tr>
+            <tr>
+              <td>FDO</td>
+              <td>The FDO component, FIDO Device Onboard, is a device onboarding scheme from the FIDO Alliance that enables technology created by Intel, which makes it simple and secure to configure edge devices and associate them with an edge management
+                hub.</td>
+            </tr>
+            <tr>
+              <td>IBM Usage Metering Service</td>
+              <td>Collects, processes, and analyzes usage data from various sources, including applications, devices, and infrastructure.</td>
+            </tr>
+            <tr>
+              <td>MMS</td>
+              <td>The Model Management System (MMS) facilitates the storage, delivery, and security of models, data, and other metadata packages needed by edge services. This enables edge nodes to easily send and receive models and metadata to and from the
+                cloud.</td>
+            </tr>
+            <tr>
+              <td>Management console/UI</td>
+              <td>The UI used by IEAM administrators to view and manage the other components of IEAM.</td>
+            </tr>
+            <tr>
+              <td>MongoDB</td>
+              <td>Stores and manages data from edge devices and applications.</td>
+            </tr>
+            <tr>
+              <td>NGINX ingress controller</td>
+              <td>Manages incoming traffic to applications running in a Kubernetes cluster by load balancing and routing.</td>
+            </tr>
+            <tr>
+              <td>OAuth2 proxy</td>
+              <td>Provides secure authentication and authorization for edge applications and services.</td>
+            </tr>
+            <tr>
+              <td>Secrets Manager/Vault</td>
+              <td>The Secrets Manager is the repository for secrets deployed to edge devices, enabling services to securely receive credentials used to authenticate to their upstream dependencies.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

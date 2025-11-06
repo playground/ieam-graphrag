@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-14">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="After you install IBM Edge Application Manager (IEAM), you can verify the installation. You must complete some post-installation configuration: you must install the hzn CLI, unpack the IEAM bundle, and run a post-installation script. You must also complete initial authentication.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Post-installation configuration</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="post-installation-configuration" role="article">
+      <section id="section-post-installation-configuration">
+        <h1 id="post-installation-configuration">Post-installation configuration</h1>
+        <p>After you install IBM Edge Application Manager (IEAM), you can verify the installation. You must complete some post-installation configuration: you must install the <strong>hzn</strong> CLI, unpack the IEAM bundle, and run a post-installation
+          script. You must also complete initial authentication.</p>
+        <p class="note">This documentation provides commands that use the <code>kubectl</code> CLI tool. However, you can use any CNCF-certified Kubernetes CLI tool, for example, the OpenShift CLI (<strong>oc</strong>).</p>
+        <section id="section-prerequisites">
+          <h2 id="prerequisites">Prerequisites</h2>
+          <ul>
+            <li><a href="https://stedolan.github.io/jq/download/" target="_blank" class="externalLink"><strong>jq</strong></a></li>
+            <li><a href="https://git-scm.com/downloads" target="_blank" class="externalLink"><strong>git</strong></a></li>
+            <li><a href="https://docs.docker.com/get-docker/" target="_blank" class="externalLink"><strong>docker</strong></a> version 1.13 or greater</li>
+            <li><strong>make</strong></li>
+          </ul>
+        </section>
+        <section id="section-verifying-your-installation">
+          <h2 id="verifying-your-installation">Verifying your installation</h2>
+          <ol>
+            <li>
+              <p>Make sure that you completed the steps for your environment, as listed <a href="installation.html">Installation</a>.</p>
+            </li>
+            <li>
+              <p>Make sure that all pods in the component namespaces are either <strong>Running</strong> or <strong>Completed</strong>:</p>
+              <ul>
+                <li>
+                  <p>For IEAM namespace, run a command like this:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">kubectl get pods
+</code></pre>
+                  <p>The output that is similar to the following example is displayed:</p>
+                  <pre class="codeblock"><code class="lang-text hljs">NAME                                                              READY   STATUS      RESTARTS        AGE
+a635e9fc3e88cfd6643fbb74305daaadea2b13254f9cc62d812c0c6ddbtgrt5   0/1     Completed   0               16m
+agbotdb-cluster-1                                                 1/1     Running     0               3m29s
+agbotdb-cluster-2                                                 1/1     Running     0               3m4s
+agbotdb-cluster-3                                                 1/1     Running     0               2m35s
+exchangedb-cluster-1                                              1/1     Running     0               3m39s
+exchangedb-cluster-2                                              1/1     Running     0               3m12s
+exchangedb-cluster-3                                              1/1     Running     0               2m47s
+f2b905b954fc41ade63eeca469a84ab14f3b291a7fc0a57a483a9e83e7w8bdr   0/1     Completed   0               6m51s
+fdodb-cluster-1                                                   1/1     Running     0               3m19s
+fdodb-cluster-2                                                   1/1     Running     0               2m52s
+fdodb-cluster-3                                                   1/1     Running     0               2m10s
+ibm-eamhub-controller-manager-654dc6585c-gklkf                    1/1     Running     0               16m
+ibm-edge-agbot-5ff87fd8d8-2l952                                   1/1     Running     0               2m42s
+ibm-edge-agbot-5ff87fd8d8-9rm6z                                   1/1     Running     0               2m42s
+ibm-edge-css-c44646d46-b9mfw                                      1/1     Running     0               2m26s
+ibm-edge-css-c44646d46-bbkln                                      1/1     Running     0               2m26s
+ibm-edge-css-c44646d46-jkprh                                      1/1     Running     0               2m26s
+ibm-edge-cssdb-server-0                                           1/1     Running     0               7m41s
+ibm-edge-exchange-5d9c648867-7znr9                                1/1     Running     1 (2m29s ago)   2m46s
+ibm-edge-exchange-5d9c648867-cnp22                                1/1     Running     1 (2m29s ago)   2m46s
+ibm-edge-exchange-5d9c648867-jmjz5                                1/1     Running     0               2m46s
+ibm-edge-fdo-0                                                    1/1     Running     0               2m20s
+ibm-edge-ui-868dc8c956-52js5                                      2/2     Running     0               2m30s
+ibm-edge-ui-868dc8c956-mc92k                                      2/2     Running     0               2m30s
+ibm-edge-ui-868dc8c956-r76hx                                      2/2     Running     0               2m30s
+ibm-edge-vault-0                                                  1/1     Running     0               2m18s
+ibm-edge-vault-bootstrap-f6wgk                                    0/1     Completed   0               111s
+ibm-operator-catalog-jlp7z                                        1/1     Running     0               17m
+ibm-usage-metering-catalog-source-pdzvl                           1/1     Running     0               7m17s
+ibm-usage-metering-instance-5df47c5f46-46p4m                      1/1     Running     0               6m21s
+ibm-usage-metering-operator-75bd9f5747-fkckl                      1/1     Running     0               6m41s
+</code></pre>
+                </li>
+                <li>
+                  <p>For <code>ibm-edge-cert-manager</code> namespace, run a command like this:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">kubectl get pods -n ibm-edge-cert-manager
+</code></pre>
+                  <p>The output that is similar to the following example is displayed:</p>
+                  <pre class="codeblock"><code class="lang-text hljs">NAME                                                              READY   STATUS      RESTARTS   AGE
+cert-manager-6cc868df5b-twzmc                                     1/1     Running     0          9m2s
+cert-manager-cainjector-6f8fd9b6bc-4l2d9                          1/1     Running     0          9m2s
+cert-manager-webhook-56948c645f-7tjrr                             1/1     Running     0          9m2s
+e117dbdcaf9187648441742de0dfaae414911cb34cbdf50d1eb7131d7anjptd   0/1     Completed   0          9m21s
+operatorhubio-operators-b7wm7                                     1/1     Running     0          10m   
+</code></pre>
+                </li>
+                <li>
+                  <p>For <code>ibm-edge-cloudnative-postgres</code> namespace, run a command like this:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">kubectl get pods -n ibm-edge-cloudnative-postgres
+</code></pre>
+                  <p>The output that is similar to the following example is displayed:</p>
+                  <pre class="codeblock"><code class="lang-text hljs">NAME                                                              READY   STATUS      RESTARTS   AGE
+c8dff54f40306ff1f60ff1c5d6e57ed911f5ce4a5e8ece3e40d672bde9h25cn   0/1     Completed   0          10m
+cnpg-controller-manager-6ffdf45876-k4vql                          1/1     Running     0          9m43s
+operatorhubio-operators-s5rpz                                     1/1     Running     0          11m 
+</code></pre>
+                </li>
+                <li>
+                  <p>For <code>ibm-edge-nginx</code> namespace, run a command like this:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">kubectl get pods -n ibm-edge-nginx
+</code></pre>
+                  <p>The output that is similar to the following example is displayed:</p>
+                  <pre class="codeblock"><code class="lang-text hljs">NAME                                       READY   STATUS    RESTARTS   AGE
+controller-manager-54f7cd7db5-8vpdp        1/1     Running   0          13m
+nginx-ingress-controller-cfc87b49c-zzn7z   1/1     Running   0          12m
+nginx-ingress-controller-cfc84449c-qan7z   1/1     Running   0          12m
+nginx-ingress-controller-vfc87b49c-zer4z   1/1     Running   0          12m     
+</code></pre>
+                  <p class="note">If you installed IEAM on OpenShift Container Platform, then you can skip this step.</p>
+                </li>
+              </ul>
+              <p><strong>Notes</strong>:</p>
+              <ul>
+                <li>For more information about any pods in the <strong>Pending</strong> state due to resource or scheduling issues, see the <a href="cluster_sizing.html">cluster sizing</a> page. This includes information about how to reduce scheduling costs
+                  of components.</li>
+                <li>For more information about any other errors, see <a href="../admin/troubleshooting.html">troubleshooting</a>.</li>
+              </ul>
+            </li>
+            <li>
+              <p>Log in, pull and extract the agent bundle with your entitlement key through the <a href="https://myibm.ibm.com/products-services/containerlibrary">Entitled Registry</a>:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">docker login cp.icr.io --username cp &amp;&amp; \
+ docker rm -f ibm-eam-5.0.0-bundle; \
+ docker pull cp.icr.io/cp/ieam/ibm-eam-bundle:5.0.0-896 &amp;&amp; \
+ docker create --name ibm-eam-5.0.0-bundle cp.icr.io/cp/ieam/ibm-eam-bundle:5.0.0-896 bash &amp;&amp; \
+ docker cp ibm-eam-5.0.0-bundle:/ibm-eam-5.0.0-bundle.tar.gz ibm-eam-5.0.0-bundle.tar.gz &amp;&amp; \
+ tar -zxvf ibm-eam-5.0.0-bundle.tar.gz &amp;&amp; \
+ <span class="hljs-built_in">cd</span> ibm-eam-5.0.0-bundle/tools
+</code></pre>
+            </li>
+            <li>
+              <p>Validate the installation state:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">./service_healthcheck.sh
+</code></pre>
+              <p>See the following example output:</p>
+              <pre class="codeblock"><code class="lang-text hljs">$ ./service_healthcheck.sh
+==Running service verification tests for IBM Edge Application Manager==
+CUSTOM_RESOURCE: &amp;lt;your-IEAM-project&gt;
+CLUSTER_ADDRESS: &amp;lt;your-cluster-address&gt;
+BASE_DOMAIN: &amp;lt;your-base-domain&gt;
+SUCCESS: IBM Edge Application Manager Exchange API is operational
+SUCCESS: IBM Edge Application Manager Cloud Sync Service is operational
+SUCCESS: IBM Edge Application Manager Agbot database heartbeat is current
+SUCCESS: IBM Edge Application Manager FDO API is operational
+SUCCESS: IBM Edge Application Manager UI is properly requiring valid authentication
+SUCCESS: IBM Edge Application Manager UMS service is operational
+
+==All expected services are up and running==
+</code></pre>
+              <ul>
+                <li>If there are <strong>service_healthcheck.sh</strong> command failures, if you experience issues running the commands below, or if there are issues during runtime, see <a href="../admin/troubleshooting.html">troubleshooting</a>.</li>
+              </ul>
+            </li>
+          </ol>
+        </section>
+        <section id="section-installing-the-hzn-cli">
+          <h2 id="installing-the-hzn-cli">Installing the <code>hzn</code> CLI</h2>
+          <p>If a previous version of the <strong>hzn</strong> CLI is already installed, you must uninstall it and reinstall the version that comes with the agent bundle.</p>
+          <ol>
+            <li>
+              <p>Navigate to the <strong>agent</strong> directory of the agent bundle, then unpack the agent files:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">cd</span> ibm-eam-5.0.0-bundle/agent &amp;&amp; \
+tar -zxvf edge-packages-5.0.0.tar.gz
+</code></pre>
+            </li>
+            <li>
+              <p>Install the <strong>hzn</strong> CLI using the instructions for your supported platform.</p>
+              <ul>
+                <li>Debian Linux example:<pre class="codeblock"><code class="lang-bash hljs">sudo apt-get install ./edge-packages-5.0.0/linux/deb/amd64/horizon-cli*.deb
+</code></pre>
+                </li>
+                <li>Red Hat Linux example:<pre class="codeblock"><code class="lang-bash hljs">sudo dnf install -yq ./edge-packages-5.0.0/linux/rpm/x86_64/horizon-cli-*.x86_64.rpm
+</code></pre>
+                </li>
+                <li>macOS example (Mac x86):<pre class="codeblock"><code class="lang-bash hljs">sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain edge-packages-5.0.0/macos/pkg/x86_64/horizon-cli.crt &amp;&amp; \
+sudo installer -pkg edge-packages-5.0.0/macos/pkg/x86_64/horizon-cli-*.pkg -target /
+</code></pre>
+                </li>
+                <li>macOS example (Mac M1/M2):<pre class="codeblock"><code class="lang-bash hljs">sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain edge-packages-5.0.0/macos/pkg/arm64/horizon-cli.crt &amp;&amp; \
+sudo installer -pkg edge-packages-5.0.0/macos/pkg/arm64/horizon-cli-*.pkg -target /
+</code></pre>
+                </li>
+              </ul>
+            </li>
+          </ol>
+        </section>
+        <section id="section-configuring-authentication">
+          <h2 id="configuring-authentication">Configuring authentication</h2>
+          <p id="authentication"></p>
+          <ol>
+            <li>
+              <p>Ask your Identity Provider (IDP) administrator to add IEAM callback as a redirect URL to your IDP configuration to enable user authentication in the IEAM console. Find the redirect URL in the <code>ibm-edge-o2p-redirect-url-cm</code> ConfigMap
+                by running the following commands:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl get configmap ibm-edge-o2p-redirect-url-cm -o jsonpath=<span class="hljs-string">&#x27;{.data.redirect-url}&#x27;</span>
+</code></pre>
+            </li>
+            <li>
+              <p>In your IDP, select or create a user group to assign to the initial organization in IEAM. Make sure the users that need access to IEAM are part of this group. You can also add users later.</p>
+            </li>
+            <li>
+              <p>Navigate to the <strong>tools</strong> directory of the bundle.</p>
+            </li>
+            <li>
+              <p>Run the post installation script. This script performs all the necessary initialization to create your first organization. Organizations are how IEAM separates resources and users to enable multitenancy. Initially, this first organization
+                is sufficient. You can configure more organizations later. For more information, see <a href="../admin/multi_tenancy.html">Multitenancy</a>.</p>
+              <p><strong>Restrictions</strong>:</p>
+              <ul>
+                <li>You can't choose <strong>IBM</strong> or <strong>root</strong> as your initial organization. Those organizations are for internal use only.</li>
+                <li>An organization name cannot contain underscores (_), commas (,), spaces ( ), single quotes ('), or question marks (?).</li>
+              </ul>
+              <p>Run a command like this one:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">./post_install.sh &amp;lt;choose-your-org-name&gt; &amp;lt;idp-group-name&gt;
+</code></pre>
+            </li>
+            <li>
+              <p>To get the URL of your IEAM console, run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> https://$(kubectl get configmap ibm-edge-hostname-cm -o jsonpath=<span class="hljs-string">&#x27;{.data.hostname}&#x27;</span>)/edge 
+</code></pre>
+            </li>
+            <li>
+              <p>You can now log in to the IEAM console, within a browser through your IDP.</p>
+            </li>
+            <li>
+              <p>You can now assign yourself or other users the organization admin role in the IEAM organization. For more information, see <a href="../admin/multi_tenancy.html">Multitenancy</a>.</p>
+            </li>
+          </ol>
+        </section>
+        <section id="section-whats-next">
+          <h2 id="whats-next">What's Next</h2>
+          <p>Follow the process on the <a href="gather_files.html">Gather edge node files</a> page to prepare installation media for your edge nodes.</p>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

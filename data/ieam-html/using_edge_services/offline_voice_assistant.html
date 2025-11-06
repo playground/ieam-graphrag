@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-05-21">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Every minute, the Offline voice assistant records a five second audio clip, converts the audio clip to text locally on the edge device, and directs the host machine to execute the command and speak the output.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Offline voice assistant</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="offline-voice-assistant" role="article">
+      <section id="section-offline-voice-assistant">
+        <h1 id="offline-voice-assistant">Offline voice assistant</h1>
+        <p>Every minute, the Offline voice assistant records a five second audio clip, converts the audio clip to text locally on the edge device, and directs the host machine to execute the command and speak the output.</p>
+        <section id="section-before_beginning">
+          <h2 id="before_beginning">Before you begin</h2>
+          <p>Ensure that your system meets these requirements:</p>
+          <ul>
+            <li>You must register and unregister by performing the steps in <a href="../installing/adding_devices.html">Preparing an edge device</a>.</li>
+            <li>A USB sound card and microphone is installed on your Raspberry Pi.</li>
+          </ul>
+        </section>
+        <section id="section-reg_edge_device">
+          <h2 id="reg_edge_device">Registering your edge device</h2>
+          <p>To run the <code>processtext</code> service example on your edge node, you must register your edge node with the <code>IBM/pattern-ibm.processtext</code> deployment pattern.</p>
+          <p>Perform the steps in the Using the Offline Voice Assistant Example Edge Service with Deployment Pattern <a href="https://github.com/open-horizon/examples/tree/master/edge/services/processtext#-using-the-offline-voice-assistant-example-edge-service-with-deployment-pattern"
+              target="_blank" class="externalLink">Using the Offline Voice Assistant Example Edge Service with Deployment Pattern </a> section of the readme file.</p>
+        </section>
+        <section id="section-additional_info">
+          <h2 id="additional_info">Additional information</h2>
+          <p>The <code>processtext</code> example source code is also available in the Horizon GitHub repository as an example for IIBM Edge Application Manager development. This source includes code for all of the services that run on the edge nodes for
+            this example.</p>
+          <p>These <a href="https://github.com/open-horizon/examples/tree/master/edge/services/voice2audio" target="_blank" class="externalLink">Open Horizon examples </a> services include:</p>
+          <ul>
+            <li>The <a href="https://github.com/open-horizon/examples/tree/master/edge/services/voice2audio" target="_blank" class="externalLink">voice2audio </a> service records the five-second audio clip and publishes it to the mqtt broker.</li>
+            <li>The <a href="https://github.com/open-horizon/examples/tree/master/edge/services/audio2text" target="_blank" class="externalLink">audio2text </a> service uses the audio clip and converts it to text offline using pocket sphinx.</li>
+            <li>The <a href="https://github.com/open-horizon/examples/tree/master/edge/services/processtext" target="_blank" class="externalLink">processtext </a> service uses the text and attempts to execute the recorded command.</li>
+            <li>The <a href="https://github.com/open-horizon/examples/tree/master/edge/services/text2speech" target="_blank" class="externalLink">text2speech </a> service plays the output of the command through a speaker.</li>
+            <li>The <a href="https://github.com/open-horizon/examples/tree/master/edge/services/mqtt_broker" target="_blank" class="externalLink">mqtt_broker </a> manages all inter-container communication.</li>
+          </ul>
+        </section>
+        <section id="section-what_next">
+          <h2 id="what_next">What to do next</h2>
+          <p>For instructions for building and publishing your own version of Watson speech to text, see the <code>processtext</code> directory steps in the <a href="https://github.com/open-horizon/examples/blob/master/edge/services/processtext/CreateService.md#-building-and-publishing-your-own-version-of-the-offline-voice-assistant-edge-service"
+              target="_blank" class="externalLink">Open Horizon examples </a> repository.</p>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

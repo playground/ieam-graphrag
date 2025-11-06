@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-07-18">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="The IBM Edge Application Manager policy based, autonomous node management capability is described in the node management policy documentation.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Automatic agent upgrade manifests</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="upgrade-manifests" role="article">
+      <section id="section-upgrade-manifests">
+        <h1 id="upgrade-manifests">Automatic agent upgrade manifests</h1>
+        <section id="section-overview">
+          <h2 id="overview">Overview</h2>
+          <p>The IBM Edge Application Manager policy based, autonomous node management capability is described in the <a href="./node_management_policy.html">node management policy</a> documentation.</p>
+          <p>A manifest is used to specify files and versions that are used during the agent upgrade process.</p>
+        </section>
+        <section id="section-manifest-def">
+          <h2 id="manifest-def">Definition</h2>
+          <p>Following are the fields in the JSON representation of a manifest:</p>
+          <ul>
+            <li><code>softwareUpgrade</code>: This section is used to define the agent software packages and versions that will be used to upgrade or downgrade the agent during the automatic agent upgrade process.
+              <ul>
+                <li><code>files</code>: A list of agent software files stored in the Management Hub. Use the command <code>hzn nodemanagement agentfiles list -t agent_software_files</code> to retrieve a list of available files.</li>
+                <li><code>version</code>: This field specifies the version to use for all the files specified in the <code>files</code> section. Specify <code>latest</code> to get the most recent version.</li>
+              </ul>
+            </li>
+            <li><code>certificateUpgrade</code>:
+              <ul>
+                <li><code>files</code>: A list of certificates stored in the Management Hub (typically only one is specified). Use the command <code>hzn nodemanagement agentfiles list -t agent_cert_files</code> to retrieve a list of available files.</li>
+                <li><code>version</code>: This field specifies the version to use for all the certificates specified in the <code>files</code> section. Specify <code>latest</code> to get the most recent version.</li>
+              </ul>
+            </li>
+            <li><code>configurationUpgrade</code>:
+              <ul>
+                <li><code>files</code>: A list of agent configuration files stored in the Management Hub (typically only one is specified). Use the command 'hzn nodemanagement agentfiles list -t agent_config_files' to retrieve a list of available files.</li>
+                <li><code>version</code>: This field specifies the version to use for all the configurations specified in the <code>files</code> section. Specify <code>latest</code> to get the most recent version.</li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+        <section id="section-manifest-example">
+          <h2 id="manifest-example">Example</h2>
+          <p>The following is an example of a manifest json file. This would be a common case for a user who wants to upgrade Debian-based agents. In the <code>softwareUpgrade</code> section, the files include the agent-install.sh script and the Horizon
+            agent software packages. The agent-install.sh script is not always necessary to include unless there was a change to the file. The Horizon agent software package includes the <code>horizon</code> and <code>horizon-cli</code> packages for an
+            AMD64/x86_64 Debian-based agent. The version is set to 2.30.0, which means that only this version will be searched for in the Management Hub. If this version does not exist for both files, then the upgrade job will fail, so it is important
+            to make sure and run the <code>hzn nodemanagement agentfiles</code> set of commands to check filenames and versioning. Similarily, the <code>certificateUpgrade</code> and <code>configurationUpgrade</code> sections define the most common case
+            for certificate and config upgrades. Typically, an agent will want to keep up-to-date with the latest cert and config so that it can connect to the Management Hub, but there are cases where the filename or version is different than what is
+            displayed in the json example.</p>
+          <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;softwareUpgrade&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;files&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-string">&quot;agent-install.sh&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-string">&quot;horizon-agent-linux-deb-amd64.tar.gz&quot;</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2.30.0&quot;</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;certificateUpgrade&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;files&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-string">&quot;agent-install.crt&quot;</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;latest&quot;</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;configurationUpgrade&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;files&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-string">&quot;agent-install.cfg&quot;</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;latest&quot;</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+        </section>
+        <section id="section-manifest-add">
+          <h2 id="manifest-add">Adding a manifest to the Management Hub</h2>
+          <p>Adding a manifest to the Management Hub can only be performed by the <strong>org admin</strong> or the root user.</p>
+          <p>After the json file is obtained by running <code>hzn nm manifest new</code> and is filled out, run the following command to add the file to the hub:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn nm manifest add --<span class="hljs-built_in">type</span> agent_upgrade_manifests --id &amp;lt;manifest-name&gt; --json-file &amp;lt;path-to-manifest&gt;
+</code></pre>
+          <section id="section-required-flags">
+            <h3 id="required-flags">Required flags</h3>
+            <ul>
+              <li><code>--type, -t</code>: The type of manifest that is being added. For now, this value must be <code>agent_upgrade_manifests</code> since the only supported manifests are for automatic agent upgrades.</li>
+              <li><code>--id, -i</code>: The name of the manifest that is being added. This will be the name that gets used in the NMP and the name that is reflected when listing manifests in the below command.</li>
+              <li><code>--json-file, -f</code>: The path to the that contains the manifest json.</li>
+            </ul>
+            <p>When a manifest is added to the Management Hub, the files and versions are compared to the values stored in the Management Hub. Any attempt to add a manifest that specifies a file or version that does not exist in the Management Hub results
+              in an error.</p>
+            <p>To obtain a list of files and versions, run: <code>hzn nm agentfiles list</code>.</p>
+          </section>
+        </section>
+        <section id="section-manifest-list">
+          <h2 id="manifest-list">Listing manifests currently stored in the Management Hub</h2>
+          <p>To list all the manifests that exist in the Management Hub, run the following command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn nm manifest list
+</code></pre>
+          <section id="section-optional-flags">
+            <h3 id="optional-flags">Optional flags</h3>
+            <ul>
+              <li><code>--type, -t</code>: The type of manifest to list. For now, this value must be <code>agent_upgrade_manifests</code> since the only supported manifests are for automatic agent upgrades. This flag is required when using the <code>--long</code>                flag described below.</li>
+              <li><code>--id, -i</code>: The name of a specific manifest. This flag is required when using the <code>--long</code> flag described below</li>
+              <li><code>--long, -l</code>: Display the contents of the manifest specified using the <code>--type</code> and <code>--id</code> flags.</li>
+            </ul>
+          </section>
+        </section>
+        <section id="section-manifest-remove">
+          <h2 id="manifest-remove">Removing a manifest from the Management Hub</h2>
+          <p>Removing a manifest from the Management Hub can only be performed by the <strong>org admin</strong> or root user.</p>
+          <p>To remove a manifest from the Management Hub, run the following command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn nm man remove
+</code></pre>
+          <section id="section-required-flags-2">
+            <h3 id="required-flags-2">Required flags</h3>
+            <ul>
+              <li><code>--type, -t</code>: The type of manifest that is being removed. Currently, this value must be <code>agent_upgrade_manifests</code> because the only supported manifests are for automatic agent upgrades.</li>
+              <li><code>--id, -i</code>: The name of the manifest that is being removed.</li>
+            </ul>
+          </section>
+          <section id="section-optional-flags-2">
+            <h3 id="optional-flags-2">Optional flags</h3>
+            <ul>
+              <li><code>--force, -f</code>: Use this flag to skip the confirmation prompt.</li>
+            </ul>
+          </section>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

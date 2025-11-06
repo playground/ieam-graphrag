@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Review the following questions when you encounter an issue with IBM Edge Application Manager. The tips and guides for each question can help you resolve common issues and obtain information to identify root causes.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Troubleshooting tips</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="troubleshooting_devices" role="article">
+      <section id="section-troubleshooting_devices">
+        <h1 id="troubleshooting_devices">Troubleshooting tips</h1>
+        <p>Review the following questions when you encounter an issue with IBM Edge Application Manager. The tips and guides for each question can help you resolve common issues and obtain information to identify root causes.</p>
+        <section id="section-are-the-currently-released-versions-of-the-horizon-packages-installed">
+          <h2 id="are-the-currently-released-versions-of-the-horizon-packages-installed">Are the currently released versions of the Horizon packages installed?</h2>
+          <p id="install_horizon"></p>
+          <p>Ensure that the Horizon software that is installed on your edge nodes is always on the latest released version.</p>
+          <p>On a Linux system, you can usually check the version of your installed Horizon packages by running this command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">dpkg -l | grep horizon
+</code></pre>
+          <p>You can update your Horizon packages that use the package manager on your system. For example, on an Ubuntu-based Linux system, use the following commands to update Horizon to the current version:</p>
+          <pre><code class="lang-bash hljs">sudo apt update
+sudo apt install -y blue horizon
+</code></pre>
+        </section>
+        <section id="section-setup_horizon">
+          <h2 id="setup_horizon">Is the Horizon agent up and actively running?</h2>
+          <p>You can verify that the agent is running by using this Horizon CLI command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn node list | jq .
+</code></pre>
+          <p>You can also use the host's system management software to check on the status of the Horizon agent. For example, on an Ubuntu-based Linux system, you can use the <code>systemctl</code> utility:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">sudo systemctl status horizon
+</code></pre>
+          <p>A line similar to the following is shown if the agent is active:</p>
+          <pre class="codeblock"><code class="lang-text hljs">Active: active (running) since Thu 2020-10-01 17:56:12 UTC; 2 weeks 0 days ago
+</code></pre>
+        </section>
+        <section id="section-node_configured">
+          <h2 id="node_configured">Is the edge node configured to interact with the Horizon exchange?</h2>
+          <p>To verify that you can communicate with the Horizon exchange, run this command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange version
+</code></pre>
+          <p>To verify that your Horizon exchange is accessible, run this command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange user list
+</code></pre>
+          <p>After your edge node is registered with Horizon, you can verify whether the node is interacting with Horizon exchange by viewing the local Horizon agent configuration. Run this command to view the agent configuration:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn node list | jq .configuration.exchange_api
+</code></pre>
+        </section>
+        <section id="section-node_running">
+          <h2 id="node_running">Are the required Docker containers for the edge node running?</h2>
+          <p>When your edge node is registered with Horizon, a Horizon Agbot creates an agreement with your edge node to run the services that are referenced in your gateway type (deployment pattern). If that agreement is not created, complete these checks
+            to troubleshoot the issue.</p>
+          <p>Confirm that your edge node is in the <code>configured</code> state and has the correct <code>id</code>, <code>organization</code> values. Additionally, confirm that the architecture that Horizon is reporting is the same architecture that you
+            used in the metadata for your services. Run this command to list these settings:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn node list | jq .
+</code></pre>
+          <p>If those values are as expected, you can check the agreement status of the edge node by run:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn agreement list | jq .
+</code></pre>
+          <p>If this command does not show any agreements; those agreements might have formed, but a problem might have been discovered. If this occurs, the agreement can be cancelled before it can display in the output from the previous command. If an agreement
+            cancellation occurs, the cancelled agreement shows a status of <code>terminated_description</code> in the list of archived agreements. You can view the archived list by running this command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn agreement list -r | jq .
+</code></pre>
+          <p>A problem might also occur before an agreement is created. If this problem occurs, review the event log for the Horizon agent to identify possible errors. Run this command to view the log:</p>
+          <pre><code class="lang-bash hljs">hzn eventlog list
+</code></pre>
+          <p class="codeblock"></p>
+          <p>The event log can include:</p>
+          <ul>
+            <li>The signature of the service metadata, specifically the <code>deployment</code> field, cannot be verified. This error usually means that your signing public key is not imported into your edge node. You can import the key by using the <code>hzn key import -k &lt;pubkey&gt;</code>              command. You can view the keys that are imported to your local edge node by using the <code>hzn key list</code> command. You can verify that the service metadata in the Horizon exchange is signed with your key by using this command:
+              <pre
+                class="codeblock"><code class="lang-bash hljs">hzn exchange service verify -k <span class="hljs-variable">$PUBLIC_KEY_FILE</span> &amp;lt;service-id&gt;
+</code></pre>
+            </li>
+          </ul>
+          <p>Replace <code>&amp;lt;service-id&gt;</code> with the ID for your service. This ID can resemble the following sample format: <code>workload-cpu2wiotp_${CPU2WIOTP_VERSION}_${ARCH2}</code>.</p>
+          <ul>
+            <li>The path of Docker image in the service <code>deployment</code> field is incorrect. Confirm that your edge node can <code>docker pull</code> that image path.</li>
+            <li>The Horizon agent on your edge node does not have access to the Docker registry that holds your Docker images. If the Docker images in the remote Docker registry are not world-readable, you must add the credentials to your edge node by using
+              the <code>docker login</code> command. You need to complete this step once as the credentials are remembered on the edge node.</li>
+            <li>If a container is continually restarting, review the container log for details. A container can be continually restarting when it is listed for only a few seconds or remains listed as restarting when you run the <code>docker ps</code> command.
+              You can view the container log for details by running this command:<pre class="codeblock"><code class="lang-bash hljs">grep --text -E <span class="hljs-string">&#x27; &amp;lt;service-id&gt;\[[0-9]+\]&#x27;</span> /var/<span class="hljs-built_in">log</span>/syslog
+</code></pre>
+            </li>
+          </ul>
+        </section>
+        <section id="section-run_user_containers">
+          <h2 id="run_user_containers">Are the expected service container versions running?</h2>
+          <p>Your container versions are governed by an agreement that is created after you add your service to the deployment pattern, and after you register your edge node for that pattern. Verify that your edge node has a current agreement for your pattern,
+            by running this command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn agreement list | jq .
+</code></pre>
+          <p>If you confirmed the correct agreement for your pattern, use this command to view the running containers. Ensure that your user-defined containers are listed and are running:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">docker ps
+</code></pre>
+          <p>The Horizon agent can take several minutes after the agreement is accepted before the corresponding containers are downloaded, verified, and start to run. This agreement is mostly dependent upon the sizes of the containers themselves, which
+            must be pulled from remote repositories.</p>
+        </section>
+        <section id="section-containers_stable">
+          <h2 id="containers_stable">Are the expected containers stable?</h2>
+          <p>Check whether your containers are stable by running this command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">docker ps
+</code></pre>
+          <p>From the command output, you can see the duration that each container is running. If over time, you observe that your containers are restarting unexpectedly, check the container logs for errors.</p>
+          <p>As a development best practice, consider configuring individual service logging by running the following commands (Linux systems only):</p>
+          <pre class="codeblock"><code class="lang-bash hljs">cat &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span> &gt; /etc/rsyslog.d/10-horizon-docker.conf
+<span class="hljs-variable">$template</span> DynamicWorkloadFile,<span class="hljs-string">&quot;/var/log/workload/%syslogtag:R,ERE,1,DFLT:.*workload-([^\[]+)--end%.log&quot;</span>
+
+:syslogtag, startswith, <span class="hljs-string">&quot;workload-&quot;</span> -?DynamicWorkloadFile
+&amp; stop
+:syslogtag, startswith, <span class="hljs-string">&quot;docker/&quot;</span> -/var/<span class="hljs-built_in">log</span>/docker_containers.log
+&amp; stop
+:syslogtag, startswith, <span class="hljs-string">&quot;docker&quot;</span> -/var/<span class="hljs-built_in">log</span>/docker.log
+&amp; stop
+EOF
+service rsyslog restart
+</code></pre>
+          <p>If you complete the previous step, then the logs for your containers are recorded within separate files inside the <code>/var/log/workload/</code> directory. Use the <code>docker ps</code> command to find the full names of your containers. You
+            can find the log file of that name, with a <code>.log</code> suffix, in this directory.</p>
+          <p>If individual service logging is not configured, your service logs are added to the system log with all other log messages. To review the data for your containers, you need to search for the container name in the system log output within the
+            <code>/var/log/syslog</code> file. For instance, you can search the log by running a command similar:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">grep --text -E <span class="hljs-string">&#x27;YOURSERVICENAME\[[0-9]+\]&#x27;</span> /var/<span class="hljs-built_in">log</span>/syslog
+</code></pre>
+        </section>
+        <section id="section-container_networked">
+          <h2 id="container_networked">Are your containers Docker networked correctly?</h2>
+          <p>Ensure that your containers are properly Docker networked, so they can access required services. Run this command to ensure that you can view the Docker virtual networks active on your edge node:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">docker network list
+</code></pre>
+          <p>To view more information about networks, use the <code>docker inspect X</code> command, where <code>X</code> is the name of the network. The command output lists all containers that run on the virtual network.</p>
+          <p>You can also run the <code>docker inspect Y</code> command on each container, where <code>Y</code> is the name of the container, to get more information. For instance, review the <code>NetworkSettings</code> container information and search
+            the <code>Networks</code> container. Within this container, you can view the relevant network ID string and information about how the container is represented on the network. This representation information includes the container <code>IPAddress</code>,
+            and the list of network aliases that are on this network.</p>
+          <p>Alias names are available to all of the containers on this virtual network, and these names are typically used by the containers in your code deployment pattern for discovering other containers on the virtual network. For example, you can name
+            your service <code>myservice</code>. Then, other containers can use that name directly to access it on the network, such as with the command <code>ping myservice</code>. The alias name of your container is specified in the <code>deployment</code>            field of its service definition file that you passed to the <code>hzn exchange service publish</code> command.</p>
+          <p>For more information about the commands supported by the Docker command line interface, see <a href="https://docs.docker.com/engine/reference/commandline/docker/#child-commands">Docker command reference</a>.</p>
+        </section>
+        <section id="section-setup_correct">
+          <h2 id="setup_correct">Are the dependency containers reachable within the context of your container?</h2>
+          <p>Enter the context of a running container to troubleshoot issues at run time by using the <code>docker exec</code> command. Use the <code>docker ps</code> command to find the identifier of your running container, then use a command that resembles
+            the following to enter the context. Replace <code>CONTAINERID</code> with your container's identifier:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">docker <span class="hljs-built_in">exec</span> -it CONTAINERID /bin/sh
+</code></pre>
+          <p>If your container includes bash, you might want to specify <code>/bin/bash</code> at the end of the preceding command instead of <code>/bin/sh</code>.</p>
+          <p>When inside the container context, you can use commands like <code>ping</code> or <code>curl</code> to interact with the containers it requires and verify connectivity.</p>
+          <p>For more information about the commands supported by the Docker command line interface, see <a href="https://docs.docker.com/engine/reference/commandline/docker/#child-commands">Docker command reference</a>.</p>
+        </section>
+        <section id="section-log_user_container_errors">
+          <h2 id="log_user_container_errors">Are your user-defined containers emitting error messages to the log?</h2>
+          <p>If you configured individual service logging, each of your containers log in to a separate file within the <code>/var/log/workload/</code> directory. Use the <code>docker ps</code> command to find the full names of your containers. Then, look
+            for a file of that name, and that includes the <code>.log</code> suffix, within this directory.</p>
+          <p>If individual service logging is not configured, your service logs to the system log with all other details. To review the data, search for the container log in the system log output within the <code>/var/log/syslog</code> directory. For instance,
+            search the log by running a command similar to:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">grep --text -E <span class="hljs-string">&#x27;YOURSERVICENAME\[[0-9]+\]&#x27;</span> /var/<span class="hljs-built_in">log</span>/syslog
+</code></pre>
+        </section>
+        <section id="section-kafka_subscription">
+          <h2 id="kafka_subscription">Can you use your organization's instance of IBM Event Kafka broker?</h2>
+          <p>Subscribing to the Kafka instance for your organization from IBM Event can help you verify that your Kafka user credentials are correct. This subscription can also help you verify that your Kafka service instance is running in the cloud, and
+            that your edge node is sending data when data is being published.</p>
+          <p>To subscribe to your Kafka broker, install the <code>kafkacat</code> program. For example, on an Ubuntu Linux system, use this command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">sudo apt install kafkacat
+</code></pre>
+          <p>After installation, you can subscribe by using a command similar following example that uses the credentials you usually place in environment variable references:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">kafkacat -C -q -o end -f <span class="hljs-string">&quot;%t/%p/%o/%k: %s\n&quot;</span> -b <span class="hljs-variable">$EVTSTREAMS_BROKER_URL</span> -X api.version.request=<span class="hljs-literal">true</span> -X security.protocol=sasl_ssl -X sasl.mechanisms=PLAIN -X sasl.username=token -X sasl.password=<span class="hljs-variable">$EVTSTREAMS_API_KEY</span> -t <span class="hljs-variable">$EVTSTREAMS_TOPIC</span>
+</code></pre>
+          <p>Where <code>EVTSTREAMS_BROKER_URL</code> is the URL to your Kafka broker, <code>EVTSTREAMS_TOPIC</code> is your Kafka topic, and <code>EVTSTREAMS_API_KEY</code> is your API key for authenticating with IBM Event API.</p>
+          <p>If the subscription command is successful, the command blocks indefinitely. The command waits for any publication to your Kafka broker and retrieves and displays any resulting messages. If you do not see any messages from your edge node after
+            a few minutes, review the service log for error messages.</p>
+          <p>For example, to review the log for the <code>cpu2evtstreams</code> service, run this command:</p>
+          <ul>
+            <li>For Linux and Windows</li>
+          </ul>
+          <pre class="codeblock"><code class="lang-bash hljs">tail -n 500 -f /var/<span class="hljs-built_in">log</span>/syslog | grep -E <span class="hljs-string">&#x27;cpu2evtstreams\[[0-9]+\]:&#x27;</span>
+</code></pre>
+          <ul>
+            <li>For macOS</li>
+          </ul>
+          <pre class="codeblock"><code class="lang-bash hljs">docker logs -f $(docker ps --filter <span class="hljs-string">&#x27;name=-cpu2evtstreams&#x27;</span> | tail -n +2 | awk <span class="hljs-string">&#x27;{print $1}&#x27;</span>)
+</code></pre>
+        </section>
+        <section id="section-publish_containers">
+          <h2 id="publish_containers">Are your containers published to Horizon exchange?</h2>
+          <p>Horizon exchange is the central warehouse for metadata about the code that is published for your edge nodes. If you have not signed and published your code to the Horizon exchange, the code cannot be pulled to your edge nodes, which are verified,
+            and run.</p>
+          <p>Run the <code>hzn</code> command with the following arguments to view the list of published code to verify that all of your service containers were successfully published:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange service list | jq .
+hzn exchange service list <span class="hljs-variable">$ORG_ID</span>/<span class="hljs-variable">$SERVICE</span> | jq .
+</code></pre>
+          <p>The parameter <code>$ORG_ID</code> is your organization ID, and <code>$SERVICE</code> is the name of the service you are obtaining information about.</p>
+        </section>
+        <section id="section-services_included">
+          <h2 id="services_included">Does your published deployment pattern include all required services and versions?</h2>
+          <p>On any edge node where the <code>hzn</code> command is installed, you can use this command to get details about any deployment pattern. Run the <code>hzn</code> command with the following arguments to pull the listing of deployment patterns
+            from the Horizon exchange:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange pattern list | jq .
+hzn exchange pattern list <span class="hljs-variable">$ORG_ID</span>/<span class="hljs-variable">$PATTERN</span> | jq .
+</code></pre>
+          <p>The parameter <code>$ORG_ID</code> is your organization ID, and <code>$PATTERN</code> is the name of the deployment pattern you are obtaining information about.</p>
+        </section>
+        <section id="section-openshift-container-platform-troubleshooting-tips">
+          <h2 id="openshift-container-platform-troubleshooting-tips">OpenShift Container Platform troubleshooting tips</h2>
+          <p id="troubleshooting_icp"></p>
+          <p class="shortdesc">Review this content to help you troubleshoot common issues with OpenShift Container Platform environments related to IBM Edge Application Manager. These tips can help you resolve common issues and obtain information to identify root causes.</p>
+          <section id="section-are-your-ibm-edge-application-manager-credentials-configured-correctly-for-use-in-the-openshift-container-platform-environment">
+            <h3 id="are-your-ibm-edge-application-manager-credentials-configured-correctly-for-use-in-the-openshift-container-platform-environment">Are your IBM Edge Application Manager credentials configured correctly for use in the OpenShift Container Platform environment?</h3>
+            <p id="setup_correct2"></p>
+            <p>You need an OpenShift Container Platform user account to complete any action within IBM Edge Application Manager in this environment. You also require an API key created from that account.</p>
+            <p>To verify your IBM Edge Application Manager credentials in this environment, run this command:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn exchange user list
+</code></pre>
+            <p>If a JSON-formatted entry is returned from the Exchange showing one or more users, the IBM Edge Application Manager credentials are configured properly.</p>
+            <p>If an error response is returned, you can take steps to troubleshoot your credentials setup.</p>
+            <p>If the error message indicates an incorrect API key, you can create a new API key that uses the following commands.</p>
+            <p>See <a href="../hub/creating-api-keys.html">Creating your API key</a>.</p>
+          </section>
+        </section>
+        <section id="section-troubleshooting_node_errors">
+          <h2 id="troubleshooting_node_errors">Troubleshooting node errors</h2>
+          <p class="shortdesc">IBM Edge Application Manager publishes a subset of event logs to the exchange that is viewable in the management console. These errors link to troubleshooting guidance.</p>
+          <pre><code class="hljs">- [Image load error](#eil)
+- [Deployment configuration error](#eidc)
+- [Container start error](#esc)
+- [OCP edge cluster TLS internal error](#tls_internal)
+</code></pre>
+          <section id="section-eil">
+            <h3 id="eil">Image load error</h3>
+            <p>This error occurs when the service image that is referenced in the service definition does not exist in the image repository. To resolve this error:</p>
+            <ol>
+              <li>Republish the service without the <strong>-I</strong> flag.<pre class="codeblock"><code class="lang-bash hljs">hzn exchange service publish -f &amp;lt;service-definition-file&gt;
+</code></pre>
+              </li>
+              <li>Push the service image directly to the image repository.<pre class="codeblock"><code class="lang-bash hljs">docker push &amp;lt;image name&gt;
+</code></pre>
+              </li>
+            </ol>
+          </section>
+          <section id="section-eidc">
+            <h3 id="eidc">Deployment configuration error</h3>
+            <p>This error occurs when the service definitions deployment configurations specify a bind to a root-protected file. To resolve this error:</p>
+            <ol>
+              <li>Bind the container to a file that is not root protected.</li>
+              <li>Change the file permissions to allow users to read and write to the file.</li>
+            </ol>
+          </section>
+          <section id="section-esc">
+            <h3 id="esc">Container start error</h3>
+            <p>This error occurs when docker encounters an error when it starts the service container. The error message might contain details that indicate why the container start failed. Error resolution steps depend on the error. The following errors
+              can occur:</p>
+            <ol>
+              <li>
+                <p>The device is already using a published port that is specified by the deployment configurations. To resolve the error:</p>
+                <ul>
+                  <li>Map a different port to the service container port. The displayed port number does not have to match the service port number.</li>
+                  <li>Stop the program that is using the same port.</li>
+                </ul>
+              </li>
+              <li>
+                <p>A published port that is specified by the deployment configurations is not a valid port number. Port numbers must be a number in the range 1 - 65535.</p>
+              </li>
+              <li>
+                <p>A volume name in the deployment configurations is not a valid file path. Volume paths must be specified by their absolute (not relative) paths.</p>
+              </li>
+            </ol>
+          </section>
+          <section id="section-openshift-container-platform-edge-cluster-tls-internal-error">
+            <h3 id="openshift-container-platform-edge-cluster-tls-internal-error">OpenShift Container Platform edge cluster TLS internal error</h3>
+            <p>You might see the following error at the end of the cluster <code>agent-install</code> process or while trying to interact with the agent pod:</p>
+            <pre class="codeblock"><code class="lang-text hljs">Error from server: error dialing backend: remote error: tls: internal error
+</code></pre>
+            <p>This error indicates that there might be an issue with the Certificate Signing Requests (CSR) of your OpenShift Container Platform cluster.</p>
+            <ol>
+              <li>
+                <p>Check if you have any CSRs in the Pending state:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">oc get csr
+</code></pre>
+              </li>
+              <li>
+                <p>Approve the pending CSRs:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"></code></pre>
+              </li>
+            </ol>
+            <p>oc adm certificate approve &lt;csr-name&gt;</p>
+            <pre><code class="hljs">To approve all CSRs, run a command like this:
+
+  ```bash {: codeblock}
+for i in `oc get csr |grep Pending |awk '{print $1}'`; do oc adm certificate approve $i; done
+</code></pre></section>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-05-21">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Model objects in IBM Edge Application Manager are the metadata representation of application metadata objects.
+Applications are often written such that external metadata can be injected into the application in order to alter the behavior of the logic.
+This is notably true in the case of machine learning and AI inferencing, where the logic which analyzes a data stream uses a machine learning model to process the data to derive an analysis result.
+IBM Edge Application Manager allows application to be structured using this metadata driven approach, by supporting the ability to deploy the application's metadata on different lifecycle boundaries than the service (inferencing logic) which consumes the metadata.
+In IBM Edge Application Manager, the application's metadata is called a model, and it is represented by a model object with the JSON serialization shown below.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Model object</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="model-objects" role="article">
+      <section id="section-model-objects">
+        <h1 id="model-objects">Model object</h1>
+        <p>Model objects in IBM Edge Application Manager are the metadata representation of application metadata objects. Applications are often written such that external metadata can be injected into the application in order to alter the behavior of the
+          logic. This is notably true in the case of machine learning and AI inferencing, where the logic which analyzes a data stream uses a machine learning model to process the data to derive an analysis result. IBM Edge Application Manager allows
+          application to be structured using this metadata driven approach, by supporting the ability to deploy the application's metadata on different lifecycle boundaries than the service (inferencing logic) which consumes the metadata. In IBM Edge
+          Application Manager, the application's metadata is called a model, and it is represented by a model object with the JSON serialization shown below.</p>
+        <p>One aspect of the model object is the policy expressions it contains. The IBM Edge Application Manager policy based, autonomous deployment capability is described <a href="./policy.html">here</a>. The key to understanding model policy is remember
+          that models are associated with services, and thus follow those services in terms of where the services are deployed. Model policy expressions are used to further constrain the deployment targets for a given model.</p>
+        <p>Use the <code>hzn mms object new</code> command to generate a skeleton model object file.</p>
+        <p>Following are the fields in the JSON representation of a model object:</p>
+        <ul>
+          <li><code>objectID</code>: A unique name for a model object, created by the author of the model object. It must be unique within an IBM Edge Application Manager organization. This field is required.</li>
+          <li><code>objectType</code>: A user defined name representing the type of the object. This is used to help the model object author differentiate different kinds of objects. There are no builtin types, nor does the IBM Edge Application Manager runtime
+            use this type for anything other than identifying a model object instance or group of instances. This field is required.</li>
+          <li><code>destinationOrgID</code>: The IBM Edge Application Manager organization where the model object will reside. This field is required.</li>
+          <li><code>destinationID</code>: The node id (without organization prefix) where the object will be deployed. This field is optional and not recommended. You should delete this field when using <code>destinationPolicy</code>.</li>
+          <li><code>destinationType</code>: The IBM Edge Application Manager Pattern in use by nodes where this object should be deployed. This field is optional and mutually exclusive with <code>destinationPolicy</code>. You should delete this field when
+            using <code>destinationPolicy</code>.</li>
+          <li><code>destinationList</code>: The list of destinations as an array of pattern:nodeId pairs where the object will be deployed. This field is mutually exclusive with <code>desinationID</code> and <code>destinationPolicy</code>. You should delete
+            this field when using <code>destinationPolicy</code>.</li>
+          <li><code>destinationPolicy</code>:
+            <ul>
+              <li><code>properties</code>: Policy properties as described <a href="./properties_and_constraints.html">here</a> that a node policy constraint can refer to.</li>
+              <li><code>constraints</code>: Policy constraints as described <a href="./properties_and_constraints.html">here</a> that refer to node policy properties.</li>
+              <li><code>services</code>: A list of services that can consume the associated model object.</li>
+              <li><code>serviceName</code>: The name of the service that will consume the model object. This is the same value as found in the <code>url</code> field <a href="./service_def.html">here</a>.</li>
+              <li><code>orgID</code> : The organization where the service in <code>serviceName</code> is defined.</li>
+              <li><code>version</code>: A version range indicating the set of service versions with which this model object is associated.</li>
+              <li><code>arch</code>: The hardware architecture of the service in <code>serviceName</code>, or <code>*</code> to indicate any compatible architecture. This is the same value as found in the <code>arch</code> field <a href="./service_def.html">here</a>.</li>
+            </ul>
+          </li>
+          <li><code>expiration</code>: A timestamp/date indicating when the object expires (it is automatically deleted). The timestamp should be provided in RFC3339 format. This field is optional.</li>
+          <li><code>version</code>: An arbitrary string value. The value is not semantically interpreted. The IBM Edge Application Manager Model Management System does not keep multiple versions of an object.</li>
+          <li><code>description</code>: A long description of the model object.</li>
+          <li><code>activationTime</code>: A timestamp/date as to when this object should automatically be activated. The timestamp should be provided in RFC3339 format. This field is optional.</li>
+        </ul>
+        <p>The following is an example of a model policy. The model object associated with this policy will be deployed on nodes where the <code>my.company.com.services.usemodel</code> service from <code>serviceOrg</code> is deployed, as long as the node
+          properties are compatible with the model policy constraint expression. And further, that any node constraint expressions are compatible with this model's properties:</p>
+        <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;a long description of the object&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;objectID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;uniqueString&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;objectType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;userDefinedTypeName&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;destinationPolicy&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;prop1&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;value1&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;string&quot;</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;constraints&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;aNodeProperty == someValue&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;services&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;serviceName&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;my.company.com.services.usemodel&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;orgID&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;serviceOrg&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1.0.0&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;arch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;*&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1.0.0&quot;</span>
+<span class="hljs-punctuation">}</span>
+</code></pre></section>
+    </article>
+  </main>
+</body>
+</html>

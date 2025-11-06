@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-05-22">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Services deployed to the edge often require access to cloud services, which means the service needs credentials to authenticate to the cloud service. The Secrets Manager provides a secure mechanism which allows credentials to be stored, deployed and managed without exposing the details within IEAM metadata (e.g. service definitions and policies), or to other users in the system that should not have access to the secret. The Secrets Manager is a pluggable component of IEAM. Currently, HashiCorp Vault is the only supported Secrets Manager.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Overview of Secrets Manager</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="overviewofsm" role="article">
+      <section id="section-overviewofsm">
+        <h1 id="overviewofsm">Overview of Secrets Manager</h1>
+        <p>Services deployed to the edge often require access to cloud services, which means the service needs credentials to authenticate to the cloud service. The Secrets Manager provides a secure mechanism which allows credentials to be stored, deployed
+          and managed without exposing the details within IEAM metadata (e.g. service definitions and policies), or to other users in the system that should not have access to the secret. The Secrets Manager is a pluggable component of IEAM. Currently,
+          HashiCorp Vault is the only supported Secrets Manager.</p>
+        <p>A secret is a userid/password, certificate, RSA key, or any other credential that grants access to a protected resource which an edge application needs in order to perform it's function. Secrets are stored in the Secrets Manager. A secret has
+          a name, which is used to identify the secret, but which provides no information about the details of the secret itself. Secrets are administered by the IEAM CLI or by an administrator, using the Secrets Manager's UI or CLI.</p>
+        <p>A service developer declares the need for a secret within an IEAM service definition. The service deployer attaches (or binds) a secret from the Secrets Manager to the deployment of the service, by associating the service with a secret from the
+          Secrets Manager. For example; suppose a developer needs to access to the XYZ cloud service via basic auth. The developer updates the IEAM service definition to include a secret called myCloudServiceCred. The service deployer sees that the service
+          requires a secret in order to deploy it, and is aware of a secret in the Secrets Manager named cloudServiceXYZSecret that contains basic auth credentials. The service deployer updates the deployment policy (or pattern) to indicate that the service's
+          secret named myCloudServiceCreds should contain the credentials from the Secrets Manager secret named cloudServiceXYZSecret. When the service deployer publishes the deployment policy (or pattern), IEAM will securely deploy the details of cloudServiceXYZSecret
+          to all edge nodes that are compatible with the deployment policy (or pattern).</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

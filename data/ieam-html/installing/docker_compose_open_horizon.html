@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Both Docker Compose and Open Horizon are tools for managing the deployment lifecycle of containerized applications, but there are significant differences. Read this content to understand service software lifecycle management and  compare and contrast the approaches used by these tools.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Docker Compose and Open Horizon</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="docker_compose_open_horizon" role="article">
+      <section id="section-docker_compose_open_horizon">
+        <h1 id="docker_compose_open_horizon">Docker Compose and Open Horizon</h1>
+        <p>Both Docker Compose and Open Horizon are tools for managing the deployment lifecycle of containerized applications, but there are significant differences. Read this content to understand service software lifecycle management and compare and contrast
+          the approaches used by these tools.</p>
+        <p class="note">This content assumes familiarity with containerized software, Dockerfiles, Docker Compose files, and Open Horizon components.</p>
+        <section id="section-service-software-lifecycle-management">
+          <h2 id="service-software-lifecycle-management">Service software lifecycle management</h2>
+          <p>The concept of service deployment falls into the following lifecycle: Publishing, Execution, Operation (Updating, Monitoring, Restarting), and Removal.</p>
+          <ul>
+            <li>
+              <p>Publishing includes specifying a container image (for example, DockerHub, quay.io, or IBM Cloud Container Registry), pulling the image, and storing it at the deployment location.</p>
+            </li>
+            <li>
+              <p>Execution covers optionally deploying secrets and any other configuration and then starting the service within a container engine.</p>
+            </li>
+            <li>
+              <p>Operation involves inspecting details about a running image, updating the image when new versions become available, and restarting an image if the host restarts or the image terminates unexpectedly.</p>
+            </li>
+            <li>
+              <p>Removal includes stopping a running image and optionally removing any resources it may be using from the deployment location.</p>
+            </li>
+          </ul>
+          <p>Docker Compose and Open Horizon can be compared using the above lifecycle stages as follows:</p>
+          <table>
+            <caption caption-side="top">Table 1. Comparing Docker Compose and Open Horizon</caption>
+            <thead>
+              <tr>
+                <th>Stages</th>
+                <th>Docker Compose</th>
+                <th>Open Horizon</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Publishing</td>
+                <td>bastion host</td>
+                <td>Manually run <code>docker-compose pull</code> on a destination not typically needed because this is included in the execution step.</td>
+              </tr>
+              <tr>
+                <td>Execution</td>
+                <td>Manually run <code>docker-compose up</code> on a destination</td>
+                <td>This is automatically run on a destination by Agent after publishing completes successfully.</td>
+              </tr>
+              <tr>
+                <td>Operation</td>
+                <td>Manually run <code>docker-compose ps</code> on a destination. This does not otherwise monitor or alert to runtime failures. Run <code>docker-compose</code> up to manually restart if a new service version is published</td>
+                <td>Agent automatically monitors running services and implements restarts and rollbacks as needed. If a new service version is published, the agreement is terminated and re-negotiated.</td>
+              </tr>
+              <tr>
+                <td>Removal</td>
+                <td>Manually run <code>docker-compose down</code> on destination.</td>
+                <td>If an agreement is terminated, Agent automatically halts and removes any services that are running.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>In summary, an operator uses Docker Compose to manually administer the service software lifecycle directly on deployment hosts. Open Horizon is a tool for an operator to remotely specify the conditions under which the service software lifecycle
+            should be autonomously administered on each deployment location by the Open Horizon Agent.</p>
+        </section>
+        <section id="section-operating-environment">
+          <h2 id="operating-environment">Operating environment</h2>
+          <p>Docker Compose is designed for Linux Hosts and requires the Docker engine runtime. It is not compatible with other container runtimes. It can operate on macOS and Windows hosts using Docker Desktop. It cannot be used to deploy containers to
+            a Kubernetes cluster.</p>
+          <p>Open Horizon is designed for both Kubernetes clusters and Linux hosts and is compatible with both Docker and podman runtimes. It can deploy to Linux and macOS hosts using the Device Agent and to Kubernetes clusters using the Cluster Agent. It
+            can deploy container images to, and bi-directionally synchronize machine learning assets with, the destination device or cluster.</p>
+        </section>
+        <section id="section-dependency-management-at-load-time-versus-at-run-time">
+          <h2 id="dependency-management-at-load-time-versus-at-run-time">Dependency management at load-time versus at run-time</h2>
+          <p>It is important to understand the following concepts:</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Concept</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Top-level service vs dependency (or required service)</td>
+                <td>A top-level service is the functionality that you intend to deploy. A dependency or required service is one that is only used because your intended top-level service needs it.</td>
+              </tr>
+              <tr>
+                <td>Stateful vs stateless service</td>
+                <td>A service is stateful when it retains or persists information from one invocation to the next. A service is stateless when each invocation is independently sent all of the information it requires in each request.</td>
+              </tr>
+              <tr>
+                <td>Singleton vs Multiple (sharable property in Service Definition file)</td>
+                <td>The value of this field determines how many instances of the service’s containers will be running on a node when the service is deployed more than once to the same node. You might use the <code>singleton</code> value if your environment
+                  is resource-constrained and you cannot run more than one instance of a service. Another reason to use <code>singleton</code> is if a service is stateful. If the service is stateless and you have the available resources to run more than
+                  one copy, you should choose <code>multiple</code> instead of <code>singleton</code>.</td>
+              </tr>
+              <tr>
+                <td>Service Definition and Deployment Policies vs Node (Deployment) Pattern</td>
+                <td>Use the former when you have one or more top-level services that have independent life cycles. This is the recommended approach. Use the latter only when you have a single application composed of multiple top-level services that have interdependent
+                  life cycles.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>Docker Compose combines the Publishing and Execution phases of the service software lifecycle, collectively described as load-time. It has no awareness of which services are top-level services because it doesn't describe the dependency relationship
+            between services. It does explicitly determine the sequence in which services should be started based on the order in which they appear in the Docker Compose file. This means that two top-level services could be started before the first top-level
+            service's dependencies if that is the sequence in which they are described in the file.</p>
+          <p>Open Horizon allows a developer to describe a top-level service and its dependencies in a standalone Service Definition file. A deployer uses policy (or a pattern) to instruct which services should be running on a deployment host. It is not
+            necessary to explicitly publish dependent services, since Open Horizon will do this autonomously. Top level services are started last, after all of their dependencies are started.|</p>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

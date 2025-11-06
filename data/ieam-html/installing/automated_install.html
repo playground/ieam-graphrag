@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="These steps are the same for all edge device types (architectures).">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Automated agent installation and registration</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="method_one" role="article">
+      <section id="section-method_one">
+        <h1 id="method_one">Automated agent installation and registration</h1>
+        <p class="note">These steps are the same for all edge device types (architectures).</p>
+        <ol>
+          <li>
+            <p>If you do not already have an API key, create one by following the steps in <a href="../hub/creating-api-keys.html">Creating API keys</a>. To set the environment variables, see <a href="../hub/prepare_for_edge_nodes.html">Prepare for setting up edge nodes</a>.</p>
+          </li>
+          <li>
+            <p>Log in to your edge device and set the same environment variables that you obtained in step 1:</p>
+            <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> HZN_EXCHANGE_USER_AUTH=apikey:&lt;api-key&gt;
+<span class="hljs-built_in">export</span> HZN_ORG_ID=&lt;your-exchange-organization&gt;
+<span class="hljs-built_in">export</span> HZN_FSS_CSSURL=https://&lt;ieam-hostname&gt;/edge-css/
+<span class="hljs-built_in">export</span> HZN_EXCHANGE_URL=https://&lt;ieam-hostname&gt;/edge-exchange/v1
+<span class="hljs-built_in">export</span> HZN_AGBOT_URL=&lt;edge-agreement-bot-url&gt;
+<span class="hljs-built_in">export</span> HZN_FDO_SVC_URL=&lt;edge-fdo-service-url&gt;   
+</code></pre>
+            <p class="note">To prevent errors, the exchange URL should not have a trailing slash.</p>
+          </li>
+          <li>
+            <p>If you are not using an admin prepared installation bundle, download the <strong>agent-install.sh</strong> script from the Cloud Sync Service (CSS) to your device and make it executable:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">curl -u <span class="hljs-string">&quot;<span class="hljs-variable">$HZN_ORG_ID</span>/<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>&quot;</span> -k -o agent-install.sh <span class="hljs-variable">$HZN_FSS_CSSURL</span>/api/v1/objects/IBM/agent_files/agent-install.sh/data
+chmod +x agent-install.sh
+</code></pre>
+          </li>
+          <li>
+            <p>Run <strong>agent-install.sh</strong> to get the necessary files from CSS (Cloud Sync Service), install and configure the Horizon agent, and register your edge device to run the helloworld sample edge service:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">sudo -s -E ./agent-install.sh -i <span class="hljs-string">&#x27;css:&#x27;</span> -p IBM/pattern-ibm.helloworld -w <span class="hljs-string">&#x27;*&#x27;</span> -T 120
+</code></pre>
+            <p>To see all available <strong>agent-install.sh</strong> flag descriptions run: <strong>./agent-install.sh -h</strong></p>
+            <p class="note">The above single step could be separated into 2 steps with the following commands:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">sudo -s -E ./agent-install.sh -i <span class="hljs-string">&#x27;css:&#x27;</span> -s
+</code></pre>
+            <p>And</p>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn register -p IBM/pattern-ibm.helloworld -s <span class="hljs-string">&#x27;*&#x27;</span> -t 120
+</code></pre>
+            <p class="note">On macOS, the agent will be run in a docker container running as root.</p>
+          </li>
+          <li>
+            <p>View the helloworld output:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">sudo hzn service <span class="hljs-built_in">log</span> -f ibm.helloworld
+<span class="hljs-comment"># Press Ctrl-c to stop the output display</span>
+</code></pre>
+            <p class="note">The <code>sudo</code> is needed on this CLI command for a non-root user to read the system log file.</p>
+          </li>
+          <li>
+            <p>If the helloworld edge service does not start, run this command to see error messages:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn eventlog list -f
+<span class="hljs-comment"># Press Ctrl-c to stop the output display</span>
+</code></pre>
+          </li>
+          <li>
+            <p>(optional) Use the <strong>hzn</strong> command on this edge node to view services, patterns, and deployment policies in the Horizon Exchange. Set your specific information as environment variables in your shell and run these commands:</p>
+            <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">eval</span> <span class="hljs-built_in">export</span> $(cat agent-install.cfg)
+hzn exchange service list IBM/
+hzn exchange pattern list IBM/
+hzn exchange deployment listpolicy
+</code></pre>
+          </li>
+          <li>
+            <p>Explore all of the <strong>hzn</strong> command flags and subcommands:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn --<span class="hljs-built_in">help</span>
+</code></pre>
+          </li>
+        </ol>
+        <section id="section-whats-next">
+          <h2 id="whats-next">What's next</h2>
+          <ul>
+            <li>Use the IEAM console to view your edge nodes (devices), services, patterns, and policies. For more information, see <a href="../console/accessing_ui.html">Using the management console</a>.</li>
+            <li>Explore and run another edge service example. For more information, see <a href="../using_edge_services/cpu_load_example.html">CPU usage to IBM Event Streams</a>.</li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

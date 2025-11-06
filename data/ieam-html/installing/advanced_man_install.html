@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="This content describes each manual step to install the IBM Edge Application Manager agent on an edge device and register it. For a more automated method, see Automated agent installation and registration.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Advanced manual agent installation and registration</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="advanced_man_install" role="article">
+      <section id="section-advanced_man_install">
+        <h1 id="advanced_man_install">Advanced manual agent installation and registration</h1>
+        <p>This content describes each manual step to install the IBM Edge Application Manager agent on an edge device and register it. For a more automated method, see <a href="automated_install.html">Automated agent installation and registration</a>.</p>
+        <section id="section-agent_install">
+          <h2 id="agent_install">Installing the agent</h2>
+          <p class="note">For more information about command syntax, see <a href="../getting_started/document_conventions.html">Conventions used in this document</a>.</p>
+          <ol>
+            <li>
+              <p>Obtain the <code>agentInstallFiles-&lt;edge-device-type&gt;.tar.gz</code> file before you continue and the API Key that is created along with this file before continuing this process.</p>
+              <p>As a post-configuration step for <a href="../hub/installation.html">Installing the management hub</a>, a compressed file was created for you. This file that contains the necessary files to install the Horizon agent on your edge device and
+                register it with the helloworld example.</p>
+            </li>
+            <li>
+              <p>Copy this file to the edge device with a USB stick, the secure copy command, or another method.</p>
+            </li>
+            <li>
+              <p>Expand the tar file:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">tar -zxvf agentInstallFiles-&lt;edge-device-type&gt;.tar.gz
+</code></pre>
+            </li>
+            <li>
+              <p>Use whichever following section that applies to your type of edge device.</p>
+            </li>
+          </ol>
+          <p class="note">If your Linux is not one of the supported distributions and it supports containers, see <a href="../manage_nodes/agent_container_manual_deploy.html">Container Agent Installation</a> for instructions about how to use the containerized agent.</p>
+          <section id="section-agent_install_linux">
+            <h3 id="agent_install_linux">Installing the agent on Linux (ARM32, ARM64, AArch64, ppc64le, AMD64, or x86_64) edge devices or virtual machines</h3>
+            <p>Follow these steps:</p>
+            <ol>
+              <li>
+                <p>Log in, and if you are logged in as a non-root user, switch to a user with root privileges:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">sudo -s
+</code></pre>
+              </li>
+              <li>
+                <p>Query the OCI container runtime version to check whether it is recent enough:</p>
+                <ul>
+                  <li>
+                    <p>Docker</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">docker --version
+</code></pre>
+                    <p>If docker is not installed, or the version is older than <code>18.06.01</code>, install the most recent version of Docker.</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">curl -fsSL get.docker.com | sh
+docker --version
+</code></pre>
+                  </li>
+                  <li>
+                    <p>Podman (Red Hat Enterprise Linux® or Fedora)</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">podman --version
+</code></pre>
+                    <p>If podman is not installed, or the version is older than <code>4.0</code>, install the most recent version of Podman.</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">dnf install podman netavark
+podman --version
+</code></pre>
+                    <p>Switch the network stack from CNI to Netavark. The Horizon agent requires the network backend to be configured to use netavark instead of cni so that the agent can set up networking scenarios such as dependent services between containers.
+                      Follow the steps in the Red Hat documentation <a href="https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/8/html-single/building_running_and_managing_containers/index#proc_switching-the-network-stack-from-cni-to-netavark_assembly_setting-container-network-modes"
+                        target="_blank" class="externalLink">switching the network stack </a> chapter.</p>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <p>Install the Horizon packages that you copied to this edge device:</p>
+                <ul>
+                  <li>
+                    <p>For Debian / Ubuntu distributions:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">apt update &amp;&amp; apt install ./*horizon*.deb
+</code></pre>
+                  </li>
+                  <li>
+                    <p>For Red Hat Enterprise Linux® or Fedora distributions:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">yum install ./*horizon*.rpm
+</code></pre>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <p>Set your specific information as environment variables:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">eval</span> <span class="hljs-built_in">export</span> $(cat agent-install.cfg)
+</code></pre>
+              </li>
+              <li>
+                <p>Point your edge device Horizon agent to your IBM Edge Application Manager cluster by populating <code>/etc/default/horizon</code> with the correct information:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">sed -i.bak -e <span class="hljs-string">&quot;s|^HZN_EXCHANGE_URL=[^ ]*|HZN_EXCHANGE_URL=<span class="hljs-variable">${HZN_EXCHANGE_URL}</span>|g&quot;</span> -e <span class="hljs-string">&quot;s|^HZN_FSS_CSSURL=[^ ]*|HZN_FSS_CSSURL=<span class="hljs-variable">${HZN_FSS_CSSURL}</span>|g&quot;</span> /etc/default/horizon
+</code></pre>
+              </li>
+              <li>
+                <p>Have the horizon agent trust <code>agent-install.crt</code>:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-keyword">if</span> grep -qE <span class="hljs-string">&#x27;^HZN_MGMT_HUB_CERT_PATH=&#x27;</span> /etc/default/horizon; <span class="hljs-keyword">then</span> sed -i.bak -e <span class="hljs-string">&quot;s|^HZN_MGMT_HUB_CERT_PATH=[^ ]*|HZN_MGMT_HUB_CERT_PATH=<span class="hljs-variable">${PWD}</span>/agent-install.crt|&quot;</span> /etc/default/horizon; <span class="hljs-keyword">else</span> <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;HZN_MGMT_HUB_CERT_PATH=<span class="hljs-variable">${PWD}</span>/agent-install.crt&quot;</span> &gt;&gt; /etc/default/horizon; <span class="hljs-keyword">fi</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Restart the agent to pick up the changes to <code>/etc/default/horizon</code>:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">systemctl restart horizon.service
+</code></pre>
+              </li>
+              <li>
+                <p>Verify that the agent is running and correctly configured:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">hzn version
+hzn exchange version
+hzn node list
+</code></pre>
+                <p>The output should look similar to this example (version numbers and URLs might be different):</p>
+                <pre class="codeblock"><code class="lang-bash hljs">$ hzn version
+Horizon CLI version: 2.23.29
+Horizon Agent version: 2.23.29
+
+$ hzn exchange version
+1.116.0
+
+$ hzn node list
+{
+      <span class="hljs-string">&quot;id&quot;</span>: <span class="hljs-string">&quot;&quot;</span>,
+      <span class="hljs-string">&quot;organization&quot;</span>: null,
+      <span class="hljs-string">&quot;pattern&quot;</span>: null,
+      <span class="hljs-string">&quot;name&quot;</span>: null,
+      <span class="hljs-string">&quot;token_last_valid_time&quot;</span>: <span class="hljs-string">&quot;&quot;</span>,
+      <span class="hljs-string">&quot;token_valid&quot;</span>: null,
+      <span class="hljs-string">&quot;ha&quot;</span>: null,
+      <span class="hljs-string">&quot;configstate&quot;</span>: {
+         <span class="hljs-string">&quot;state&quot;</span>: <span class="hljs-string">&quot;unconfigured&quot;</span>,
+         <span class="hljs-string">&quot;last_update_time&quot;</span>: <span class="hljs-string">&quot;&quot;</span>
+      },
+      <span class="hljs-string">&quot;configuration&quot;</span>: {
+         <span class="hljs-string">&quot;exchange_api&quot;</span>: <span class="hljs-string">&quot;https://9.30.210.34:8443/ec-exchange/v1/&quot;</span>,
+         <span class="hljs-string">&quot;exchange_version&quot;</span>: <span class="hljs-string">&quot;1.116.0&quot;</span>,
+         <span class="hljs-string">&quot;required_minimum_exchange_version&quot;</span>: <span class="hljs-string">&quot;1.116.0&quot;</span>,
+         <span class="hljs-string">&quot;preferred_exchange_version&quot;</span>: <span class="hljs-string">&quot;1.116.0&quot;</span>,
+         <span class="hljs-string">&quot;mms_api&quot;</span>: <span class="hljs-string">&quot;https://9.30.210.34:8443/ec-css&quot;</span>,
+         <span class="hljs-string">&quot;architecture&quot;</span>: <span class="hljs-string">&quot;amd64&quot;</span>,
+         <span class="hljs-string">&quot;horizon_version&quot;</span>: <span class="hljs-string">&quot;2.23.29&quot;</span>
+      },
+      <span class="hljs-string">&quot;connectivity&quot;</span>: {
+         <span class="hljs-string">&quot;firmware.bluehorizon.network&quot;</span>: <span class="hljs-literal">true</span>,
+         <span class="hljs-string">&quot;images.bluehorizon.network&quot;</span>: <span class="hljs-literal">true</span>
+      }
+   }
+</code></pre>
+              </li>
+              <li>
+                <p>If you previously switched to the privileged shell, exit it now. You do not need root access for the next step of registering your device.</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">exit</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Continue on to <a href="#agent_reg">Registering the agent</a>.</p>
+              </li>
+            </ol>
+          </section>
+          <section id="section-mac-os-x">
+            <h3 id="mac-os-x">Installing the agent on a macOS (Intel® or Apple Silicon M1 / M2) edge device</h3>
+            <ol>
+              <li>
+                <p>Import the <code>horizon-cli</code> package certificate into your macOS keychain:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain horizon-cli.crt
+</code></pre>
+                <p class="note">You need to complete this step only one time on each macOS machine. With this trusted certificate imported, you can install any future version of the Horizon software.</p>
+              </li>
+              <li>
+                <p>Install the Horizon CLI package:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">sudo installer -pkg horizon-cli-*.pkg -target /
+</code></pre>
+              </li>
+              <li>
+                <p>Enable subcommand name completion for the <code>hzn</code> command, by adding the following to <code>~/.bashrc</code>:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">source</span> /usr/<span class="hljs-built_in">local</span>/share/horizon/hzn_bash_autocomplete.sh
+</code></pre>
+              </li>
+              <li>
+                <p>When you are installing a <strong>new device</strong>, this step is not necessary. But if you installed and started the Horizon container on this machine previously, stop it now by running:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">horizon-container stop
+</code></pre>
+              </li>
+              <li>
+                <p>Set your specific information as environment variables:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">eval</span> <span class="hljs-built_in">export</span> $(cat agent-install.cfg)
+</code></pre>
+              </li>
+              <li>
+                <p>Point your edge device Horizon agent to your IBM Edge Application Manager cluster by populating <code>/etc/default/horizon</code> with the correct information:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">sudo mkdir -p /etc/default
+
+sudo sh -c <span class="hljs-string">&quot;cat &lt;&lt; EndOfContent &gt; /etc/default/horizon
+HZN_EXCHANGE_URL=<span class="hljs-variable">$HZN_EXCHANGE_URL</span>
+HZN_FSS_CSSURL=<span class="hljs-variable">$HZN_FSS_CSSURL</span>
+HZN_MGMT_HUB_CERT_PATH=<span class="hljs-variable">${PWD}</span>/agent-install.crt
+HZN_DEVICE_ID=<span class="hljs-subst">$(hostname)</span>
+EndOfContent&quot;</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Start the Horizon agent:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">horizon-container start
+</code></pre>
+              </li>
+              <li>
+                <p>Verify that the agent is running and correctly configured:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">hzn version
+hzn exchange version
+hzn node list
+</code></pre>
+                <p>The output should look similar to this (version numbers and URLs might be different):</p>
+                <pre class="codeblock"><code class="lang-bash hljs">$ hzn version
+Horizon CLI version: 2.23.29
+Horizon Agent version: 2.23.29
+$ hzn exchange version
+1.116.0
+$ hzn node list
+   {
+      <span class="hljs-string">&quot;id&quot;</span>: <span class="hljs-string">&quot;&quot;</span>,
+      <span class="hljs-string">&quot;organization&quot;</span>: null,
+      <span class="hljs-string">&quot;pattern&quot;</span>: null,
+      <span class="hljs-string">&quot;name&quot;</span>: null,
+      <span class="hljs-string">&quot;token_last_valid_time&quot;</span>: <span class="hljs-string">&quot;&quot;</span>,
+      <span class="hljs-string">&quot;token_valid&quot;</span>: null,
+      <span class="hljs-string">&quot;ha&quot;</span>: null,
+      <span class="hljs-string">&quot;configstate&quot;</span>: {
+         <span class="hljs-string">&quot;state&quot;</span>: <span class="hljs-string">&quot;unconfigured&quot;</span>,
+         <span class="hljs-string">&quot;last_update_time&quot;</span>: <span class="hljs-string">&quot;&quot;</span>
+      },
+      <span class="hljs-string">&quot;configuration&quot;</span>: {
+         <span class="hljs-string">&quot;exchange_api&quot;</span>: <span class="hljs-string">&quot;https://9.30.210.34:8443/ec-exchange/v1/&quot;</span>,
+         <span class="hljs-string">&quot;exchange_version&quot;</span>: <span class="hljs-string">&quot;1.116.0&quot;</span>,
+         <span class="hljs-string">&quot;required_minimum_exchange_version&quot;</span>: <span class="hljs-string">&quot;1.116.0&quot;</span>,
+         <span class="hljs-string">&quot;preferred_exchange_version&quot;</span>: <span class="hljs-string">&quot;1.116.0&quot;</span>,
+         <span class="hljs-string">&quot;mms_api&quot;</span>: <span class="hljs-string">&quot;https://9.30.210.34:8443/ec-css&quot;</span>,
+         <span class="hljs-string">&quot;architecture&quot;</span>: <span class="hljs-string">&quot;amd64&quot;</span>,
+         <span class="hljs-string">&quot;horizon_version&quot;</span>: <span class="hljs-string">&quot;2.23.29&quot;</span>
+      },
+      <span class="hljs-string">&quot;connectivity&quot;</span>: {
+         <span class="hljs-string">&quot;firmware.bluehorizon.network&quot;</span>: <span class="hljs-literal">true</span>,
+         <span class="hljs-string">&quot;images.bluehorizon.network&quot;</span>: <span class="hljs-literal">true</span>
+      }
+   }
+</code></pre>
+              </li>
+              <li>
+                <p>Continue on to <a href="#agent_reg">Registering the agent</a>.</p>
+              </li>
+            </ol>
+          </section>
+        </section>
+        <section id="section-agent_reg">
+          <h2 id="agent_reg">Registering the agent</h2>
+          <ol>
+            <li>
+              <p>Set your specific information as <strong>environment variables</strong>:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">eval</span> <span class="hljs-built_in">export</span> $(cat agent-install.cfg)
+<span class="hljs-built_in">export</span> HZN_EXCHANGE_USER_AUTH=apikey:&lt;api-key&gt;
+</code></pre>
+            </li>
+            <li>
+              <p>View the list of sample edge service deployment patterns:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn exchange pattern list IBM/
+</code></pre>
+            </li>
+            <li>
+              <p>The helloworld edge service is the most basic example, which makes it a good place to begin. <strong>Register</strong> your edge device with Horizon to run the <strong>helloworld deployment pattern</strong>:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn register -p IBM/pattern-ibm.helloworld
+</code></pre>
+              <p class="note">The node ID shown in the output in the line that starts with <strong>Using node ID</strong>.</p>
+            </li>
+            <li>
+              <p>The edge device will make an agreement with one of the Horizon agreement bots (this process typically takes about 15 seconds). <strong>Repeatedly query the agreements</strong> of this device until the <code>agreement_finalized_time</code>                and <code>agreement_execution_start_time</code> fields are complete:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn agreement list
+</code></pre>
+            </li>
+            <li>
+              <p><strong>After the agreement is made</strong>, list the docker container edge service that started as a result:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo docker ps
+</code></pre>
+            </li>
+            <li>
+              <p>View the helloworld edge service <strong>output</strong>:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo hzn service <span class="hljs-built_in">log</span> -f ibm.helloworld
+</code></pre>
+              <p class="note">The <code>sudo</code> is needed on this CLI command for a non-root user to read the system log file.</p>
+            </li>
+          </ol>
+        </section>
+        <section id="section-what_next">
+          <h2 id="what_next">What to do next</h2>
+          <p>Navigate to <a href="../using_edge_services/cpu_load_example.html">CPU usage to IBM Event Streams</a> to continue with other edge service examples.</p>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

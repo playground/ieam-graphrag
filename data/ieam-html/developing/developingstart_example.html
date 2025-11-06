@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-05-21">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="The following example uses a simple Hello World service to help you learn more about developing for IBM Edge Application Manager (IEAM). With this example, you develop a single edge service that supports three hardware architectures and uses the Horizon development tools.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Creating your own hello world edge service</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="dev_start_ex" role="article">
+      <section id="section-dev_start_ex">
+        <h1 id="dev_start_ex">Creating your own hello world edge service</h1>
+        <p>The following example uses a simple <code>Hello World</code> service to help you learn more about developing for IBM Edge Application Manager (IEAM). With this example, you develop a single edge service that supports three hardware architectures
+          and uses the Horizon development tools.</p>
+        <section id="section-dev_start_ex_begin">
+          <h2 id="dev_start_ex_begin">Before you begin</h2>
+          <p>Complete the prerequisite steps in <a href="service_containers.html">Preparing to create an edge service</a>. As a result, these environment variables should be set, these commands should be installed, and these files should exist:</p>
+          <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;HZN_ORG_ID=<span class="hljs-variable">$HZN_ORG_ID</span>, HZN_EXCHANGE_USER_AUTH=<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>, DOCKER_HUB_ID=<span class="hljs-variable">$DOCKER_HUB_ID</span>&quot;</span>
+<span class="hljs-built_in">which</span> git jq make
+ls ~/.hzn/keys/service.private.key ~/.hzn/keys/service.public.pem
+cat /etc/default/horizon
+</code></pre>
+        </section>
+        <section id="section-dev_start_ex_procedure">
+          <h2 id="dev_start_ex_procedure">Procedure</h2>
+          <p>This example is part of the <a href="https://github.com/open-horizon/" target="_blank" class="externalLink">Open Horizon </a> open-source project. Follow the steps in <a href="https://github.com/open-horizon/examples/blob/master/edge/services/helloworld/CreateService.md#build-publish-your-hw"
+              target="_blank" class="externalLink">Building and Publishing Your Own Hello World Example Edge Service </a> and then return here.</p>
+        </section>
+        <section id="section-dev_start_ex_what_next">
+          <h2 id="dev_start_ex_what_next">What to do next</h2>
+          <ul>
+            <li>Try the other edge service examples at <a href="developing.html">Developing an edge service for devices}</a>.</li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Built-in property names can be used in policies.
+See Properties and Constraints for an explanation of properties and constraints in general.
+For the node properties, the agent will introspect the node for the values of those properties.
+The user-defined policies (deployment policy, model policy, service policy) need to add constraints on these properties if needed.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Policy properties</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="builtin" role="article">
+      <section id="section-builtin">
+        <h1 id="builtin">Policy properties</h1>
+        <p>Built-in property names can be used in policies. See <a href="./properties_and_constraints.html">Properties and Constraints</a> for an explanation of properties and constraints in general. For the node properties, the agent will introspect the
+          node for the values of those properties. The user-defined policies (deployment policy, model policy, service policy) need to add constraints on these properties if needed.</p>
+        <section id="section-builtin-props">
+          <h2 id="builtin-props">Built-in properties</h2>
+          <section id="section-built-in-node-policy-properties">
+            <h3 id="built-in-node-policy-properties">Built-in node policy properties</h3>
+            <table>
+              <caption caption-side="top">Table 1. IBM Edge Application Manager built-in node properties</caption>
+              <thead>
+                <tr>
+                  <th><strong>Name</strong></th>
+                  <th><strong>Description</strong></th>
+                  <th><strong>Possible values</strong></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>openhorizon.cpu</td>
+                  <td>the number of CPUs (from /proc/cpuinfo file)</td>
+                  <td><code>int</code> for example <code>4</code></td>
+                </tr>
+                <tr>
+                  <td>openhorizon.memory</td>
+                  <td>the amount of memory in MBs (from /proc/meminfo)</td>
+                  <td><code>int</code> for example <code>1024</code></td>
+                </tr>
+                <tr>
+                  <td>openhorizon.arch</td>
+                  <td>the hardware architecture of the node (from GOARCH)</td>
+                  <td><code>string</code> for example <code>amd64</code></td>
+                </tr>
+                <tr>
+                  <td>openhorizon.hardwareId</td>
+                  <td>the device serial number if it can be found (from /proc/cpuinfo). A generated Id otherwise.</td>
+                  <td><code>string</code></td>
+                </tr>
+                <tr>
+                  <td>openhorizon.allowPrivileged</td>
+                  <td>a property set to determine if privileged services may be run on this device. Can be set by user, default is false. This is the only writable node property</td>
+                  <td><code>boolean</code></td>
+                </tr>
+                <tr>
+                  <td>openhorizon.kubernetesVersion</td>
+                  <td>Kubernetes version of the cluster the agent is running in</td>
+                  <td><code>string</code> for example 1.18</td>
+                </tr>
+                <tr>
+                  <td>openhorizon.kubernetesNamespace</td>
+                  <td>Kubernetes cluster namespace that the cluster agent is running in</td>
+                  <td><code>string</code> for example openhorizon-agent</td>
+                </tr>
+                <tr>
+                  <td>openhorizon.kubernetesNamespaceScoped</td>
+                  <td>If the cluster agent is with namespace scope</td>
+                  <td><code>boolean</code></td>
+                </tr>
+                <tr>
+                  <td>openhorizon.operatingSystem</td>
+                  <td>the operating system the agent is running on. If the agent is containerized, this will be the host os</td>
+                  <td><code>string</code> for example ubuntu</td>
+                </tr>
+                <tr>
+                  <td>openhorizon.containerized</td>
+                  <td>this indicates if the agent is running in a container or natively</td>
+                  <td><code>boolean</code></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="note">Provided properties (except for allowPrivileged) are read-only; the system ignores node policy updates and built-in properties changes.</p>
+          </section>
+          <section id="section-built-in-service-policy-properties">
+            <h3 id="built-in-service-policy-properties">Built-in service policy properties</h3>
+            <table>
+              <caption caption-side="top">Table 2. IBM Edge Application Manager built-in service properties</caption>
+              <thead>
+                <tr>
+                  <th><strong>Name</strong></th>
+                  <th><strong>Description</strong></th>
+                  <th><strong>Possible values</strong></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>openhorizon.service.url</td>
+                  <td>the unique name of the service (comes from <code>url</code> field of service definition)</td>
+                  <td><code>string</code> for example <code>https://someOrg/someService</code></td>
+                </tr>
+                <tr>
+                  <td>openhorizon.service.name</td>
+                  <td>the unique name of the service (comes from <code>url</code> field of service definition)</td>
+                  <td><code>string</code> for example <code>MyService</code></td>
+                </tr>
+                <tr>
+                  <td>openhorizon.service.org</td>
+                  <td>the multitenant org where the service is defined (comes from <code>org</code> field of service definition)</td>
+                  <td><code>string</code> for example <code>MyOrg</code></td>
+                </tr>
+                <tr>
+                  <td>openhorizon.service.version</td>
+                  <td>the version of a service using the same semantic version syntax (comes from <code>version</code> field of service definition)</td>
+                  <td><code>string</code> for example <code>1.1.1</code></td>
+                </tr>
+                <tr>
+                  <td>openhorizon.service.arch</td>
+                  <td>the hardware architecture of the node this service can run on (comes from <code>arch</code> field of service definition)</td>
+                  <td><code>string</code> for example <code>amd64</code></td>
+                </tr>
+                <tr>
+                  <td>openhorizon.allowPrivileged</td>
+                  <td>does the service use workloads that require privileged mode or net==host to run. Can be set by user. It is an error to set it to false if service introspection indicates that the service uses privileged features. (comes from <code>deployment.services.someServiceName.privileged</code>                    field of service definition)</td>
+                  <td><code>boolean</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

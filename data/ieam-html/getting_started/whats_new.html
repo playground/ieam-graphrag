@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-10-03">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="IBM® is constantly updating IBM Edge Application Manager (IEAM) to improve your experience, including feature and security updates. Check out the new features and enhancements that are available in the latest update and earlier updates.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>What's new</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="whatsnew" role="article">
+      <section id="section-whatsnew">
+        <h1 id="whatsnew">What's new</h1>
+        <p>IBM® is constantly updating IBM Edge Application Manager (IEAM) to improve your experience, including feature and security updates. Check out the new features and enhancements that are available in the latest update and earlier updates.</p>
+        <section id="section-ieam-501">
+          <h2 id="ieam-501">IEAM 5.0.1</h2>
+          <p>The product dependencies of IEAM are updated to remediate security vulnerabilities.</p>
+        </section>
+        <section id="section-ieam-500">
+          <h2 id="ieam-500">IEAM 5.0.0</h2>
+          <p>If you are using IEAM 4.5.x and want to upgrade to IEAM 5.0, you must uninstall the 4.5.x deployment and then complete a fresh 5.0 installation. For more information, see <a href="../hub/hub.html">Installing the management hub</a>.</p>
+          <ul>
+            <li>
+              <p>In addition to OpenShift Container Platform, the IEAM management hub now supports any Kubernetes environment that is certified as part of the <a href="https://www.cncf.io/certification/software-conformance/">Cloud Native Computing Foundation (CNCF) Certified Kubernetes Conformance program</a>,
+                including IBM Cloud ROKS, K3s, and AWS EKS. For more information, see <a href="../hub/installation.html">Installation</a>.</p>
+            </li>
+            <li>
+              <p>You can now integrate your own Identity Provider (IDP) with IEAM, using 0Auth2 and OIDC. This addition enables you to deploy enterprise-level identity and access management. For more information, see <a href="../hub/integrate_with_idp.html">Integrating IEAM with an IDP</a>.</p>
+            </li>
+            <li>
+              <p>API key authentication of requests to the IEAM API and the Open Horizon CLI is also now available. For more information, see <a href="../hub/managing-api-keys.html">Managing API keys</a>.</p>
+            </li>
+            <li>
+              <p>With the Open Horizon CLI, you can manage secrets at the node level now. For more information, see <a href="../manage_nodes/manage-secrets.html">Managing secrets</a>.</p>
+            </li>
+            <li>
+              <p>IEAM no longer uses IBM Cloud Platform Foundational Services. Instead, IEAM now uses the following open source components:</p>
+              <ul>
+                <li>cert-manager</li>
+                <li>CloudNative PostgreSQL</li>
+                <li>Usage Metering Service (UMS)</li>
+                <li>MongoDB</li>
+                <li>NGINX Ingress Controller</li>
+                <li>OAuth2 Proxy</li>
+              </ul>
+              <p>For more information, see <a href="../getting_started/components.html">Components</a>.</p>
+            </li>
+            <li>
+              <p>To capture product usage metrics and generate usage reports, IEAM now uses Usage Metering Service (UMS). For more information, see <a href="../hub/part_numbers.html#license-reporting">License Reporting</a> in <a href="../hub/part_numbers.html">IEAM part numbers and licensing</a>.</p>
+            </li>
+            <li>
+              <p>IEAM no longer uses the Administrative console. You can use the Open Horizon CLI (<code>hzn</code>) to manage organizations and users instead. For more information, see <a href="../admin/multi_tenancy.html">Multitenancy</a>.</p>
+            </li>
+            <li>
+              <p>Removed Secure Device Onboarding (SDO). FIDO Device Onboarding (FDO) is recommended. FDO enables modernized, zero-touch device onboarding. For more information, see <a href="../installing/fdo.html">FDO agent installation and registration</a>.</p>
+            </li>
+            <li>
+              <p>Now you can install an IEAM agent on multiple edge clusters, or run it in different namespaces within the same cluster. For more information, see <a href="../installing/edge_cluster_agent.html">Installing the agent</a>.</p>
+            </li>
+            <li>
+              <p>Use the <code>start-rv.sh</code> script to create a test environment for the FDO Rendezvous server. Use this environment to test the Rendezvous server before you deploy FDO-enabled devices. For more information, see <a href="../installing/fdo.html#fdo-overview">FDO overview</a>                in <a href="../installing/fdo.html">FDO agent installation and registration</a>.</p>
+            </li>
+            <li>
+              <p>You can now install an edge cluster agent by using a remote container registry. For more information, see <a href="../installing/preparing_edge_cluster.html#remote-image-registry">Remote image registry</a> in <a href="../installing/preparing_edge_cluster.html">Preparing an edge cluster</a>.</p>
+            </li>
+            <li>
+              <p>IEAM supports edge cluster deployments on AMD64/x86_64 and s390x architectures. For more information, see <a href="../installing/preparing_edge_cluster.html">Preparing an edge cluster</a>.</p>
+            </li>
+            <li>
+              <p>IEAM now supports version 7 of the MongoDB Cloud Sync service on IBM Cloud for remote databases.</p>
+            </li>
+            <li>
+              <p>You can now deploy secrets to the services that run on an edge cluster agent.</p>
+            </li>
+            <li>
+              <p>You can also deploy models to edge clusters by using the Open Horizon CLI. For more information, run the following commands:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn mms --<span class="hljs-built_in">help</span>
+</code></pre>
+            </li>
+            <li>
+              <p>Remove older event log entries by using the Open Horizon CLI. You can delete events that occurred before a date that you specify, or events of a severity that you specify. You can also delete or prune all events for previous registrations
+                of an agent. For more information, run the following commands:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn eventlog delete --<span class="hljs-built_in">help</span>
+hzn eventlog prune --<span class="hljs-built_in">help</span>
+</code></pre>
+            </li>
+          </ul>
+          <p>To view a history of the changes in previous versions of IEAM, see <a href="https://www.ibm.com/docs/en/eam/4.5?topic=notes-whats-new">What's new</a> in the IEAM 4.5.x documentation.</p>
+          <!-- | Updates                | Description |
+|-----------------------------|-------------|
+| Multiple namespaces for the edge cluster agent | You can now install an IEAM agent on multiple edge clusters and run it in different namespaces within the same cluster. For more information, see [Installing the agent](../installing/edge_cluster_agent.html).|
+|Managing secrets with Open Horizon | With the Open Horizon CLI, you can now manage secrets to receive the information that is required to run essential services. You can create, update, and delete secrets by using the Open Horizon CLI. For more information, see [Managing secrets](../manage_nodes/manage-secrets.html).|
+|Kubernetes environments | Support for more types of Kubernetes cloud-based environments is added, such as AWS Elastic Kubernetes Service (EKS) and IBM Cloud Kubernetes Service (IKS).|
+| Removed Secure Device Onboarding (SDO) | FIDO Device Onboarding (FDO) is recommended.| -->
+        </section>
+        <section id="section-try-and-buy-license">
+          <h2 id="try-and-buy-license">Try and Buy license</h2>
+          <p>The Try and Buy license lets organizations try IEAM for 60 days for no charge. After the trial period, organizations can convert (within 30 days) to a purchased license and apply a new key.</p>
+          <p>For more information about the IEAM free trial, see <a href="https://www.ibm.com/cloud/edge-application-manager/get-started">Get started</a>.</p>
+          <p>IEAM requires customers to have or obtain <a href="https://www.redhat.com/en/technologies/cloud-computing/openshift/try-it">Red Hat OpenShift</a> and <a href="https://access.redhat.com/downloads/">Red Hat Runtimes evaluation</a> subscriptions.
+            Follow the normal sizing and implementation steps as described elsewhere in this document.</p>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

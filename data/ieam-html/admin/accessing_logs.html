@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="{{ lastupdated }}">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="copyright: IBM Corporation
+years: 2020 - 2025
+lastupdated: &quot;2025-06-11&quot;
+title: Accessing logs
+description: Accessing management hub logs">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Accessing management hub logs</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="accessing_logs2" role="article">
+      <hr>
+      <p>copyright: IBM Corporation years: 2020 - 2025 lastupdated: &quot;2025-06-11&quot; title: Accessing logs description: Accessing management hub logs</p>
+      <p>parent: Administering functions grand_parent: Administering nav_order: 5</p>
+      <section id="section-accessing_logs2">
+        <h1 id="accessing_logs2">Accessing management hub logs</h1>
+        <section id="section-ocp_logging">
+          <h2 id="ocp_logging">Red Hat® OpenShift® Container Platform logging service</h2>
+          <p>To set up OpenShift Container Platform a cluster logging service, see the documentation for the supported versions:</p>
+          <ul>
+            <li><a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.17/html/logging/index" target="_blank" class="externalLink">OpenShift Container Platform 4.17 Cluster Logging </a></li>
+          </ul>
+          <p>If you are using a different version of OpenShift Container Platform, select the appropriate version on the documentation page.</p>
+          <p><strong>Notes:</strong></p>
+          <ul>
+            <li>
+              <p>To install this service, you must adjust your cluster sizing. Follow the documented instructions to install a replicated Elasticsearch, Fluentd, and Kibana (EFK) stack.</p>
+            </li>
+            <li>
+              <p>Elasticsearch requires significant memory and storage capacity.</p>
+            </li>
+          </ul>
+        </section>
+        <section id="section-basic-logging">
+          <h2 id="basic-logging">Basic logging</h2>
+          <p>Each IBM Edge Application Manager (IEAM) pod sends logs to STDOUT, so they can be read with the <code>kubectl logs</code> command. Basic logging capacity is limited, and log-rotation is based on time and log output quantity.</p>
+          <p>Determine the pod that you want to obtain the logs for:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">kubectl get pods --namespace &amp;lt;namespace&gt; | grep ibm-edge
+</code></pre>
+          <p>This sample shows truncated output.</p>
+          <pre class="codeblock"><code class="lang-text hljs">NAME                                                              READY   STATUS      RESTARTS        AGE
+agbotdb-cluster-1                                                 1/1     Running     0               6m4s
+agbotdb-cluster-2                                                 1/1     Running     0               5m36s
+agbotdb-cluster-3                                                 1/1     Running     0               5m14s
+exchangedb-cluster-1                                              1/1     Running     0               6m18s
+exchangedb-cluster-2                                              1/1     Running     0               5m54s
+exchangedb-cluster-3                                              1/1     Running     0               5m31s
+f10bd34cbc8700aa77833522baa16547df5afca8493cb26f5ccdd9747df4wtc   0/1     Completed   0               11m
+f2b905b954fc41ade63eeca469a84ab14f3b291a7fc0a57a483a9e83e764z5q   0/1     Completed   0               9m40s
+fdodb-cluster-1                                                   1/1     Running     0               7m51s
+fdodb-cluster-2                                                   1/1     Running     0               7m26s
+fdodb-cluster-3                                                   1/1     Running     0               7m3s
+ibm-eamhub-controller-manager-54f5f89cc6-9tx2w                    1/1     Running     0               11m
+ibm-edge-agbot-747cb9745-r6b67                                    1/1     Running     0               4m58s
+ibm-edge-agbot-747cb9745-zl877                                    1/1     Running     0               4m58s
+ibm-edge-css-cb99c7b97-fszgz                                      1/1     Running     0               4m48s
+ibm-edge-css-cb99c7b97-srp52                                      1/1     Running     0               4m48s
+ibm-edge-css-cb99c7b97-wtntp                                      1/1     Running     0               4m48s
+ibm-edge-cssdb-server-0                                           1/1     Running     0               10m
+ibm-edge-exchange-59466646b8-gdp5g                                1/1     Running     1 (4m49s ago)   5m2s
+ibm-edge-exchange-59466646b8-ldx4b                                1/1     Running     0               5m2s
+ibm-edge-exchange-59466646b8-xsf7t                                1/1     Running     1 (4m49s ago)   5m2s
+ibm-edge-fdo-0                                                    1/1     Running     0               4m42s
+ibm-edge-ui-79b6957885-4mwqm                                      1/1     Running     0               4m53s
+ibm-edge-ui-79b6957885-52mrj                                      1/1     Running     0               4m53s
+ibm-edge-ui-79b6957885-ncr5q                                      1/1     Running     0               4m53s
+ibm-edge-vault-0                                                  1/1     Running     0               4m40s
+ibm-edge-vault-bootstrap-m6nzt                                    0/1     Completed   0               4m13s
+ibm-operator-catalog-sb89k                                        1/1     Running     0               12m
+ibm-usage-metering-catalog-source-t7mqn                           1/1     Running     0               9m55s
+ibm-usage-metering-instance-7f5bc496bc-r28xh                      1/1     Running     0               9m8s
+ibm-usage-metering-operator-75bd9f5747-6qkqk                      1/1     Running     0               9m29s
+...
+</code></pre>
+          <p>Tail the last 10 lines of the log for the first agbot pod in the previous list.</p>
+          <pre class="codeblock"><code class="lang-bash hljs">kubectl logs ibm-edge-agbot-5f96655f47-6g97f --tail=10
+</code></pre>
+          <p>This sample shows an example of output.</p>
+          <pre class="codeblock"><code class="lang-text hljs">I0612 02:25:38.878379       8 agreementbot.go:660] AgreementBotWorker done queueing deferred commands
+I0612 02:25:38.878475       8 handle_retry_agreements.go:15] AgreementBotWorker Handling retries: retry agreements:
+I0612 02:25:38.878613       8 handle_retry_agreements.go:25] AgreementBotWorker agreement retry is empty
+I0612 02:25:38.878705       8 agreementbot.go:761] AgreementBotWorker work queues: Basic High: 0, Low: 0
+I0612 02:25:38.878791       8 agreementbot.go:602] AgreementBotWorker retrieving messages from the exchange
+I0612 02:25:38.878932       8 rpc.go:860] Exchange RPC Invoking exchange GET at http://ibm-edge-exchange/v1/orgs/IBM/agbots/ieam-test-agbot/msgs with &lt;nil&gt;
+I0612 02:25:38.892274       8 rpc.go:911] Exchange RPC Got 404. Response to GET at http://ibm-edge-exchange/v1/orgs/IBM/agbots/ieam-test-agbot/msgs is {&quot;messages&quot;:[],&quot;lastIndex&quot;:0}
+I0612 02:25:38.892302       8 agreementbot.go:987] AgreementBotWorker retrieved 0 messages
+I0612 02:25:38.892312       8 agreementbot.go:651] AgreementBotWorker done processing messages
+I0612 02:25:38.892333       8 worker.go:348] CommandDispatcher: AgBot command processor non-blocking for commands
+</code></pre></section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

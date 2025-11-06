@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-07">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="The EdgeApplicationManagerHub (EamHub) is a custom resource definition that is exposed by the IBM Edge Application Manager (IEAM) operator. It is the primary API that you use to create and manage your deployments of IEAM.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Getting started</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="getting_started" role="article">
+      <section id="section-getting_started">
+        <h1 id="getting_started">Getting started</h1>
+        <p>The EdgeApplicationManagerHub (EamHub) is a custom resource definition that is exposed by the IBM Edge Application Manager (IEAM) operator. It is the primary API that you use to create and manage your deployments of IEAM.</p>
+        <p>The following custom resource definition shows what a minimal EamHub might include:</p>
+        <pre class="codeblock"><code class="lang-bash hljs">apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  creationTimestamp: null
+  labels:
+    app.kubernetes.io/instance: ieam
+    app.kubernetes.io/managed-by: ieam
+    app.kubernetes.io/name: ieam
+  name: eamhubs.eam.edge.ibm.com
+spec:
+  group: eam.edge.ibm.com
+  names:
+    kind: EamHub
+    listKind: EamHubList
+    plural: eamhubs
+    singular: eamhub
+  scope: Namespaced
+  versions:
+  - name: v1beta1
+    schema:
+      openAPIV3Schema:
+        description: EamHub is the Schema <span class="hljs-keyword">for</span> the eamhubs API
+        properties:
+          apiVersion:
+            description: <span class="hljs-string">&#x27;APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources&#x27;</span>
+            <span class="hljs-built_in">type</span>: string
+          kind:
+            description: <span class="hljs-string">&#x27;Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds&#x27;</span>
+            <span class="hljs-built_in">type</span>: string
+          metadata:
+            <span class="hljs-built_in">type</span>: object
+          spec:
+            description: Spec defines the desired state of EamHub
+            properties:
+              license:
+                properties:
+                  accept:
+                    <span class="hljs-built_in">type</span>: boolean
+                required:
+                - accept
+                <span class="hljs-built_in">type</span>: object
+              clusterDomain:
+                <span class="hljs-built_in">type</span>: string
+              clusterExternalIPs:
+                <span class="hljs-built_in">type</span>: array
+                items:
+                  <span class="hljs-built_in">type</span>: string
+              authConfig:
+                <span class="hljs-built_in">type</span>: object
+                required:
+                  - userInfoUrl
+                properties:
+                  provider:
+                    <span class="hljs-built_in">type</span>: string
+                  oidcIssuerUrl:
+                    <span class="hljs-built_in">type</span>: string
+                    format: uri
+                  userInfoUrl:
+                    <span class="hljs-built_in">type</span>: string
+                    format: uri
+                  clientId:
+                    <span class="hljs-built_in">type</span>: string
+                  clientSecret:
+                    <span class="hljs-built_in">type</span>: object
+                    required:
+                      - name
+                      - key
+                    properties:
+                      name:
+                        <span class="hljs-built_in">type</span>: string
+                      key:
+                        <span class="hljs-built_in">type</span>: string
+                  emailDomain:
+                    <span class="hljs-built_in">type</span>: string
+                  cookieExpire:
+                    <span class="hljs-built_in">type</span>: string
+                  cookieRefresh:
+                    <span class="hljs-built_in">type</span>: string
+                  scope:
+                    <span class="hljs-built_in">type</span>: string
+                  groupsClaim:
+                    <span class="hljs-built_in">type</span>: string
+                  allowedGroups:
+                    <span class="hljs-built_in">type</span>: array
+                    items:
+                      <span class="hljs-built_in">type</span>: string
+                  advanced:
+                    <span class="hljs-built_in">type</span>: array
+                    items:
+                      <span class="hljs-built_in">type</span>: string
+            required:
+            - license
+            - authConfig
+            <span class="hljs-built_in">type</span>: object
+            x-kubernetes-preserve-unknown-fields: <span class="hljs-literal">true</span>
+          status:
+            description: Status defines the observed state of EamHub
+            <span class="hljs-built_in">type</span>: object
+            x-kubernetes-preserve-unknown-fields: <span class="hljs-literal">true</span>
+        <span class="hljs-built_in">type</span>: object
+    served: <span class="hljs-literal">true</span>
+    storage: <span class="hljs-literal">true</span>
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: <span class="hljs-string">&quot;&quot;</span>
+    plural: <span class="hljs-string">&quot;&quot;</span>
+  conditions: null
+  storedVersions: null
+
+
+</code></pre>
+        <p>The example custom resource definition results in the following Deployments and StatefulSets.</p>
+        <section id="section-deployments">
+          <h3 id="deployments">Deployments</h3>
+          <pre class="codeblock"><code class="lang-bash hljs">NAME                            READY   UP-TO-DATE   AVAILABLE   AGE
+ibm-eamhub-controller-manager   1/1     1            1           7d18h
+ibm-edge-agbot                  2/2     2            2           7d18h
+ibm-edge-css                    3/3     3            3           7d18h
+ibm-edge-exchange               1/1     1            1           7d18h
+ibm-edge-ui                     3/3     3            3           7d18h
+ibm-usage-metering-instance     1/1     1            1           7d18h
+ibm-usage-metering-operator     1/1     1            1           7d18h
+</code></pre>
+        </section>
+        <section id="section-statefulsets">
+          <h3 id="statefulsets">Statefulsets</h3>
+          <pre class="codeblock"><code class="lang-bash hljs">NAME                    READY   AGE
+ibm-edge-cssdb-server   1/1     7d18h
+ibm-edge-fdo            1/1     7d18h
+ibm-edge-vault          1/1     7d18h
+</code></pre>
+          <p><strong>Warning:</strong> Don't manually edit the Deployments or StatefulSets that the the IEAM operator creates. The operator overwrites these changes during reconciliation.</p>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-15">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="{{ shortdesc }}">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Multitenancy</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="multitenancy" role="article">
+      <section id="section-multitenancy">
+        <h1 id="multitenancy">Multitenancy</h1>
+        <p id="multit"></p>
+        <p>IBM Edge Application Manager (IEAM) supports the general IT concept of multitenancy through organizations, where each tenant has their own organization. Organizations separate resources; therefore, users within each organization cannot create
+          or modify resources in a different organization. Furthermore, resources in an organization can be viewed only by users in that organization, unless the resources are marked as public.</p>
+        <section id="section-common-use-cases">
+          <h2 id="common-use-cases">Common use cases</h2>
+          <p>Two broad use cases are used to leverage multitenancy in IEAM:</p>
+          <ul>
+            <li>An enterprise has multiple business units, where each business unit is a separate organization in the same IEAM management hub. Consider the legal, business, or technical reasons why each business unit ought to be a separate organization with
+              its own set of IEAM resources, which are by default not accessible by the other business units. Even with separate organizations, the enterprise has the option to use a common group of organization administrators to manage all of the organizations.</li>
+            <li>An enterprise hosts IEAM as a service for its clients, where each of their clients has one or more organizations in the management hub. In this case, the organization administrators are unique to each client.</li>
+          </ul>
+          <p>The use case that you choose determines how you configure IEAM and the Identity Provider (IDP).</p>
+          <p class="note">In IEAM, you can't configure a separate IDP for each organization. Each IEAM management hub has only one common IDP.</p>
+        </section>
+        <section id="section-types-of-ieam-users">
+          <h2 id="types-of-ieam-users">Types of IEAM users</h2>
+          <p id="user-types"></p>
+          <p>IEAM supports these user roles:</p>
+          <table>
+            <caption caption-side="top">Table 1. IEAM user roles</caption>
+            <thead>
+              <tr>
+                <th><strong>Role</strong></th>
+                <th><strong>Access</strong></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Organization admin</strong></td>
+                <td>Manages the resources in one or more IEAM organizations. Organization admins can create, view, or modify any resource (user, node, service, policy, or pattern) within the organization, even if they are not the owner of the resource.</td>
+              </tr>
+              <tr>
+                <td><strong>Regular user</strong></td>
+                <td>Creates nodes, services, policies, and patterns within the organization and modifies or deletes the resources that they have created. Views all of the services, policies, and patterns in the organization that other users have created.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>See <a href="../user_management/rbac.html">Role-based access control</a> for a description of all IEAM roles.</p>
+        </section>
+        <section id="section-idp-to-ieam">
+          <h2 id="idp-to-ieam">The relationship between IDP and IEAM</h2>
+          <p>IEAM relies on your IDP, which is responsible for user management and authentication.</p>
+          <p>The IEAM exchange provides authentication and authorization services for other IEAM components. The exchange delegates the authentication of users to IDP by using the OAuth 2.0 protocol. The process is as follows:</p>
+          <ol>
+            <li>A user authenticates in IDP and gets an access token.</li>
+            <li>The access token is passed through the UI component to the exchange.</li>
+            <li>The exchange validates the call with IDP. The user’s credentials never reach IEAM.</li>
+          </ol>
+          <p>Each user role is defined in the exchange and that determines the actions that users are allowed to complete in IEAM. Each organization in the IEAM exchange must be associated with an IDP group. Therefore, IDP users in any given IDP group are
+            automatically members of the corresponding IEAM organization.</p>
+          <p>The following table summarizes the mapping between IDP and IEAM:</p>
+          <table>
+            <caption caption-side="top">Table 2. IDP - IEAM mapping</caption>
+            <thead>
+              <tr>
+                <th><strong>IDP</strong></th>
+                <th><strong>Relationship</strong></th>
+                <th><strong>IEAM</strong></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>IDP Group</td>
+                <td>maps to</td>
+                <td>IEAM Organization</td>
+              </tr>
+              <tr>
+                <td>IDP User</td>
+                <td>maps to</td>
+                <td>IEAM User</td>
+              </tr>
+              <tr>
+                <td>There is no IDP counterpart for the IEAM role</td>
+                <td>none</td>
+                <td>IEAM role</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>The credentials used to log in to the IEAM console are the IDP user and password. The credential used for the IEAM CLI (<code>hzn</code>) is an IEAM API key.</p>
+        </section>
+        <section id="section-the-initial-organization">
+          <h2 id="the-initial-organization">The initial organization</h2>
+          <p id="initial-org"></p>
+          <p>By default, an organization was created during the <a href="../hub/post_install.html#authentication">Configuring authentication</a> part of the post-installation configuration. You provided a name for that organization. If you do not need the
+            multitenant capabilities of IEAM, this initial organization is sufficient for your use of IEAM, and you can skip the rest of this page.</p>
+          <p>Two other organizations are created automatically during the installation process: <code>IBM</code> and <code>root</code>. These organizations are for internal use only. You can't choose either of them as your initial organization.</p>
+        </section>
+        <section id="section-creating-an-organization-by-using-the-add_orgsh-script-in-the-ieam-bundle">
+          <h2 id="creating-an-organization-by-using-the-add_orgsh-script-in-the-ieam-bundle">Creating an organization by using the <code>add_org.sh</code> script in the IEAM bundle</h2>
+          <p id="create-org"></p>
+          <p>Before you create an organization, you must create or choose an IDP group to associate with the organization. You can associate the same IDP group with multiple IEAM organizations.</p>
+          <p class="note">An organization name cannot contain underscores (_), commas (,), spaces ( ), single quotes ('), or question marks (?).</p>
+          <p>To create organization, use the <code>add_org.sh</code> script from the ibm-eam-5.0.0-bundle. Run the following commands:</p>
+          <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">cd</span> ibm-eam-5.0.0-bundle/tools
+./add_org.sh &lt;new-organization-name&gt; &lt;idp-group-name&gt;
+</code></pre>
+        </section>
+        <section id="section-adding-users-to-the-ieam-organization">
+          <h2 id="adding-users-to-the-ieam-organization">Adding users to the IEAM organization</h2>
+          <p id="adding-users-to-org"></p>
+          <p>IDP users must be a part of the IDP group before they can be added to the new IEAM organization. Users are automatically added to the organization in exchange when they log in to the organization in the IEAM console for the first time. The username
+            of IEAM user that is connected to IDP user is the email address of IDP user. All users that are added have the <code>Regular user</code> role.</p>
+          <p>IDP users can be a part of multiple IDP groups, which allows them to access more than one IEAM organization.</p>
+          <p class="restriction">You can't create users by using the CLI.</p>
+        </section>
+        <section id="section-enabling-idp-user-to-use-the-cli">
+          <h2 id="enabling-idp-user-to-use-the-cli">Enabling IDP user to use the CLI</h2>
+          <p>IDP users need API keys to interact with the <code>hzn</code> CLI. For more information, see <a href="../hub/creating-api-keys.html">Creating API keys</a>.</p>
+          <p class="note">IEAM API keys have organization scope. If a user belongs to more than one organization, the user must get a separate API key to use the <code>hzn</code> CLI in each organization.</p>
+        </section>
+        <section id="section-listing-users-in-organization">
+          <h2 id="listing-users-in-organization">Listing users in organization</h2>
+          <p>To list the IDP users in an exchange organization, use the <code>ieam_users.sh</code> script from the ibm-eam-5.0.0-bundle. Run the following commands:</p>
+          <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">cd</span> ibm-eam-5.0.0-bundle/tools
+./ieam_users.sh &lt;organization-name&gt;
+</code></pre>
+        </section>
+        <section id="section-assigning-an-idp-user-the-organization-admin-role">
+          <h2 id="assigning-an-idp-user-the-organization-admin-role">Assigning an IDP user the organization admin role</h2>
+          <p>To assign an IDP user the organization admin role, the user must first be added to the organization in the exchange. The user must have already logged in to the IEAM console at least once to create their accounts. For more information, see
+            <a
+              href="multi_tenancy.html#adding-users-to-org">Adding users to the IEAM organization</a>.</p>
+          <p>Then use the <code>ieam_users.sh</code> script from the ibm-eam-5.0.0-bundle. Run the following commands:</p>
+          <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">cd</span> ibm-eam-5.0.0-bundle/tools
+./ieam_users.sh &lt;organization-name&gt; &lt;username&gt; <span class="hljs-literal">true</span>
+</code></pre>
+          <p>Users with the organization admin role can use the IEAM management hub to manage IEAM resources within this organization.</p>
+          <p>To remove a user from the organization admin role, run a command like this:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">./ieam_users.sh &lt;organization-name&gt; &lt;username&gt; <span class="hljs-literal">false</span>
+</code></pre>
+        </section>
+        <section id="section-the-ibm-organization">
+          <h2 id="the-ibm-organization">The <code>IBM</code> organization</h2>
+          <p id="ibm-org"></p>
+          <p>The <code>IBM</code> organization is a unique organization that provides predefined services and patterns that are intended to be technology examples that are usable by any user in any organization. The <code>IBM</code> organization is automatically
+            created when the IEAM management hub is installed.</p>
+          <p class="note">Although the resources in the <code>IBM</code> organization are public, the <code>IBM</code> organization is not intended to hold all public content in the IEAM management hub.</p>
+        </section>
+        <section id="section-organization-configuration">
+          <h2 id="organization-configuration">Organization configuration</h2>
+          <p id="org-config"></p>
+          <p>Every IEAM organization has the following settings. The default values for these settings are often sufficient. If you choose to customize any of the settings, run the command <code>hzn exchange org update -h</code> to see the command flags
+            that can be used.</p>
+          <table>
+            <caption caption-side="top">Table 3. Organization settings</caption>
+            <thead>
+              <tr>
+                <th><strong>Setting</strong></th>
+                <th><strong>Description</strong></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>description</code></td>
+                <td>A description of the organization.</td>
+              </tr>
+              <tr>
+                <td><code>label</code></td>
+                <td>The name of the organization. This value is used to display the organization name in the IEAM management console.</td>
+              </tr>
+              <tr>
+                <td><code>heartbeatIntervals</code></td>
+                <td>How often edge node agents in the organization poll the management hub for instructions. See the following section for details.</td>
+              </tr>
+              <tr>
+                <td><code>limits</code></td>
+                <td>Limits for this organization. Currently, the only limit is <code>maxNodes</code>, which is the maximum number of edge nodes that are allowed in this organization. There is a practical limit to the total number of edge nodes that a single
+                  IEAM management hub can support. This setting enables the hub admin user to limit the number of nodes that each organization can have, which prevents one organization from using all of the capacity. A value of <code>0</code> means no
+                  limit.</td>
+              </tr>
+            </tbody>
+          </table>
+          <section id="section-agent-heartbeat-polling-interval">
+            <h3 id="agent-heartbeat-polling-interval">Agent heartbeat polling interval</h3>
+            <p id="agent-hb"></p>
+            <p>The IEAM agent that is installed on every edge node periodically heartbeats to the management hub to let the management hub know it is still running and connected, and to receive instructions. You only need to change these settings for very
+              large scale environments.</p>
+            <p>The heartbeat interval is the amount of time the agent waits between heartbeats to the management hub. The interval is adjusted automatically over time to optimize responsiveness and reduce the load on the management hub. The interval adjustment
+              is controlled by three settings:</p>
+            <table>
+              <caption caption-side="top">Table 4. heartbeatIntervals settings</caption>
+              <thead>
+                <tr>
+                  <th><strong>Setting</strong></th>
+                  <th><strong>Description</strong></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>minInterval</code></td>
+                  <td>The shortest amount of time (in seconds) the agent should wait between heartbeats to the management hub. When an agent is registered, it starts polling at this interval. The interval will never be less than this value. A value of <code>0</code>                    means use the default value. If your management hub must support 25,000 or more IEAM agents, set the minInterval setting to 40 seconds or higher.</td>
+                </tr>
+                <tr>
+                  <td><code>maxInterval</code></td>
+                  <td>The longest amount of time (in seconds) the agent should wait between heartbeats to the management hub. A value of <code>0</code> means use the default value. If your management hub must support 25,000 or more IEAM agents, set the maxInterval
+                    setting to 300 seconds or higher.</td>
+                </tr>
+                <tr>
+                  <td><code>intervalAdjustment</code></td>
+                  <td>The number of seconds to add to the current heartbeat interval when the agent detects that it can increase the interval. After successfully heartbeating to the management hub, but receiving no instructions for some time, the heartbeat
+                    interval is gradually increased until it reaches the maximum heartbeat interval. Likewise, when instructions are received, the heartbeat interval is decreased to ensure that subsequent instructions are processed quickly. A value of
+                    <code>0</code> means use the default value.</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>The heartbeat polling interval settings in the organization are applied to nodes that have not explicitly configured the heartbeat interval. To check whether a node has explicitly set the heartbeat interval setting, use <code>hzn exchange node list &lt;node id&gt;</code>.</p>
+            <p>For more information about configuring settings in high-scale environments, see <a href="../hub/configuration.html#scale">Scaling Configuration</a>.</p>
+          </section>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

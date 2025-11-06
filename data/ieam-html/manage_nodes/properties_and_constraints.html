@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-07-18">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Services are deployed to edge nodes by either:">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Policy properties and constraints</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="policy-props" role="article">
+      <section id="section-policy-props">
+        <h1 id="policy-props">Policy properties and constraints</h1>
+        <p>Services are deployed to edge nodes by either:</p>
+        <ul>
+          <li>Assigning a pattern (which defines the services that should be deployed) to a node when the node registers with the Hub, or</li>
+          <li>Assigning policy expressions to a node, which can be done at any point in the node's lifecycle. This is where policy properties and constraints become important.</li>
+        </ul>
+        <p>For an overview of the IBM Edge Application Manager policy based deployment system, see this <a href="./policy.html">article</a>.</p>
+        <p>Properties and constraints are the foundation of the policy expressions used to direct IBM Edge Application Manager workload deployment engine. Remember, workloads in IBM Edge Application Manager are containerized services wrapped in an IBM Edge
+          Application Manager <a href="./service_def.html">service definition</a>. Careful thought should be given to the way in which the edge computing environment will be described by properties and constraints, taking into account various factors
+          such kinds, purpose, and possibly the location of equipment where services will be deployed.</p>
+        <p>IBM Edge Application Manager provides some <code>built-in</code> properties. For more information, refer to the <a href="./built_in_policy.html">built-in properties</a> documentation.</p>
+        <section id="section-properties">
+          <h2 id="properties">Properties</h2>
+          <p>Properties are statements of fact about a node, a service implementation, a model, a deployment, and so on. They are most commonly attached to nodes, enabling constraints in a deployment policy to select the nodes where services should be deployed.</p>
+          <p>Properties are simple name value pairs, for example, color = red. In that example, the name of the property is &quot;color&quot; and the value is &quot;red&quot;. Property names can be any valid string value, there are no requirements imposed
+            by IBM Edge Application Manager. However, in order to avoid name collisions, IBM Edge Application Manager suggests that policy names are created based on a convention that enables the property names to be unique, such as using your domain
+            name or other organizational mechanism, for example mydomain.mycomponent.propertyName. Notice that the IBM Edge Application Manager <a href="./built_in_policy.html">built-in property</a> names are all prefixed with <code>openhorizon</code>,
+            to distinguish them from user defined properties.</p>
+          <p>Properties are typed; <code>string</code>, <code>int</code>, <code>boolean</code>, <code>float</code>, <code>version</code> and <code>list of strings</code>, but the type can be omitted from a property definition if the type can be determined
+            by inspecting the specified property value. When specifying a property value, do so with the property type in mind. For example, to specify an <code>int</code> typed property value, just set the number without quotes. The <code>version</code>            type corresponds to the semantic versions used to describe service definitions, for example 1.0.0. Version values are always quoted strings. The <code>version</code> type is distinguished from a <code>string</code> because it enables constraints
+            to be expressed on a version that would not be possible if the property type was a string. The <code>list of strings</code> type is a comma separated list of strings, essentially enabling a string typed property to have multiple values. There
+            is currently no support for custom property types, and there are currently no complex property types.</p>
+          <p>The JSON representation of a property is:</p>
+          <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+ <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&amp;lt;property-name-here&gt;&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&amp;lt;property-type-here&gt;&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> &amp;lt;property-value-here&gt;
+<span class="hljs-punctuation">}</span>
+</code></pre>
+          <p>The following is an example using each of the property types:</p>
+          <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+ <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;stringProperty&quot;</span><span class="hljs-punctuation">,</span>       <span class="hljs-comment">/* type is omitted to demonstrate that IBM Edge Application Manager will interpret this property as a string type */</span>
+ <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;string-value&quot;</span>
+<span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+<span class="hljs-punctuation">{</span>
+ <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;intProperty&quot;</span><span class="hljs-punctuation">,</span>          <span class="hljs-comment">/* type is omitted to demonstrate that IBM Edge Application Manager will interpret this property as an int type */</span>
+ <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">10</span>
+<span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+<span class="hljs-punctuation">{</span>
+ <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;booleanProperty&quot;</span><span class="hljs-punctuation">,</span>      <span class="hljs-comment">/* type is omitted to demonstrate that IBM Edge Application Manager will interpret this property as a string type */</span>
+ <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>
+<span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+<span class="hljs-punctuation">{</span>
+ <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;floatProperty&quot;</span><span class="hljs-punctuation">,</span>        <span class="hljs-comment">/* type is omitted to demonstrate that IBM Edge Application Manager will interpret this property as a string type */</span>
+ <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3.4</span>
+<span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+<span class="hljs-punctuation">{</span>
+ <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;versionProperty&quot;</span><span class="hljs-punctuation">,</span>      <span class="hljs-comment">/* type is specified to demonstrate that IBM Edge Application Manager would otherwise interpret this property as a string */</span>
+ <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;version&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1.2.7&quot;</span>
+<span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+<span class="hljs-punctuation">{</span>
+ <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;losProperty&quot;</span><span class="hljs-punctuation">,</span>          <span class="hljs-comment">/* type is specified to demonstrate that IBM Edge Application Manager would otherwise interpret this property as a string */</span>
+ <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;list of strings&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;value1,value2&quot;</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+        </section>
+        <section id="section-constraints">
+          <h2 id="constraints">Constraints</h2>
+          <p>Constraints are the other half of the policy expression language in IBM Edge Application Manager. Think of constraints as selection predicates used to select nodes based on the properties defined and set on those nodes. Constraints are most
+            commonly found in deployment policies but can be specified on node, service and model policy.</p>
+          <p>Constraints are specified using a simple text based language. The lexical parser used to interpret the language is described by an extended Backus-Naur form (EBNF) in a function called getLexer() in <a href="https://github.com/open-horizon/anax/blob/master/externalpolicy/text_language/text_language.go"
+              target="_blank" class="externalLink">the code </a>. The language allows property name references and their expected values to be strung together with Boolean operators <code>AND</code> and <code>OR</code> into Boolean expressions. The more
+            golang-like Boolean operators (<code>&amp;&amp;</code> and <code>||</code>) are also supported. Parentheses are supported in order to create evaluation precedence. The Boolean operator <code>NOT</code> is not currently supported in constraint
+            expressions.</p>
+          <p>When a constraint expression is evaluated against a list of properties, the result will be either true or false. True means that the constraint is compatible with the property list, false means it is not compatible.</p>
+          <p>For example, using the example properties defined in the properties section above, the constraint:
+            <code>&quot;booleanProperty = true AND floatProperty &lt; 1.0&quot;</code> will evaluate to false.</p>
+          <p>Each property type has operators that can be used to evaluate property values:</p>
+          <ul>
+            <li><code>string</code> - the operators <code>==</code> or <code>=</code> denote equals to and <code>!=</code> denotes not equal to.</li>
+            <li><code>int</code> - supports the operators <code>==, &lt;, &gt;, &lt;=, &gt;=, =, !=</code>.</li>
+            <li><code>boolean</code> - supports <code>==, =</code></li>
+            <li><code>float</code> - supports the operators <code>==, &lt;, &gt;, &lt;=, &gt;=, =, !=</code>.</li>
+            <li><code>version</code> - supports <code>==, =, in</code> where <code>in</code> is used to indicate that a version is within a given range, for example any version 1 service is specified as: &quot;[1.0.0,2.0.0)&quot;.</li>
+            <li><code>list of strings</code> - supports <code>in</code> where the property has one of the values specified in the constraint.</li>
+          </ul>
+          <p>The JSON representation of a constraint is:</p>
+          <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">[</span>
+ <span class="hljs-string">&quot;&amp;lt;constraint-expression-one&gt;&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-string">&quot;&amp;lt;constraint-expression-two&gt;&quot;</span><span class="hljs-punctuation">,</span> ...
+<span class="hljs-punctuation">]</span>
+</code></pre>
+          <p>Constraint expressions that appears in a list are logically ANDed together to produce a single true or false result.</p>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

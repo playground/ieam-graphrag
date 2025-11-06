@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-05">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Gather the API keys, scripts, and environment variable values that you need when you install the edge nodes. Make sure that you are connected to a cluster that can connect to your IEAM management hub cluster. You must be connected as an administrator.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Preparing to install edge nodes</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="prepare_for_edge_nodes" role="article">
+      <section id="section-prepare_for_edge_nodes">
+        <h1 id="prepare_for_edge_nodes">Preparing to install edge nodes</h1>
+        <p>Gather the API keys, scripts, and environment variable values that you need when you install the edge nodes. Make sure that you are connected to a cluster that can connect to your IEAM management hub cluster. You must be connected as an administrator.</p>
+        <section id="section-procedure">
+          <h2 id="procedure">Procedure</h2>
+          <ol>
+            <li>
+              <p>Create an API key to authenticate your requests. For more information about how to create an API key, see <a href="../hub/creating-api-keys.html">Creating API keys</a>.</p>
+            </li>
+            <li>
+              <p>If you have not already installed the <strong>horizon-cli</strong> package on this host, do that now. See <a href="post_install.html#postconfig">Post installation configuration</a> for an example of this process.</p>
+            </li>
+            <li>
+              <p>Locate the <strong>agent-install.sh</strong> and <strong>agent-uninstall.sh</strong> scripts that were installed as part of the <strong>horizon-cli</strong> package. These scripts are required on each edge node during setup (currently <strong>agent-uninstall.sh</strong>                only supports edge clusters):</p>
+              <ul>
+                <li>
+                  <p>Linux example:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">ls /usr/horizon/bin/agent-{install,uninstall}.sh
+</code></pre>
+                </li>
+                <li>
+                  <p>macOS example:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">ls /usr/<span class="hljs-built_in">local</span>/bin/agent-{install,uninstall}.sh
+</code></pre>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <p>Contact your IEAM administrator for help in setting these environment variables. Use the API key that you created in step 1 in this task.</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> HZN_EXCHANGE_USER_AUTH=apikey:&lt;api-key&gt;
+<span class="hljs-built_in">export</span> HZN_ORG_ID=&lt;your-exchange-organization&gt;
+ieamHostname=$(oc get configmap ibm-edge-hostname-cm -o jsonpath=<span class="hljs-string">&#x27;{.data.hostname}&#x27;</span>)
+<span class="hljs-built_in">export</span> HZN_FSS_CSSURL=https://<span class="hljs-variable">$ieamHostname</span>/edge-css/
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;export HZN_FSS_CSSURL=<span class="hljs-variable">$HZN_FSS_CSSURL</span>&quot;</span>
+</code></pre>
+            </li>
+          </ol>
+        </section>
+        <section id="section-whats-next">
+          <h2 id="whats-next">What's next</h2>
+          <p>When you are ready to set up edge nodes, follow the steps in <a href="../installing/installing_edge_nodes.html">Installing edge nodes</a>.</p>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

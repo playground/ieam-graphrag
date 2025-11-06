@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="To uninstall IBM Edge Application Manager (IEAM), you must delete the EamHub custom resource, then delete all services. Use the ieam_uninstall.sh script to complete these tasks.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Uninstalling IEAM</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="uninstalling_hub" role="article">
+      <section id="section-uninstalling_hub">
+        <h1 id="uninstalling_hub">Uninstalling IEAM</h1>
+        <p>To uninstall IBM Edge Application Manager (IEAM), you must delete the <strong>EamHub</strong> custom resource, then delete all services. Use the <code>ieam_uninstall.sh</code> script to complete these tasks.</p>
+        <section id="section-about-this-task">
+          <h2 id="about-this-task">About this task</h2>
+          <p>If you are uninstalling IEAM to restore to a previous state, see <a href="../admin/backup_recovery.html">Data backup and recovery</a>.</p>
+        </section>
+        <section id="section-procedure">
+          <h2 id="procedure">Procedure</h2>
+          <ol>
+            <li>
+              <p>Log in to the cluster as an administrator, to the namespace where your IEAM operator is installed.</p>
+            </li>
+            <li>
+              <p>Run the uninstall script that you extracted from the IEAM agent bundle (ibm-eam-5.0.0-bundle) when you verified your installation. For more information, see <a href="../hub/post_install.html">Post-installation configuration</a>:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">./ieam_uninstall.sh
+</code></pre>
+              <p>When the uninstallation completes, the following output appears:</p>
+              <pre><code class="lang-text hljs">IEAM Uninstallation Complete.
+</code></pre>
+            </li>
+          </ol>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

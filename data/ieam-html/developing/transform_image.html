@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="This example guides you through the steps to publish an existing Docker image as an edge service, create an associated deployment pattern, and register your edge nodes to run that deployment pattern.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Transform image to edge service</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="transform_image" role="article">
+      <section id="section-transform_image">
+        <h1 id="transform_image">Transform image to edge service</h1>
+        <p>This example guides you through the steps to publish an existing Docker image as an edge service, create an associated deployment pattern, and register your edge nodes to run that deployment pattern.</p>
+        <section id="section-quickstart_ex_begin">
+          <h2 id="quickstart_ex_begin">Before you begin</h2>
+          <p>Complete the prerequisite steps in <a href="service_containers.html">Preparing to create an edge service</a>. As a result, these environment variables should be set, these commands should be installed, and these files should exist:</p>
+          <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;HZN_ORG_ID=<span class="hljs-variable">$HZN_ORG_ID</span>, HZN_EXCHANGE_USER_AUTH=<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>, DOCKER_HUB_ID=<span class="hljs-variable">$DOCKER_HUB_ID</span>&quot;</span>
+<span class="hljs-built_in">which</span> git jq
+ls ~/.hzn/keys/service.private.key ~/.hzn/keys/service.public.pem
+cat /etc/default/horizon
+</code></pre>
+        </section>
+        <section id="section-quickstart_ex_procedure">
+          <h2 id="quickstart_ex_procedure">Procedure</h2>
+          <p class="note">See <a href="../getting_started/document_conventions.html">Conventions used in this document</a> for more information about command syntax.</p>
+          <ol>
+            <li>
+              <p>Create a project directory.</p>
+              <ol>
+                <li>On your development host, change to your existing Docker project directory. <strong>If you don't have an existing Docker project, but still want to continue with this example</strong>, use these commands to create a simple Dockerfile that
+                  can be used with the rest of this procedure:</li>
+              </ol>
+              <pre class="codeblock"><code class="lang-bash hljs">cat &lt;&lt; <span class="hljs-string">EndOfContent &gt; Dockerfile
+FROM alpine:latest
+CMD while :; do echo &quot;Hello, world.&quot;; sleep 3; done
+EndOfContent</span>
+</code></pre>
+              <ol start="2">
+                <li>Create edge service metadata for your project:</li>
+              </ol>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn dev service new -s myservice -V 1.0.0 -i <span class="hljs-variable">$DOCKER_HUB_ID</span>/myservice --noImageGen
+</code></pre>
+              <p>This command creates <strong>horizon/service.definition.json</strong> to describe your service and <strong>horizon/pattern.json</strong> to describe the deployment pattern. You can open these files and browse their content.</p>
+            </li>
+            <li>
+              <p>Build and test your service.</p>
+              <ol>
+                <li>Build your docker image. The image name must match what is referenced in <strong>horizon/service.definition.json</strong>.</li>
+              </ol>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">eval</span> $(hzn util configconv -f horizon/hzn.json)
+<span class="hljs-built_in">export</span> ARCH=$(hzn architecture)
+sudo docker build -t <span class="hljs-string">&quot;<span class="hljs-variable">${DOCKER_IMAGE_BASE}</span>_<span class="hljs-variable">$ARCH</span>:<span class="hljs-variable">$SERVICE_VERSION</span>&quot;</span> .
+<span class="hljs-built_in">unset</span> DOCKER_IMAGE_BASE SERVICE_NAME SERVICE_VERSION
+</code></pre>
+              <ol start="2">
+                <li>Run this service container image in the Horizon simulated agent environment:</li>
+              </ol>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn dev service start -S
+</code></pre>
+              <ol start="3">
+                <li>Verify that your service container is running:</li>
+              </ol>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo docker ps
+</code></pre>
+              <ol start="4">
+                <li>View the environment variables that were passed to the container when it was started. (These are the same environment variables that the full agent passes to the service container.)</li>
+              </ol>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo docker inspect $(sudo docker ps -q --filter name=myservice) | jq <span class="hljs-string">&#x27;.[0].Config.Env&#x27;</span>
+</code></pre>
+              <ol start="5">
+                <li>View the service container log:</li>
+              </ol>
+              <p>On <strong>Linux</strong>:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo tail -f /var/<span class="hljs-built_in">log</span>/syslog | grep myservice[[]
+</code></pre>
+              <p>On <strong>macOS</strong>:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo docker logs -f $(sudo docker ps -q --filter name=myservice)
+</code></pre>
+              <ol start="6">
+                <li>Stop the service:</li>
+              </ol>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn dev service stop
+</code></pre>
+            </li>
+            <li>
+              <p>Publish your service to IBM Edge Application Manager. Now that you verified that your service code runs as expected in the simulated agent environment, publish the service to Horizon exchange so that it becomes available for deployment to
+                your edge nodes.</p>
+              <p>The following <strong>publish</strong> command uses the <strong>horizon/service.definition.json</strong> file and your key pair to sign and publish your service to Horizon exchange. It also pushes your image to Docker Hub.</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn exchange service publish -f horizon/service.definition.json
+hzn exchange service list
+</code></pre>
+            </li>
+            <li>
+              <p>Publish a deployment pattern for the service. This deployment pattern can be used by edge nodes to cause IBM Edge Application Manager to deploy the service to them:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn exchange pattern publish -f horizon/pattern.json
+hzn exchange pattern list
+</code></pre>
+            </li>
+            <li>
+              <p>Register your edge node to run your deployment pattern.</p>
+              <ol>
+                <li>In the same way that you previously registered edge nodes with public deployment patterns from the <strong>IBM</strong> organization, register your edge node with the deployment pattern you published under your own organization:</li>
+              </ol>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn register -p pattern-myservice-$(hzn architecture) -s myservice --serviceorg <span class="hljs-variable">$HZN_ORG_ID</span>
+</code></pre>
+              <ol start="2">
+                <li>List the docker container edge service that has been started as a result:</li>
+              </ol>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo docker ps
+</code></pre>
+              <ol start="3">
+                <li>View the myservice edge service output:</li>
+              </ol>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo hzn service <span class="hljs-built_in">log</span> -f myservice
+</code></pre>
+            </li>
+            <li>
+              <p>View the node, service, and pattern that you have created in the IBM Edge Application Manager console. You can display the console URL with:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-subst">$(awk -F &#x27;=|edge-exchange&#x27; &#x27;/^HZN_EXCHANGE_URL/ {print $2}&#x27; /etc/default/horizon)</span>edge&quot;</span>
+</code></pre>
+            </li>
+            <li>
+              <p>Unregister your edge node and stop the <strong>myservice</strong> service:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn unregister -f
+</code></pre>
+            </li>
+          </ol>
+        </section>
+        <section id="section-quickstart_ex_what_next">
+          <h2 id="quickstart_ex_what_next">What to do next</h2>
+          <ul>
+            <li>Try the other edge service examples at <a href="developing.html">Developing edge services with IBM Edge Application Manager</a>.</li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

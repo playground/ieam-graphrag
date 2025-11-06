@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-06-11">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="The following best practices and guidelines help you design and develop edge services for use with IBM Edge Application Manager (IEAM).">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Edge-native development best practices</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="edge_native_practices" role="article">
+      <section id="section-edge_native_practices">
+        <h1 id="edge_native_practices">Edge-native development best practices</h1>
+        <p>You will be creating workloads that will operate in the edge – at compute facilities that exist outside the normal confines of your IT data center or cloud environment. That means you need to consider the unique conditions of those environments.
+          This is referred to as the edge-native programming model.</p>
+        <section id="section-best_practices2">
+          <h2 id="best_practices2">Best practices for developing edge services</h2>
+          <p>The following best practices and guidelines help you design and develop edge services for use with IBM Edge Application Manager (IEAM).</p>
+          <p>Automating the running of services at the edge is different from automating services in the cloud in the following ways:</p>
+          <ul>
+            <li>The number of edge nodes can be much greater.</li>
+            <li>The networks to edge nodes can be unreliable and much slower. Edge nodes are often behind firewalls so connections usually cannot be initiated from the cloud to the edge nodes.</li>
+            <li>Edge nodes are resource-constrained.</li>
+            <li>A driving force behind operating workloads at the edge is the ability to reduce latency and optimize network bandwidth. This makes workload placement in relation to where data is generated an important factor.</li>
+            <li>Typically, edge nodes are in remote locations and are not set up by operations staff. After an edge node is set up, staff might not be available to administer the node.</li>
+            <li>Edge nodes are also usually less trusted environments than cloud servers.</li>
+          </ul>
+          <p>These differences require different techniques to deploy and manage software on edge nodes. IEAM is designed for managing edge nodes. When you are creating services, adhere to the following guidelines to ensure that your services are designed
+            for working with edge nodes.</p>
+        </section>
+        <section id="section-service_guidelines">
+          <h2 id="service_guidelines">Guidelines for developing services</h2>
+          <ul>
+            <li>
+              <p><strong>Cloud-native programming model:</strong> The edge-native programming model inherits many principles from cloud-native programming, including:</p>
+              <ul>
+                <li>Componentize and containerize your workloads – construct your application around a set of microservices, each packaged into logically related groups, but balance that grouping to recognize where different containers might operate best
+                  at different tiers or edge nodes.</li>
+                <li>Expose APIs to your microservices that enable other parts of your application to find the services they depend on.</li>
+                <li>Design loose-coupling between microservices to enable them to operate independently of each other, and to avoid stateful assumptions that impose affinities between services that would otherwise undermine elastic scaling, failover, and
+                  recovery.</li>
+                <li>Exercise continuous-integration and continuous-deployment (CI/CD), coupled with Agile Development practices within a DevOps framework.</li>
+                <li>Consider the following resources for more information about cloud-native programming practices:</li>
+                <li><a href="https://thenewstack.io/10-key-attributes-of-cloud-native-applications/" target="_blank" class="externalLink">10 Key Attributes of Cloud-Native Applications </a></li>
+                <li><a href="https://www.ibm.com/cloud/learn/cloud-native" target="_blank" class="externalLink">Cloud-native development principles </a></li>
+                <li><a href="https://www.redhat.com/en/topics/cloud-native-apps" target="_blank" class="externalLink">Understanding cloud-native applications </a></li>
+              </ul>
+            </li>
+            <li>
+              <p><strong>Service availability:</strong> If your service container requires and uses other service containers, your service must be tolerant when those services are absent in some situations. For example, when containers initially start, even
+                though they are started from the end of the dependency graph, moving upward, some services can start more quickly than others. In this situation, your service containers need to retry while they wait for the dependencies to be fully functional.
+                Similarly, if a dependent service container is automatically updated, then it is restarted. It is a best practice for your services to always be tolerant of interruptions in the services they depend on.</p>
+            </li>
+            <li>
+              <p><strong>Portability:</strong> The world of edge computing spans multiple tiers of the system – including edge devices, edge clusters, and network or metro edge locations. Where your containerized edge workload will eventually be placed depend
+                on a combination of factors, including its dependence on certain resources, such as sensor data and actuators, end latency requirements, and available compute capacity. You should design your workload to tolerate being placed in different
+                tiers of the system depending on the needs of the context in which your application will be used.</p>
+            </li>
+            <li>
+              <p><strong>Container orchestration:</strong> Further to the previous point about multi-tier portability; typically edge devices will be operated with native Docker runtime – with no local container orchestration. Edge clusters and network/metro
+                edges will be configured with Kubernetes to orchestrate the workload against shared competing resource demands. You should implement your container to avoid any explicit dependence on either Docker or Kubernetes to enable its portability
+                to different tiers of the distributed edge computing world.</p>
+            </li>
+            <li>
+              <p><strong>Externalize configuration parameters:</strong> Use the built-in support provided by IEAM to externalize any configuration variables and resource dependencies so that these can be supplied and updated to values that are specific to
+                the node to which your container is deployed.</p>
+            </li>
+            <li>
+              <p><strong>Secure secrets:</strong> Edge services often require integration with on-prem or cloud based services, which require authentication credentials. Exploit the <a href="secrets_details.html">secrets manager</a> to securely deploy sensitive
+                information to edge nodes.</p>
+            </li>
+            <li>
+              <p><strong>Size considerations:</strong> Your service containers must be as small as possible so that the services can be deployed over potentially slow networks or to small edge devices. To help you develop smaller service containers, use
+                the following techniques:</p>
+              <ul>
+                <li>Use programming languages that can help you build smaller services:</li>
+                <li>Best: go, rust, c, sh</li>
+                <li>OK: c++, python, bash</li>
+                <li>Consider: nodejs, Java and JVM-based languages, such as scala</li>
+                <li>Use techniques that can help you construct smaller Docker images:</li>
+                <li>Use alpine as the base image for Linux.</li>
+                <li>To install packages in an alpine-based image, use the command <code>apk --no-cache --update add</code> to avoid storing the package cache, which is not needed for runtime.</li>
+                <li>Delete files in the same Dockerfile layer (command) where the files are added. If you use a separate Dockerfile command line to delete the files from the image, you increase the size of the container image. For example, you can use <code>&amp;&amp;</code>                  to group the commands to download, use, and then delete files, all within a single Dockerfile <code>RUN</code> command.</li>
+                <li>Do not include build tools in your runtime Docker image. As a best practice, use a <a href="https://docs.docker.com/develop/develop-images/multistage-build/">Docker Multi-stage build </a>(<a href="https://docker.io">https://docker.io</a>){:target=&quot;_blank&quot;
+                  .externalLink} to build the runtime artifacts. Then, selectively copy the required runtime artifacts, such as the executable components, into your runtime Docker image.</li>
+              </ul>
+            </li>
+            <li>
+              <p><strong>Keep services self-contained:</strong> Because a service needs to be sent over a network to edge nodes and autonomously started, the service container needs to include everything that the service depends upon. You need to bundle
+                these assets, such as all required certificates, into the container. Do not rely on the availability of administrators for completing tasks to add any required assets to the edge node for a service to run successfully.</p>
+            </li>
+            <li>
+              <p><strong>Data privacy:</strong> Each time that you move private and sensitive data around the network, you increase the vulnerability of that data to attack and exposure. Edge computing offers, as one of its major benefits, the opportunity
+                to keep that data where it is created. Respect that opportunity in your container by protecting it. Ideally, do not pass that data to other services. If you absolutely must pass data to other services or tiers in the system, attempt to
+                remove personally identifying information (PII), personal health information (PHI), or personal financial information (PFI) through obfuscation or de-identification techniques or by encrypting it with a key that is owned entirely within
+                the confines of your service.</p>
+            </li>
+            <li>
+              <p><strong>Design and configure for automation:</strong> Edge nodes, and the services that run on the nodes, need to be as close to zero-ops as possible. IEAM automates the deployment and management of services, but the services must be structured
+                to enable IEAM to be able to automate these processes without human intervention. To help design for automation, adhere to the following guidelines:</p>
+              <ul>
+                <li>Limit the number of user input variables for a service. Any UserInput variables without default values in the service definition require that values be specified for each edge node. Limit the number of variables, or avoid services that
+                  use variables, whenever possible.</li>
+                <li>If a service requires many configurable settings, use a configuration file for defining the variables. Include a default version of the configuration file within the service container. Then, use the IEAM model management system to enable
+                  the administrator to provide their own configuration file and update it over time.</li>
+                <li><strong>Leverage standard platform services:</strong> Many of your application needs can be met by pre-implemented platform services. Rather than creating these capabilities from scratch in your application, consider using what has already
+                  been created and is available to you. One source of such platform services includes the IBM Cloud Pak, which covers a wide range of capabilities, many of which have, themselves, been built using cloud-native programming practices, such
+                  as:</li>
+                <li><strong>Data Management:</strong> consider IBM Cloud Pak for Data for your SQL and non-SQL, block, and object storage database requirements; machine learning and AI services, and data lake needs.</li>
+                <li><strong>Security:</strong> consider IBM CloudPak for Security for your encryption, code scanning, and intrusion detection needs.</li>
+                <li><strong>Applications:</strong> consider IBM Cloud Pak for Applications for your web application, serverless, and application framework needs.</li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

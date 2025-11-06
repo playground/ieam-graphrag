@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-05-21">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="In general, developing a service to run in an edge cluster is similar to developing an edge service that runs on an edge device, but the difference is in how the edge service is deployed. To deploy a containerized edge service to an edge cluster, a developer must first build a Kubernetes operator that deploys the containerized edge service in a Kubernetes cluster. After the operator is written and tested, the developer creates and publishes the operator as an IBM Edge Application Manager (IEAM) service. The operator service can be deployed to edge clusters with policy or pattern as any IBM Edge Application Manager service would be.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Edge cluster service</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="Edge_cluster_service" role="article">
+      <section id="section-Edge_cluster_service">
+        <h1 id="Edge_cluster_service">Edge cluster service</h1>
+        <p>In general, developing a service to run in an edge cluster is similar to developing an edge service that runs on an edge device, but the difference is in how the edge service is deployed. To deploy a containerized edge service to an edge cluster,
+          a developer must first build a Kubernetes operator that deploys the containerized edge service in a Kubernetes cluster. After the operator is written and tested, the developer creates and publishes the operator as an IBM Edge Application Manager
+          (IEAM) service. The operator service can be deployed to edge clusters with policy or pattern as any IBM Edge Application Manager service would be.</p>
+        <p>IEAM exchange contains a service called <code>nginx-operator</code> that allows you to expose a port on your edge cluster that can be accessed externally using the <code>curl</code> command. To deploy this example service to your edge cluster,
+          see <a href="https://github.com/open-horizon/examples/tree/master/edge/services/nginx-operator#using-operator-policy" target="_blank" class="externalLink">Horizon Operator Example Edge Service </a>.</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

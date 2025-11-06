@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-07-04">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="In IEAM, PostgreSQL databases run in a high availability (HA) configuration that distributes the pods across multiple worker nodes. When you need to complete maintenance tasks on the worker nodes, you upgrade the worker nodes that host standby CloudNativePG instances, then promote the standby CloudNativePG instances to primary instances.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Upgrading clusters</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="upgrading-clusters" role="article">
+      <section id="section-upgrading-clusters">
+        <h1 id="upgrading-clusters">Upgrading clusters</h1>
+        <p>In IEAM, PostgreSQL databases run in a high availability (HA) configuration that distributes the pods across multiple worker nodes. When you need to complete maintenance tasks on the worker nodes, you upgrade the worker nodes that host standby
+          CloudNativePG instances, then promote the standby CloudNativePG instances to primary instances.</p>
+        <p class="attention">Take special care when you upgrade clusters. If you shut down multiple nodes at the same time, problems might occur with the Postgres clusters, which might make IEAM inoperable. Therefore, upgrade one worker node at a time.</p>
+        <p>To upgrade your Red Hat OpenShift or CNCF-certified Kubernetes Container Platform clusters, you must complete the following tasks:</p>
+        <ol>
+          <li><a href="#prerequisites">Make sure that you complete the prerequisite tasks</a></li>
+          <li><a href="#identify-the-worker-nodes-that-host-primary-and-standby-cloudnativepg-instances">Identify the worker nodes that host primary and standby CloudNativePG instances</a></li>
+          <li><a href="#upgrade-the-worker-nodes-that-host-standby-cloudnativepg-instances">Upgrade the worker nodes that host standby CloudNativePG instances</a></li>
+          <li><a href="#promote-the-standby-cloudnativepg-instances-to-primary-instances">Promote the standby CloudNativePG instances to primary instances</a></li>
+        </ol>
+        <section id="section-prerequisites">
+          <h2 id="prerequisites">Prerequisites</h2>
+          <ul>
+            <li>Back up your databases. For more information about how to back up the databases, see <a href="../admin/backup_recovery.html">Data backup and recovery</a>.</li>
+            <li>Install CloudNativePG to manage the PostgreSQL clusters in a Kubernetes environment. For more information, see <a href="https://www.enterprisedb.com/docs/postgres_for_kubernetes/latest/kubectl-plugin/">EDB Postgres for Kubernetes plug-in</a>.</li>
+            <li>Upgrade only worker nodes that are hosting standby CloudNativePG instances.</li>
+          </ul>
+        </section>
+        <section id="section-identify-the-worker-nodes-that-host-primary-and-standby-cloudnativepg-instances">
+          <h2 id="identify-the-worker-nodes-that-host-primary-and-standby-cloudnativepg-instances">Identify the worker nodes that host primary and standby CloudNativePG instances</h2>
+          <ol>
+            <li>
+              <p>Set the CLI context to the namespace where IEAM is installed. Run a command like this:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl config set-context --current --namespace=&amp;lt;namespace&gt;
+</code></pre>
+            </li>
+            <li>
+              <p>To identify the CloudNativePG instances, run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl get clusters  
+</code></pre>
+            </li>
+            <li>
+              <p>To identify the primary and standby instances of the worker nodes, you must get the status of the EDB Postgres clusters. To get the status, run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl describe clusters.postgresql.cnpg.io &amp;lt;cluster-name&gt;
+</code></pre>
+              <p>For example, to get the status of the <code>agbotdb</code> cluster, run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl describe clusters.postgresql.cnpg.io agbotdb-cluster
+</code></pre>
+              <p>The following sample output shows that the primary instance for <code>agbotdb-cluster</code> is <code>agbotdb-cluster-1</code>.</p>
+              <pre class="codeblock"><code class="lang-bash hljs">Name:         agbotdb-cluster
+Namespace:    ibm-edge
+
+...
+
+Annotations:  &lt;none&gt;
+API Version:  postgresql.cnpg.io/v1
+Kind:         Cluster
+Metadata:
+  Creation Timestamp:  2025-06-23T13:01:42Z
+  Generation:          1
+  Owner References:
+    API Version:     eam.edge.ibm.com/v1beta1
+    Kind:            EamHub
+    Name:            ibm-edge
+    UID:             c7b03f38-a4ca-4533-bedd-2644dac39e3a
+  Resource Version:  311518474
+  UID:               20f29c0d-a832-4040-9a4d-2f155f5dbd16
+Spec:
+
+....
+
+  Enable PDB:               <span class="hljs-literal">true</span>
+  Enable Superuser Access:  <span class="hljs-literal">true</span>
+  Failover Delay:           0
+  Image Name:               ghcr.io/cloudnative-pg/postgresql:17.2
+  Image Pull Policy:        IfNotPresent
+  Instances:                3
+  Log Level:                info
+...
+
+  Current Primary:                  agbotdb-cluster-1
+  Current Primary Timestamp:        2025-06-23T13:03:45.475178Z
+  Healthy PVC:
+    agbotdb-cluster-1
+    agbotdb-cluster-2
+    agbotdb-cluster-3
+  Image:  ghcr.io/cloudnative-pg/postgresql:17.2
+  Instance Names:
+    agbotdb-cluster-1
+    agbotdb-cluster-2
+    agbotdb-cluster-3
+  Instances:  3
+</code></pre>
+            </li>
+            <li>
+              <p>Repeat step 3 for all the CloudNativePG instances.</p>
+            </li>
+          </ol>
+        </section>
+        <section id="section-upgrade-the-worker-nodes-that-host-standby-cloudnativepg-instances">
+          <h2 id="upgrade-the-worker-nodes-that-host-standby-cloudnativepg-instances">Upgrade the worker nodes that host standby CloudNativePG instances</h2>
+          <ol>
+            <li>
+              <p>To set all the CloudNativePG instances into maintenance mode, run the following commands:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl patch cluster agbotdb-cluster -p <span class="hljs-string">&#x27;{&quot;spec&quot;:{&quot;nodeMaintenanceWindow&quot;:{&quot;inProgress&quot;:true}}}&#x27;</span> --<span class="hljs-built_in">type</span>=merge
+kubectl patch cluster exchangedb-cluster -p <span class="hljs-string">&#x27;{&quot;spec&quot;:{&quot;nodeMaintenanceWindow&quot;:{&quot;inProgress&quot;:true}}}&#x27;</span> --<span class="hljs-built_in">type</span>=merge
+kubectl patch cluster fdodb-cluster -p <span class="hljs-string">&#x27;{&quot;spec&quot;:{&quot;nodeMaintenanceWindow&quot;:{&quot;inProgress&quot;:true}}}&#x27;</span> --<span class="hljs-built_in">type</span>=merge
+</code></pre>
+            </li>
+            <li>
+              <p>To safely drain or evacuate pods from the worker node that you want to upgrade, run the following commands:</p>
+              <p><strong>Red Hat OpenShift Container Platform</strong></p>
+              <pre class="codeblock"><code class="lang-bash hljs">oc adm cordon &amp;lt;node&gt;
+oc adm drain &amp;lt;node&gt;
+</code></pre>
+              <p><strong>Other CNCF-certified Kubernetes environments</strong></p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl cordon &amp;lt;node-name&gt;
+kubectl drain &amp;lt;node-name&gt; --ignore-daemonsets --delete-emptydir-data
+</code></pre>
+            </li>
+            <li>
+              <p>Run node maintenance. You can run node maintenance based on your cluster needs.</p>
+            </li>
+            <li>
+              <p>After maintenance is complete, set the worker node so that the Kubernetes scheduler can put new pods on it. Run one of the following commands, depending on your environment:</p>
+              <p><strong>Red Hat OpenShift Container Platform</strong></p>
+              <pre class="codeblock"><code class="lang-bash hljs">oc adm uncordon &amp;lt;node&gt;
+</code></pre>
+              <p><strong>Other CNCF-certified Kubernetes environments</strong></p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl uncordon &amp;lt;node-name&gt;
+</code></pre>
+            </li>
+            <li>
+              <p>Repeat steps 2 to 4 for all the worker nodes that host standby CloudNativePG instances.</p>
+            </li>
+          </ol>
+        </section>
+        <section id="section-promote-the-standby-cloudnativepg-instances-to-primary-instances">
+          <h2 id="promote-the-standby-cloudnativepg-instances-to-primary-instances">Promote the standby CloudNativePG instances to primary instances</h2>
+          <ol>
+            <li>
+              <p>To promote the standby CloudNativePG instances to become the primary instance, run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl patch cluster &amp;lt;cluster&gt; -p <span class="hljs-string">&#x27;{&quot;spec&quot;:{&quot;targetPrimary&quot;:&quot;&lt;standby-instance-name-x&quot;}}&#x27;</span> --<span class="hljs-built_in">type</span>=merge
+</code></pre>
+              <p>For example, on the <code>agbotdb</code> cluster, run a command like this to promote the <code>agbotdb-cluster-3</code> standby instance to primary:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl patch cluster agbotdb-cluster -p <span class="hljs-string">&#x27;{&quot;spec&quot;:{&quot;targetPrimary&quot;:&quot;agbotdb-cluster-3&quot;}}&#x27;</span> --<span class="hljs-built_in">type</span>=merge
+</code></pre>
+              <p>Now, <code>agbotdb-cluster-3</code> is the new primary instance.</p>
+            </li>
+            <li>
+              <p>Repeat the steps 2 to 4 in <a href="#upgrade-the-worker-nodes-that-host-standby-cloudnativepg-instances">Upgrade the worker nodes that are hosting standby CloudNativePG instances</a> to upgrade the worker node that hosted the previous primary
+                instance.
+              </p>
+            </li>
+            <li>
+              <p>After you upgrade all the worker nodes, set all the CloudNativePG instances out of maintenance mode. Run the following commands:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl patch cluster agbotdb-cluster -p <span class="hljs-string">&#x27;{&quot;spec&quot;:{&quot;nodeMaintenanceWindow&quot;:{&quot;inProgress&quot;:false}}}&#x27;</span> --<span class="hljs-built_in">type</span>=merge
+kubectl patch cluster exchangedb-cluster -p <span class="hljs-string">&#x27;{&quot;spec&quot;:{&quot;nodeMaintenanceWindow&quot;:{&quot;inProgress&quot;:false}}}&#x27;</span> --<span class="hljs-built_in">type</span>=merge
+kubectl patch cluster fdodb-cluster -p <span class="hljs-string">&#x27;{&quot;spec&quot;:{&quot;nodeMaintenanceWindow&quot;:{&quot;inProgress&quot;:false}}}&#x27;</span> --<span class="hljs-built_in">type</span>=merge
+</code></pre>
+            </li>
+          </ol>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

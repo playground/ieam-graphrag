@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-11">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Review the cluster sizing, storage, and system requirements for installing the IBM Edge Application Manager (IEAM) Management Hub.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Sizing and system requirements</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="size" role="article">
+      <section id="section-size">
+        <h1 id="size">Sizing and system requirements</h1>
+        <p>Review the cluster sizing, storage, and system requirements for installing the IBM Edge Application Manager (IEAM) Management Hub.</p>
+        <section id="section-sizing-considerations">
+          <h2 id="sizing-considerations">Sizing considerations</h2>
+          <p>Sizing your cluster involves many considerations. This content describes some of these considerations and provides a best-effort guide to help you size your cluster.</p>
+        </section>
+        <section id="section-ieam-database-considerations">
+          <h2 id="ieam-database-considerations">IEAM database considerations</h2>
+          <p>Two supported database configurations impact sizing considerations for the IEAM management hub:</p>
+          <ul>
+            <li>
+              <p><strong>Local</strong> databases are installed by default as resources onto your cluster. These databases are suitable for test or evaluation use cases, but you can also configure them for light production workloads.</p>
+            </li>
+            <li>
+              <p><strong>Remote</strong> databases are databases that are provisioned externally from the IEAM cluster. These can be either on-premise or cloud SaaS offerings. Remote databases are recommended for all production workload use-cases.</p>
+            </li>
+          </ul>
+          <section id="section-ieam-local-database-storage-requirements">
+            <h3 id="ieam-local-database-storage-requirements">IEAM local database storage requirements</h3>
+            <p>IEAM local databases and secrets manager require persistent storage. Persistent storage uses dynamic storage classes that are configured for your cluster.</p>
+            <p>For more information, see:</p>
+            <ul>
+              <li><a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/storage/understanding-persistent-storage" target="_blank" class="externalLink">Understanding persistent storage</a> (Red Hat OpenShift Container Platform)</li>
+              <li><a href="https://kubernetes.io/docs/concepts/storage/storage-classes/" target="_blank" class="externalLink">Storage classes</a> (Other CNCF-certified Kubernetes environments)</li>
+            </ul>
+            <p>You are responsible for enabling encryption at rest at the time of cluster creation. It can often be included as part of cluster creation on cloud platforms. For more information, see:</p>
+            <ul>
+              <li><a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/installation_overview/installing-fips" target="_blank" class="externalLink">Support for FIPS cryptography</a> (Red Hat OpenShift Container Platform)</li>
+              <li><a href="https://kubernetes.io/blog/2025/07/18/pqc-in-k8s/" target="_blank" class="externalLink">Post-Quantum Cryptography in Kubernetes</a> (Other CNCF-certified Kubernetes environments)</li>
+            </ul>
+            <p>A main consideration for the type of storage class that is chosen, is whether that storage class supports <strong>allowVolumeExpansion</strong>. The following returns <strong>true</strong> if it does:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">kubectl get storageclass &amp;lt;required-storage-class&gt; -o json | jq .allowVolumeExpansion
+</code></pre>
+            <p>If the storage class allows volume expansion, sizing can be adjusted post installation (given the underlying storage space is available for allocation). If the storage class does not allow volume expansion, you must pre-allocate storage for
+              your use case.</p>
+            <p>If more storage is necessary after initial installation with a storage class that does not allow for volume expansion, you will need to run through a re-installation by using the steps that are described in <a href="../admin/backup_recovery.html">Data backup and recovery</a>.</p>
+            <p>The allocations can be changed before the IEAM Management Hub installation by modifying the <strong>Storage</strong> values as described in <a href="configuration.html">Configure IEAM</a>. The allocations are set to the following default values:</p>
+            <ul>
+              <li>PostgreSQL Exchange (Stores data for the Exchange, and fluctuates in size depending on usage, but the default storage setting can support up to the advertised limit of edge nodes)
+                <ul>
+                  <li>20 GB</li>
+                </ul>
+              </li>
+              <li>PostgreSQL Agbot (Stores data for the Agbot, the default storage setting can support up to the advertised limit of edge nodes)
+                <ul>
+                  <li>20 GB</li>
+                </ul>
+              </li>
+              <li>PostgreSQL FIDO Device Onboarding (Stores data for the FIDO Owner Service)
+                <ul>
+                  <li>20 GB</li>
+                </ul>
+              </li>
+              <li>MongoDB Cloud Sync Service (stores content for the Model Management Service (MMS). Depending on the number and size of your models, you might want to modify this default allocation)
+                <ul>
+                  <li>50 GB</li>
+                </ul>
+              </li>
+              <li>Hashicorp Vault persistent volume (Stores secrets used by edge device services)
+                <ul>
+                  <li>10 GB (This volume size is not configurable)</li>
+                </ul>
+              </li>
+              <li>FIDO Device Onboarding persistent volume (Stores device ownership vouchers, device configuration options, and the deployment status of each device)
+                <ul>
+                  <li>1 GB (This volume size is not configurable)</li>
+                </ul>
+              </li>
+            </ul>
+            <p class="note">IEAM volumes are created with the <strong>ReadWriteOnce</strong> access mode.</p>
+          </section>
+          <section id="section-ieam-remote-database-considerations">
+            <h3 id="ieam-remote-database-considerations">IEAM remote database considerations</h3>
+            <p>Leveraging your own <strong>remote</strong> databases reduces the storage class and compute requirements for this installation, unless they are provisioned on the same cluster.</p>
+            <p>At a minimum, provision <strong>Remote</strong> databases with the following resources and settings:</p>
+            <ul>
+              <li>2 vCPUs</li>
+              <li>6 GB of RAM</li>
+              <li>The default storage sizes mentioned in the previous section</li>
+              <li>For the PostgreSQL databases, 100 <strong>max_connections</strong> (which is typically the default)</li>
+            </ul>
+          </section>
+        </section>
+        <section id="section-minimum-requirements-for-the-default-ieam-configuration">
+          <h2 id="minimum-requirements-for-the-default-ieam-configuration">Minimum requirements for the default IEAM configuration</h2>
+          <p>You need the following worker node sizes to support 10,000 edge nodes:</p>
+          <ul>
+            <li>For Red Hat OpenShift Container Platform environments, you need three worker nodes with 8 CPUs and 16 GB RAM.</li>
+            <li>For other CNCF-certified Kubernetes environments, you need three worker nodes with 8 CPUs and 8 GB RAM.</li>
+          </ul>
+          <p>If your IEAM Management Hub supports significantly fewer edge nodes, you can configure smaller worker nodes.</p>
+          <p>The services that use <a href="https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container" target="_blank" class="externalLink">Kubernetes compute resources </a> are scheduled across available worker nodes.</p>
+          <p>The following table shows the CPU and memory requirements for the default IEAM configuration when you use remote databases:</p>
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:center">Criteria</th>
+                <th style="text-align:center">Request</th>
+                <th style="text-align:center">Limit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align:center">CPU</td>
+                <td style="text-align:center">1190 millicores</td>
+                <td style="text-align:center">22 cores</td>
+              </tr>
+              <tr>
+                <td style="text-align:center">Memory</td>
+                <td style="text-align:center">2.8 GB</td>
+                <td style="text-align:center">22 GB</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="note">If you use local database, you must add an additional 8 CPUs.</p>
+          <p>See <a href="configuration.html#scale">Scaling Configuration</a> for additional scaling recommendations.</p>
+          <p>After you determine the appropriate sizing for your cluster, you can begin the <a href="installation.html">installation</a>.</p>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

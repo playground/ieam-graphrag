@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-12">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="IBM Edge Application Manager (IEAM) agent installation requires cluster admin access on the edge cluster.
+Additionally, the jq command-line JSON processor must be installed prior to running the agent install script.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Installing the agent</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="importing_clusters" role="article">
+      <section id="section-importing_clusters">
+        <h1 id="importing_clusters">Installing the agent</h1>
+        <p class="note">IBM Edge Application Manager (IEAM) agent installation requires cluster admin access on the edge cluster. Additionally, the jq command-line JSON processor must be installed prior to running the agent install script.</p>
+        <p>Begin by installing the IEAM agent on one of these types of Kubernetes edge clusters:</p>
+        <ul>
+          <li><a href="#install_kube">Installing the agent on OCP Kubernetes edge cluster</a></li>
+          <li><a href="#install_lite">Installing the agent on K3s and MicroK8s edge clusters</a></li>
+          <li><a href="#installing-the-agent-on-other-kubernetes-edge-clusters">Installing the agent on other Kubernetes edge clusters</a></li>
+        </ul>
+        <p>Then, deploy an edge service to your edge cluster:</p>
+        <ul>
+          <li><a href="#deploying_services">Deploying services to your edge cluster</a></li>
+        </ul>
+        <p>If you need to remove the agent:</p>
+        <ul>
+          <li><a href="../using_edge_services/removing_agent_from_cluster.html">Removing agent from edge cluster</a></li>
+        </ul>
+        <section id="section-install_kube">
+          <h2 id="install_kube">Installing the agent on OCP Kubernetes edge cluster</h2>
+          <p>This content describes how to install the IEAM agent on your OCP edge cluster. Follow these steps on a host that has admin access to your edge cluster:</p>
+          <ol>
+            <li>
+              <p>Log in to your edge cluster as <strong>admin</strong>.</p>
+            </li>
+            <li>
+              <p>If you do not already have an API key, create one by following the steps in <a href="../hub/creating-api-keys.html">Creating API keys</a>. To set the environment variables, see <a href="../hub/prepare_for_edge_nodes.html">Prepare for setting up edge nodes</a>.
+                Set the same environment variables for this edge cluster. Set the <code>HZN_NODE_ID</code> of the edge cluster.</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> HZN_EXCHANGE_USER_AUTH=apikey:&lt;api-key&gt;
+<span class="hljs-built_in">export</span> HZN_ORG_ID=&lt;your-exchange-organization&gt;
+<span class="hljs-built_in">export</span> HZN_FSS_CSSURL=https://&lt;ieam-hostname&gt;/edge-css/
+<span class="hljs-built_in">export</span> HZN_NODE_ID=&lt;edge-cluster-node-name&gt;
+<span class="hljs-built_in">export</span> HZN_EXCHANGE_URL=https://&lt;ieam-hostname&gt;/edge-exchange/v1
+<span class="hljs-built_in">export</span> HZN_AGBOT_URL=&lt;edge-agreement-bot-url&gt;
+<span class="hljs-built_in">export</span> HZN_FDO_SVC_URL=&lt;edge-fdo-service-url&gt;
+</code></pre>
+            </li>
+            <li>
+              <p>Set the agent namespace variable to its default value (or whatever namespace you want to explicitly install the agent into):</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> AGENT_NAMESPACE=openhorizon-agent
+</code></pre>
+            </li>
+            <li>
+              <p>Configure the storage class that you want the agent to use.</p>
+              <ol>
+                <li>To configure an OpenShift Container Platform storage class, complete the following steps:
+                  <ol>
+                    <li>
+                      <p>View the storage classes that are available for your cluster:</p>
+                      <pre class="codeblock"><code class="lang-bash hljs">oc get storageclass
+</code></pre>
+                    </li>
+                    <li>
+                      <p>To configure your storage class, set the value of the <code>EDGE_CLUSTER_STORAGE_CLASS</code> environment variable. For example:</p>
+                      <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> EDGE_CLUSTER_STORAGE_CLASS=rook-ceph-cephfs-internal
+</code></pre>
+                    </li>
+                  </ol>
+                </li>
+                <li>To configure a storage class if you are using a Kubernetes environment from a public cloud provider, complete the following steps:
+                  <ol>
+                    <li>
+                      <p>View the storage classes that are available for your cluster:</p>
+                      <pre class="codeblock"><code class="lang-bash hljs">kubectl get storageclasses
+</code></pre>
+                    </li>
+                    <li>
+                      <p>To configure your storage class, use the following storage class examples as a guide:</p>
+                      <ul>
+                        <li>For Red Hat OpenShift Kubernetes Service (ROKS), you might use <code>ibmc-vpc-block-10iops-tier</code> or <code>ibmc-vpc-file-dp2</code>. To use the <code>ibmc-vpc-file-dp2</code> storage class, ensure that the File Storage for
+                          VPC driver is installed. See <a href="https://cloud.ibm.com/docs/openshift?topic=openshift-storage-file-vpc-install">Enabling the IBM Cloud File Storage for VPC add-on</a>.</li>
+                        <li>For Red Hat OpenShift Service on AWS (ROSA), you might use <code>gp2</code>.</li>
+                        <li>For Azure Red Hat OpenShift (ARO), you might use <code>managed-csi</code>.</li>
+                        <li>For Red Hat OpenShift Container Platform, you might use <code>rook-cephfs</code>.</li>
+                        <li>For all other Kubernetes environments, the available storage classes depend on how Kubernetes is configured. For more information, see <a href="#configuring-a-storage-class">Configuring a storage class</a>.</li>
+                      </ul>
+                    </li>
+                  </ol>
+                </li>
+              </ol>
+            </li>
+            <li>
+              <p>Specify the type of image registry that you want to use: remote image registry or edge cluster local registry. The image registry is the location of the agent image and agent cronjob image. For more information about how to choose the image
+                registry, see the following sections.</p>
+            </li>
+          </ol>
+          <ul>
+            <li><a href="preparing_edge_cluster.html#remote-image-registry">Remote image registry</a></li>
+            <li><a href="#ocp-local-image-registry-setup">Setup edge cluster local image registry for ocp</a></li>
+          </ul>
+          <ol start="6">
+            <li>
+              <p>To download the <strong>agent-install.sh</strong> script from the Cloud Sync Service (CSS) and give permission for the script to execute, run the following commands:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -u <span class="hljs-string">&quot;<span class="hljs-variable">$HZN_ORG_ID</span>/<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>&quot;</span> -k -o agent-install.sh <span class="hljs-variable">$HZN_FSS_CSSURL</span>/api/v1/objects/IBM/agent_files/agent-install.sh/data
+chmod +x agent-install.sh
+</code></pre>
+            </li>
+            <li>
+              <p>Run <strong>agent-install.sh</strong> to get the necessary files from CSS, install and configure the Horizon agent, and register your edge cluster with the policy:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">./agent-install.sh -D cluster -i <span class="hljs-string">&#x27;css:&#x27;</span>
+</code></pre>
+              <p><strong>Notes</strong>:</p>
+              <ul>
+                <li>To see all of the available flags, run: <strong>./agent-install.sh -h</strong></li>
+                <li>If <strong>agent-install.sh</strong> fails because of an error, correct the error, then run <strong>agent-install.sh</strong> again. If that does not resolve the error, uninstall the agent by running <strong>agent-uninstall.sh</strong>,
+                  then run <strong>agent-install.sh</strong> again. For more information about <strong>agent-uninstall.sh</strong>, see <a href="../using_edge_services/removing_agent_from_cluster.html">Removing agent from edge cluster</a>.</li>
+              </ul>
+            </li>
+            <li>
+              <p>Set the current project to the agent namespace, then verify that the agent pod is running:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">oc project <span class="hljs-variable">$AGENT_NAMESPACE</span>
+oc get pods
+</code></pre>
+            </li>
+            <li>
+              <p>(Optional) The agent is installed on your edge cluster now. To learn about the Kubernetes resources that are associated with the agent, you can run the following commands:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">oc get namespace <span class="hljs-variable">$AGENT_NAMESPACE</span>
+oc project <span class="hljs-variable">$AGENT_NAMESPACE</span>   <span class="hljs-comment"># ensure this is the current namespace/project</span>
+oc get deployment -o wide
+oc get deployment agent -o yaml   <span class="hljs-comment"># get details of the deployment</span>
+oc get configmap openhorizon-agent-config -o yaml
+oc get secret openhorizon-agent-secrets -o yaml
+oc get pvc openhorizon-agent-pvc -o yaml   <span class="hljs-comment"># persistent volume</span>
+</code></pre>
+            </li>
+            <li>
+              <p>Often, when an edge cluster is registered for a policy, but does not have a user-specified node policy, none of the deployment policies deploy edge services to the edge cluster. That is the case with the Horizon examples. To set the node
+                policy so that an edge service is deployed to the edge cluster, complete the steps in <a href="#deploying_services">Deploying services to your edge cluster</a>.</p>
+            </li>
+          </ol>
+          <section id="section-ocp-local-image-registry-setup">
+            <h3 id="ocp-local-image-registry-setup">Setup edge cluster local image registry for ocp</h3>
+            <p class="note">If you use a remote image registry, you can skip this section.</p>
+            <ol>
+              <li>
+                <p>Verify that a default route for the OpenShift image registry is created and that it is accessible from outside of the cluster:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">oc get route default-route -n openshift-image-registry --template=<span class="hljs-string">&#x27;{{ .spec.host }}&#x27;</span>
+</code></pre>
+                <p>If the command response indicates the <strong>default-route</strong> is not found, you need to expose it (see <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/registry/securing-exposing-registry"
+                    target="_blank" class="externalLink">Exposing the registry</a> for details):</p>
+                <pre class="codeblock"><code class="lang-bash hljs">oc patch configs.imageregistry.operator.openshift.io/cluster --patch <span class="hljs-string">&#x27;{&quot;spec&quot;:{&quot;defaultRoute&quot;:true}}&#x27;</span> --<span class="hljs-built_in">type</span>=merge
+</code></pre>
+              </li>
+              <li>
+                <p>Retrieve the repository route name that you need to use:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> OCP_IMAGE_REGISTRY=`oc get route default-route -n openshift-image-registry --template=<span class="hljs-string">&#x27;{{ .spec.host }}&#x27;</span>`
+</code></pre>
+              </li>
+              <li>
+                <p>Create a new project to store your images:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> OCP_PROJECT=<span class="hljs-variable">$AGENT_NAMESPACE</span>
+oc new-project <span class="hljs-variable">$OCP_PROJECT</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Create a service account with a name of your choosing:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> OCP_USER=&lt;service-account-name&gt;
+oc create serviceaccount <span class="hljs-variable">$OCP_USER</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Add a role to your service account for the current project:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">oc policy add-role-to-user edit system:serviceaccount:<span class="hljs-variable">$OCP_PROJECT</span>:<span class="hljs-variable">$OCP_USER</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Set your service account token to the following environment variable:</p>
+                <ol>
+                  <li>Determine if you can extract the token with this command:<pre class="codeblock"><code class="lang-bash hljs">oc serviceaccounts get-token <span class="hljs-variable">$OCP_USER</span>
+</code></pre>
+                  </li>
+                  <li>If the above command returns a token, run:<pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> OCP_TOKEN=`oc serviceaccounts get-token <span class="hljs-variable">$OCP_USER</span>`
+</code></pre>
+                  </li>
+                  <li>If the command from the step 1 did not return a token, run:<pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> OCP_TOKEN=`oc serviceaccounts new-token <span class="hljs-variable">$OCP_USER</span>`
+</code></pre>
+                  </li>
+                </ol>
+              </li>
+              <li>
+                <p>Get the OpenShift certificate and allow docker to trust it:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> | openssl s_client -connect <span class="hljs-variable">$OCP_IMAGE_REGISTRY</span>:443 -showcerts | sed -n <span class="hljs-string">&quot;/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/p&quot;</span> &gt; ca.crt
+</code></pre>
+                <p>On Linux:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">mkdir -p /etc/docker/certs.d/<span class="hljs-variable">$OCP_IMAGE_REGISTRY</span>
+cp ca.crt /etc/docker/certs.d/<span class="hljs-variable">$OCP_IMAGE_REGISTRY</span>
+systemctl restart docker.service
+</code></pre>
+                <p>On macOS:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">mkdir -p ~/.docker/certs.d/<span class="hljs-variable">$OCP_IMAGE_REGISTRY</span>
+cp ca.crt ~/.docker/certs.d/<span class="hljs-variable">$OCP_IMAGE_REGISTRY</span>
+</code></pre>
+                <p>On macOS, use the Docker Desktop icon on the right side of the desktop menu bar to restart Docker by clicking <strong>Restart</strong> in the dropdown menu.</p>
+              </li>
+              <li>
+                <p>Log in to the OCP Docker host:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$OCP_TOKEN</span>&quot;</span> | docker login -u <span class="hljs-variable">$OCP_USER</span> --password-stdin <span class="hljs-variable">$OCP_IMAGE_REGISTRY</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Configure additional trust stores for image registry access:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">oc create configmap registry-config --from-file=<span class="hljs-variable">$OCP_IMAGE_REGISTRY</span>=ca.crt -n openshift-config
+</code></pre>
+              </li>
+              <li>
+                <p>Edit the new <code>registry-config</code>:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">oc edit image.config.openshift.io cluster
+</code></pre>
+              </li>
+              <li>
+                <p>Update the <code>spec:</code> section:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">spec:
+  additionalTrustedCA:
+    name: registry-config
+</code></pre>
+              </li>
+              <li>
+                <p>The <strong>agent-install.sh</strong> script stores the IEAM agent in the edge cluster container registry. Set the registry user, password, and the full image path without the tag:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> EDGE_CLUSTER_REGISTRY_USERNAME=<span class="hljs-variable">$OCP_USER</span>
+<span class="hljs-built_in">export</span> EDGE_CLUSTER_REGISTRY_TOKEN=<span class="hljs-string">&quot;<span class="hljs-variable">$OCP_TOKEN</span>&quot;</span>
+<span class="hljs-built_in">export</span> IMAGE_ON_EDGE_CLUSTER_REGISTRY=<span class="hljs-variable">$OCP_IMAGE_REGISTRY</span>/<span class="hljs-variable">$OCP_PROJECT</span>/amd64_anax_k8s
+or 
+<span class="hljs-built_in">export</span> IMAGE_ON_EDGE_CLUSTER_REGISTRY=<span class="hljs-variable">$OCP_IMAGE_REGISTRY</span>/<span class="hljs-variable">$OCP_PROJECT</span>/s390x_anax_k8s
+</code></pre>
+                <p class="note">The IEAM agent image is stored in the local edge cluster registry because the edge cluster Kubernetes needs ongoing access to it, in case it needs to restart it or move it to another pod.</p>
+              </li>
+            </ol>
+          </section>
+        </section>
+        <section id="section-install_lite">
+          <h2 id="install_lite">Installing the agent on K3s and MicroK8s edge clusters</h2>
+          <p>This content describes how to install the IEAM agent on <a href="https://k3s.io/" target="_blank" class="externalLink">K3s</a> or <a href="https://microk8s.io/" target="_blank" class="externalLink">MicroK8s</a>, lightweight and small Kubernetes
+            clusters:</p>
+          <ol>
+            <li>
+              <p>Log in to your edge cluster as <strong>root</strong>.</p>
+            </li>
+            <li>
+              <p>If you do not already have an API key, create one by following the steps in <a href="../hub/creating-api-keys.html">Creating API keys</a>. To set the environment variables, see <a href="../hub/prepare_for_edge_nodes.html">Prepare for setting up edge nodes</a>.
+                Set the same environment variables on this edge cluster:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> HZN_EXCHANGE_USER_AUTH=apikey:&lt;api-key&gt;
+<span class="hljs-built_in">export</span> HZN_ORG_ID=&lt;your-exchange-organization&gt;
+<span class="hljs-built_in">export</span> HZN_FSS_CSSURL=https://&lt;ieam-hostname&gt;/edge-css/
+</code></pre>
+            </li>
+            <li>
+              <p>Copy the <strong>agent-install.sh</strong> script to your new edge cluster.</p>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -u <span class="hljs-string">&quot;<span class="hljs-variable">$HZN_ORG_ID</span>/<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>&quot;</span> -k -o agent-install.sh <span class="hljs-variable">$HZN_FSS_CSSURL</span>/api/v1/objects/IBM/agent_files/agent-install.sh/data
+chmod +x agent-install.sh
+</code></pre>
+            </li>
+            <li>
+              <p>If <code>USE_EDGE_CLUSTER_REGISTRY</code> is set to <code>true</code>, the <strong>agent-install.sh</strong> script stores the IEAM agent in the edge cluster image registry. Set the full image path to use, without the tag.</p>
+              <p class="note">If you use a remote image registry, you can skip this step.</p>
+            </li>
+          </ol>
+          <p>For example:</p>
+          <ul>
+            <li>
+              <p>On K3s:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">REGISTRY_ENDPOINT=$(kubectl get service docker-registry-service | grep docker-registry-service | awk <span class="hljs-string">&#x27;{print $3;}&#x27;</span>):5000
+<span class="hljs-built_in">export</span> IMAGE_ON_EDGE_CLUSTER_REGISTRY=<span class="hljs-variable">$REGISTRY_ENDPOINT</span>/&lt;agent-namespace&gt;/amd64_anax_k8s
+or
+<span class="hljs-built_in">export</span> IMAGE_ON_EDGE_CLUSTER_REGISTRY=<span class="hljs-variable">$REGISTRY_ENDPOINT</span>/&lt;agent-namespace&gt;/s390x_anax_k8s
+</code></pre>
+            </li>
+            <li>
+              <p>On MicroK8s:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> IMAGE_ON_EDGE_CLUSTER_REGISTRY=localhost:32000/&lt;agent-namespace&gt;/amd64_anax_k8s
+or
+<span class="hljs-built_in">export</span> IMAGE_ON_EDGE_CLUSTER_REGISTRY=localhost:32000/&lt;agent-namespace&gt;/s390x_anax_k8s
+</code></pre>
+              <p class="note">The IEAM agent image is stored in the local edge cluster registry because the edge cluster Kubernetes needs ongoing access to it, in case it needs to restart it or move it to another pod.</p>
+            </li>
+          </ul>
+          <ol start="5">
+            <li>
+              <p>Instruct <strong>agent-install.sh</strong> to use the default storage class:</p>
+              <ul>
+                <li>
+                  <p>On K3s:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> EDGE_CLUSTER_STORAGE_CLASS=local-path
+</code></pre>
+                </li>
+                <li>
+                  <p>On MicroK8s:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> EDGE_CLUSTER_STORAGE_CLASS=microk8s-hostpath
+</code></pre>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <p>Run <strong>agent-install.sh</strong> to get the necessary files from CSS (Cloud Sync Service), install and configure the Horizon agent, and register your edge cluster with policy:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">./agent-install.sh -D cluster -i <span class="hljs-string">&#x27;css:&#x27;</span>
+</code></pre>
+              <p><strong>Notes</strong>:</p>
+              <ul>
+                <li>To see all of the available flags, run: <strong>./agent-install.sh -h</strong></li>
+                <li>If an error occurs causing <strong>agent-install.sh</strong> to not complete successfully, correct the error that is displayed, and run <strong>agent-install.sh</strong> again. If that does not work, run <strong>agent-uninstall.sh</strong>                  (see <a href="../using_edge_services/removing_agent_from_cluster.html">Removing agent from edge cluster</a>) before running <strong>agent-install.sh</strong> again.</li>
+                <li>If you are not logged in as root or elevated to root, begin the <strong>agent-install.sh</strong> script command with <code>sudo -s -E</code>.</li>
+              </ul>
+            </li>
+            <li>
+              <p>Verify that the agent pod is running:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl get namespaces
+kubectl -n openhorizon-agent get pods
+</code></pre>
+            </li>
+            <li>
+              <p>Usually, when an edge cluster is registered for policy, but does not have any user-specified node policy, none of the deployment policies deploy edge services to it. This is expected. Proceed to <a href="#deploying_services">Deploying services to your edge cluster</a>                to set node policy so that an edge service will be deployed to this edge cluster.</p>
+            </li>
+          </ol>
+        </section>
+        <section id="section-installing-the-agent-on-other-kubernetes-edge-clusters">
+          <h2 id="installing-the-agent-on-other-kubernetes-edge-clusters">Installing the agent on other Kubernetes edge clusters</h2>
+          <p>To install the IEAM agent on other Kubernetes environments, you must first set the appropriate environment variables. Complete the following steps:</p>
+          <ol>
+            <li>
+              <p>Log in to your edge cluster. If the edge cluster is a Kubernetes cluster that is managed by a cloud provider, authenticate with your cloud provider.
+              </p>
+            </li>
+            <li>
+              <p>Create an API key to access your Kubernetes edge cluster. For more information, see <a href="../hub/creating-api-keys.html">Creating API keys</a>. To set the environment variables, see <a href="../hub/prepare_for_edge_nodes.html">Prepare for setting up edge nodes</a>.</p>
+            </li>
+            <li>
+              <p>Set the following environment variables on the edge cluster. Use the environment variable values from the previous step.</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> HZN_EXCHANGE_USER_AUTH=apikey:&lt;api-key&gt;
+<span class="hljs-built_in">export</span> HZN_ORG_ID=&lt;your-exchange-organization&gt;
+<span class="hljs-built_in">export</span> HZN_FSS_CSSURL=https://&lt;ieam-hostname&gt;/edge-css/
+</code></pre>
+            </li>
+            <li>
+              <p>To copy the <code>agent-install.sh</code> script to your edge cluster, run a command like this:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -u <span class="hljs-string">&quot;<span class="hljs-variable">$HZN_ORG_ID</span>/<span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span>&quot;</span> -k -o agent-install.sh <span class="hljs-variable">$HZN_FSS_CSSURL</span>/api/v1/objects/IBM/agent_files/agent-install.sh/data
+chmod +x agent-install.sh
+</code></pre>
+            </li>
+            <li>
+              <p>To set the agent namespace variable on your edge cluster, run a command like this:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> AGENT_NAMESPACE=&lt;openhorizon_namespace&gt;
+</code></pre>
+              <p><code>&lt;openhorizon_namespace&gt;</code> is the namespace where you want to install the agent.</p>
+            </li>
+            <li>
+              <p>Set the environment variables for a remote image registry. For more information about how to set the environment variables for a remote image registry, see <a href="../installing/preparing_edge_cluster.html#remote-image-registry">Remote image registry</a>.</p>
+            </li>
+            <li>
+              <p>Configure a storage class for the agent. If you are using a Kubernetes environment from a public cloud provider, complete the following steps:</p>
+              <ol>
+                <li>View the storage classes that are available for your cluster:<pre class="codeblock"><code class="lang-bash hljs">kubectl get storageclasses
+</code></pre>
+                </li>
+                <li>To configure your storage class, use the following storage class examples as a guide:
+                  <ul>
+                    <li>For IBM Cloud Kubernetes Service, you might use <code>ibmc-vpc-block-10iops-tier</code> or <code>ibmc-vpc-file-dp2</code>. To use the <code>ibmc-vpc-file-dp2</code> storage class, ensure that the File Storage for VPC driver is installed.
+                      See <a href="https://cloud.ibm.com/docs/openshift?topic=openshift-storage-file-vpc-install">Enabling the IBM Cloud File Storage for VPC add-on</a>.</li>
+                    <li>For AWS Elastic Kubernetes Service (EKS), you might use <code>ebs-sc</code>. To use the <code>ebs-sc</code> storage class, ensure that the Amazon Elastic Block Store (EBS) driver is installed. See <a href="https://docs.aws.amazon.com/eks/latest/userguide/ebs-csi.html">Amazon EBS CSI driver</a>.</li>
+                    <li>For Google Cloud Google Kubernetes Engine (GKE), you might use <code>standard-rwo</code>.</li>
+                    <li>For all other Kubernetes environments, the available storage classes depend on how Kubernetes is configured. For more information, see
+                      <a href="#configuring-a-storage-class">Configuring a storage class</a>.</li>
+                  </ul>
+                </li>
+              </ol>
+            </li>
+            <li>
+              <p>Run the <code>agent-install.sh</code> script to get files from the Cloud Sync Service (CSS). The <code>agent-install.sh</code> script installs and configures the Horizon agent, and registers your edge cluster with the policy:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">./agent-install.sh -D cluster -i <span class="hljs-string">&#x27;css:&#x27;</span>
+</code></pre>
+              <p class="note">To see all the available flags, run the script <code>./agent-install.sh -h</code>.</p>
+              <p class="note">If the <code>agent-install.sh</code> script fails due to an error, correct the error and run the script again. If the issue persists, uninstall the agent by running <code>agent-uninstall.sh</code>, then run <code>agent-install.sh</code>                again. For more information, see <a href="../using_edge_services/removing_agent_from_cluster.html">Removing agent from edge cluster</a>.</p>
+            </li>
+            <li>
+              <p>To verify the agent pod is running, run commands like these:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl get namespaces
+kubectl -n openhorizon-agent get pods
+</code></pre>
+            </li>
+          </ol>
+        </section>
+        <section id="section-deploying_services">
+          <h2 id="deploying_services">Deploying services to your edge cluster</h2>
+          <p>Setting node policy on this edge cluster can cause deployment policies to deploy edge services here. This content shows an example of doing that.</p>
+          <ol>
+            <li>
+              <p>Set some aliases to make it more convenient to run the <code>hzn</code> command. (The <code>hzn</code> command is inside the agent container, but these aliases make it possible to run <code>hzn</code> from this host.)</p>
+              <pre class="codeblock"><code class="lang-bash hljs">cat &lt;&lt; <span class="hljs-string">&#x27;END_ALIASES&#x27;</span> &gt;&gt; ~/.bash_aliases
+<span class="hljs-built_in">alias</span> getagentpod=<span class="hljs-string">&#x27;kubectl -n openhorizon-agent get pods --selector=app=agent -o jsonpath={.items[].metadata.name}&#x27;</span>
+<span class="hljs-built_in">alias</span> hzn=<span class="hljs-string">&#x27;kubectl -n openhorizon-agent exec -i $(getagentpod) -- hzn&#x27;</span>
+END_ALIASES
+<span class="hljs-built_in">source</span> ~/.bash_aliases
+</code></pre>
+            </li>
+            <li>
+              <p>Verify that your edge node is configured (registered with the IEAM management hub):</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn node list
+</code></pre>
+            </li>
+            <li>
+              <p>To test your edge cluster agent, set your node policy with a property that deploys the example helloworld operator and service to this edge node:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">cat &lt;&lt; <span class="hljs-string">&#x27;EOF&#x27;</span> &gt; operator-example-node.policy.json
+{
+  <span class="hljs-string">&quot;properties&quot;</span>: [
+    { <span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;openhorizon.example&quot;</span>, <span class="hljs-string">&quot;value&quot;</span>: <span class="hljs-string">&quot;nginx-operator&quot;</span> }
+  ]
+}
+EOF
+
+cat operator-example-node.policy.json | hzn policy update -f-
+hzn policy list
+</code></pre>
+              <p class="note">Because the real <strong>hzn</strong> command is running inside the agent container, for any <code>hzn</code> commands that require an input file, you need to pipe the file into the command so its content will be transferred into the container.</p>
+            </li>
+            <li>
+              <p>After a minute, check for an agreement and the running edge operator and service containers:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn agreement list
+kubectl -n openhorizon-agent get pods
+</code></pre>
+            </li>
+            <li>
+              <p>Using the pod IDs from the previous command, view the log of edge operator and service:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl -n openhorizon-agent logs -f &lt;operator-pod-id&gt;
+<span class="hljs-comment"># control-c to get out</span>
+kubectl -n openhorizon-agent logs -f &lt;service-pod-id&gt;
+<span class="hljs-comment"># control-c to get out</span>
+</code></pre>
+            </li>
+            <li>
+              <p>You can also view the environment variables that the agent passes to the edge service:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl -n openhorizon-agent <span class="hljs-built_in">exec</span> -i &lt;service-pod-id&gt; -- env | grep HZN_
+</code></pre>
+            </li>
+          </ol>
+          <section id="section-changing_services">
+            <h3 id="changing_services">Changing what services are deployed to your edge cluster</h3>
+            <ul>
+              <li>
+                <p>To change what services are deployed to your edge cluster, change the node policy:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">cat &lt;new-node-policy&gt;.json | hzn policy update -f-
+hzn policy list
+</code></pre>
+                <p>After a minute or two, the new services will be deployed to this edge cluster.</p>
+              </li>
+              <li>
+                <p>On some VMs with MicroK8s, the service pods that are being stopped (replaced) might stall in the <strong>Terminating</strong> state. If that happens, run:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">kubectl delete pod &lt;pod-id&gt; -n openhorizon-agent --force --grace-period=0
+pkill -fe &lt;service-process&gt;
+</code></pre>
+              </li>
+              <li>
+                <p>If you want to use a pattern, instead of policy, to run services on your edge cluster:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">hzn unregister -f
+hzn register -n <span class="hljs-variable">$HZN_EXCHANGE_NODE_AUTH</span> -p &lt;pattern-name&gt;
+</code></pre>
+              </li>
+            </ul>
+          </section>
+        </section>
+        <section id="section-configuring-a-storage-class">
+          <h2 id="configuring-a-storage-class">Configuring a storage class</h2>
+          <p>Use the following information to help you configure your storage class:</p>
+          <ul>
+            <li>
+              <p>A PVC is created during the installation of the agent and is used by the agent to store data for the agent and cron job. The storage class must satisfy the following requirements:</p>
+              <ul>
+                <li>Supports read and write access to the volume.</li>
+                <li>Supports <code>ReadWriteOnce</code> or <code>ReadWriteMany</code> access mode.</li>
+                <li>Is available immediately.</li>
+              </ul>
+            </li>
+            <li>
+              <p>If a storage class is used that doesn't exist on the cluster, the PVC doesn't bind to the persistent volume. The agent pod stays in the <code>Pending</code> status and the installation of the agent times out. You can run the following command
+                to view the error message for the specified storage class:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl describe persistentvolumeclaims -n &lt;agent_namespace&gt;  openhorizon-agent-pvc
+</code></pre>
+            </li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-12">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="{{ shortdesc }}">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Gather edge node files</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="gather-edge-node-files" role="article">
+      <section id="section-gather-edge-node-files">
+        <h1 id="gather-edge-node-files">Gather edge node files</h1>
+        <p id="prereq_horizon"></p>
+        <p>Several files are needed to install the IBM Edge Application Manager (IEAM) agent on your edge devices and edge clusters and register them with IEAM. This content guides you through bundling the files that are needed for your edge nodes. Perform
+          these steps on an admin host that is connected to the IEAM management hub.</p>
+        <p>This procedure assumes the following:</p>
+        <ul>
+          <li>The host can access the Kubernetes cluster with the <strong>kubectl</strong> CLI or the OpenShift Container Platform cluster with the <strong>oc</strong> CLI.</li>
+          <li>You are running the steps from within the unpacked installation media directory ibm-eam-5.0.0-bundle.</li>
+        </ul>
+        <p>The <strong>edgeNodeFiles.sh</strong> script searches for the required Horizon packages in the agent/edge-packages-5.0.0.tar.gz file, and creates the necessary edge node configuration and certificate files.</p>
+        <ol>
+          <li>
+            <p>Define the following Docker authentication environment variables, providing your own <strong>ENTITLEMENT_KEY</strong>:</p>
+            <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> REGISTRY_USERNAME=cp
+<span class="hljs-built_in">export</span> REGISTRY_PASSWORD=&amp;lt;entitlement-key&gt;
+</code></pre>
+            <p class="note">Obtain your entitlement key through <a href="https://myibm.ibm.com/products-services/containerlibrary">My IBM Key</a>.</p>
+          </li>
+          <li>
+            <p>Move into the <strong>agent</strong> directory where <strong>edge-packages-5.0.0.tar.gz</strong> is:</p>
+            <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">cd</span> agent
+</code></pre>
+          </li>
+          <li>
+            <p>There are two preferred ways to gather the files for edge node installation by using the <strong>edgeNodeFiles.sh</strong> script. Choose one of the following methods based on your needs:</p>
+            <ul>
+              <li>Run the <strong>edgeNodeFiles.sh</strong> script to gather the necessary files and put them in the CSS Cloud Sync Service (CSS) component of the Model Management System (MMS).</li>
+            </ul>
+            <p class="note">The <strong>edgeNodeFiles.sh script</strong> was installed as part of the horizon-cli package and should be in your path.</p>
+            <pre class="codeblock"><code class="lang-bash hljs">HZN_EXCHANGE_USER_AUTH=<span class="hljs-string">&#x27;&#x27;</span> edgeNodeFiles.sh ALL -c -p edge-packages-5.0.0 -r cp.icr.io/cp/ieam
+</code></pre>
+            <p>On each edge node use the <strong>-i 'css:'</strong> flag of <strong>agent-install.sh</strong> to have it get the needed files from CSS.</p>
+            <p class="note">If you plan to use <a href="../installing/fdo.html">FDO-enabled edge devices</a>, you must run this form of the <code>edgeNodeFiles.sh</code> command.</p>
+            <ul>
+              <li>
+                <p>Alternatively, use <strong>edgeNodeFiles.sh</strong> to bundle the files in a tar file:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">edgeNodeFiles.sh ALL -t -p edge-packages-5.0.0 -r cp.icr.io/cp/ieam
+</code></pre>
+                <p>Copy the tar file to each edge node and use the <strong>-z</strong> flag of <strong>agent-install.sh</strong> to get the needed files from tar file.</p>
+                <p>If you have not already installed the <strong>horizon-cli</strong> package on this host, do that now. See <a href="post_install.html#postconfig">Post installation configuration</a> for an example of this process.</p>
+                <p>Locate the <strong>agent-install.sh</strong> and <strong>agent-uninstall.sh</strong> scripts that were installed as part of the <strong>horizon-cli</strong> package. These scripts are required on each edge node during setup (currently
+                  <strong>agent-uninstall.sh</strong> only supports edge clusters):</p>
+                <ul>
+                  <li>Linux example:</li>
+                </ul>
+                <pre class="codeblock"><code class="lang-bash hljs">ls /usr/horizon/bin/agent-{install,uninstall}.sh
+</code></pre>
+                <ul>
+                  <li>macOS example:</li>
+                </ul>
+                <pre class="codeblock"><code class="lang-bash hljs">ls /usr/<span class="hljs-built_in">local</span>/bin/agent-{install,uninstall}.sh
+</code></pre>
+                <p class="note">The <strong>edgeNodeFiles.sh</strong> has more flags to control what files are gathered and where they should be placed. To see all of the available flags, run <code>edgeNodeFiles.sh -h</code></p>
+              </li>
+            </ul>
+          </li>
+        </ol>
+        <section id="section-whats-next">
+          <h2 id="whats-next">What's next</h2>
+          <p>Before edge nodes are set up, you or your node technicians must create an API key and gather other environment variable values. Follow the steps in <a href="prepare_for_edge_nodes.html">Creating your API key</a>.</p>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

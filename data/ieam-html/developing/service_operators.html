@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="In general, developing a service to run in an edge cluster is similar to developing an edge service that runs on an edge device. The edge service is developed by using Edge-native development best practices development, and it is packaged in a container. The difference is in how the edge service is deployed.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Developing a Kubernetes operator</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="kubernetes_operator" role="article">
+      <section id="section-kubernetes_operator">
+        <h1 id="kubernetes_operator">Developing a Kubernetes operator</h1>
+        <p>In general, developing a service to run in an edge cluster is similar to developing an edge service that runs on an edge device. The edge service is developed by using <a href="best_practices.html">Edge-native development best practices</a> development,
+          and it is packaged in a container. The difference is in how the edge service is deployed.</p>
+        <p>To deploy a containerized edge service to an edge cluster, a developer must first build a Kubernetes operator that deploys the containerized edge service in a Kubernetes cluster. After the operator is written and tested, the developer creates
+          and publishes the operator as an IBM Edge Application Manager (IEAM) service. This process enables an IEAM administrator to deploy the operator service as would be done for any IEAM service, with policy or patterns. There is no need to create
+          an IEAM service definition for the edge service. When the IEAM administrator deploys the operator service, the operator deploys the edge service.</p>
+        <p>Several sources of information are available when you write a Kubernetes operator. First, read <a href="https://kubernetes.io/docs/concepts/extend-kubernetes/operator/" target="_blank" class="externalLink">Kubernetes Concepts - Operator pattern </a>.
+          This site is a good resource to learn about operators. After you are familiar with the operator concepts, writing an operator is accomplished by using the <a href="https://operatorframework.io/" target="_blank" class="externalLink">Operator Framework </a>.
+          This web site provides more details about what an operator is and gives a walk-through for creating a simple operator, using the operator Software Development Kit (SDK).</p>
+        <section id="section-considerations-when-developing-an-operator-for-ieam">
+          <h2 id="considerations-when-developing-an-operator-for-ieam">Considerations when developing an operator for IEAM</h2>
+          <p>It is a best practice to make liberal use of the operator's status capability because IEAM reports whatever status the operator creates into the IEAM management hub. When writing an operator, the operator-framework generates a Kubernetes Custom
+            Resource Definition (CRD) for the operator. Every operator CRD has a status object that should be populated with important status information about the state of the operator and the edge service it is deploying. This is not done automatically
+            by Kubernetes; it needs to be written into the implementation of the operator by the operator developer. The IEAM agent in an edge cluster periodically gathers operator status and reports it to the management hub.</p>
+          <p>The operator can choose to attach the service-specific IEAM environment variables to any services that it starts. When the operator is started, the IEAM agent creates a Kubernetes configmap called <code>hzn-env-vars</code> that contains the
+            service-specific environment variables. The operator can optionally attach that config map to any deployments that it creates, which enables services that it starts to recognize the same service-specific environment variables. These are the
+            same environment variables that are injected into services that run on edge devices. The only exception is the ESS* environment variables because the Model Management System (MMS) is not yet supported for edge cluster services.</p>
+          <p>If wanted, operators that are deployed by IEAM can be deployed into a namespace other than the default namespace. This is accomplished by the operator developer modifying the operator yaml files to point to the namespace. There are two ways
+            to accomplish this:</p>
+          <ul>
+            <li>Modify the operator's Deployment definition (<strong>./config/manager/manager.yaml</strong>) to specify a namespace</li>
+          </ul>
+          <p>or</p>
+          <ul>
+            <li>Include a namespace definition yaml file with the operator's yaml definition files.</li>
+          </ul>
+          <p class="note">When an operator is deployed into a non-default namespace, IEAM creates the namespace if it does not exist and removes it when the operator is undeployed by IEAM.</p>
+        </section>
+        <section id="section-packaging-an-operator-for-ieam">
+          <h2 id="packaging-an-operator-for-ieam">Packaging an operator for IEAM</h2>
+          <p>After an operator is written and tested, it needs to be packaged for deployment by IEAM:</p>
+          <ol>
+            <li>
+              <p>Ensure that the operator is packaged to run as a deployment inside a cluster. This means that the operator is built into a container and pushed to the container registry from which the container is retrieved when deployed by IEAM. This is
+                described in <a href="https://v1-31-x.sdk.operatorframework.io/docs/building-operators/" target="_blank" class="externalLink">Operator Tutorial</a>.. You can also reference the <a href="https://github.com/open-horizon/examples/blob/master/edge/services/nginx-operator/CreateService.md#creating-your-own-operator-edge-service"
+                  target="_blank" class="externalLink">Creating Your Own Operator Edge Service</a>. tutorial to learn how to deploy an ansible nginx operator.</p>
+            </li>
+            <li>
+              <p>Ensure the service container or containers that are deployed by the operator are also pushed to the registry from which the operator will deploy them.</p>
+            </li>
+            <li>
+              <p>Create an archive that contains the operator's custom resource yaml file and the manifests created from the <code>config/</code> directory using <code>kustomize build</code>.</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">cd</span> &lt;operator-project&gt;/
+mkdir -p tmp
+cp config/samples/&lt;operator_group&gt;_&lt;operator_api_version&gt;_&lt;operator_kind&gt;.yaml tmp/
+kustomize build config/default &gt; tmp/operator.yaml
+tar -zcvf &lt;archive-name&gt;.tar.gz tmp/*
+rm -r tmp
+</code></pre>
+              <p class="note">For macOS users, consider creating a clean archive tar.gz file to ensure that no hidden files exist in the tar.gz file. For example, a .DS_store file can cause problems when you deploy a helm operator. If you suspect that a hidden file exists,
+                extract the tar.gz on your Linux system. For more information, see <a href="https://stackoverflow.com/questions/8766730/tar-command-in-mac-os-x-adding-hidden-files-why" target="_blank" class="externalLink">Tar command in macOS </a>.</p>
+              <pre class="codeblock"><code class="lang-bash hljs">tar -xzpvf x.tar --exclude=<span class="hljs-string">&quot;.*&quot;</span>
+</code></pre>
+            </li>
+            <li>
+              <p>Use the IEAM service creation tools to create a service definition for the operator service, for example:</p>
+              <ol>
+                <li>
+                  <p>Create a new project:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">hzn dev service new -V &lt;a version&gt; -s &lt;a service name&gt; -c cluster
+</code></pre>
+                </li>
+                <li>
+                  <p>Edit the <strong>horizon/service.definition.json</strong> file to point to the operator's yaml archive created previously in step 3.</p>
+                </li>
+                <li>
+                  <p>Create a service signing key, or use one you have already created.</p>
+                </li>
+                <li>
+                  <p>Publish the service</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">hzn exchange service publish -k &lt;signing key&gt; -f ./horizon/service.definition.json
+</code></pre>
+                </li>
+              </ol>
+            </li>
+            <li>
+              <p>Create a deployment policy or pattern to deploy the operator service to an edge cluster.</p>
+            </li>
+          </ol>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

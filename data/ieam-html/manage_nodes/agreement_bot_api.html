@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-12">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="This document contains the Horizon JSON APIs for the Horizon system running an Agreement Bot. The output of the APIs is in JSON compact format. To get a better view, you can use JSONView extension in your web browser or use jq command from the command line interface. For example:">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Horizon Agreement Bot APIs</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="agbot-apis" role="article">
+      <section id="section-agbot-apis">
+        <h1 id="agbot-apis">Horizon Agreement Bot APIs</h1>
+        <p>This document contains the Horizon JSON APIs for the Horizon system running an Agreement Bot. The output of the APIs is in JSON compact format. To get a better view, you can use JSONView extension in your web browser or use <code>jq</code> command
+          from the command line interface. For example:</p>
+        <pre class="codeblock"><code class="lang-bash hljs">curl -s http://&amp;lt;ip&gt;/agreement | jq <span class="hljs-string">&#x27;.&#x27;</span>
+</code></pre>
+        <section id="section-horizon-agreement-bot-remote-apis">
+          <h2 id="horizon-agreement-bot-remote-apis">Horizon Agreement Bot Remote APIs</h2>
+          <p>The following APIs can be run from a remote node. They are secure APIs, which means you need to run with HTTPS and with a CA certificate file that is provided by the Agreement Bot. You also need to provide your user name and password (or API
+            key) from the Exchange for verification and authentication. For example:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">curl -sLX GET -w %{http_code} --cacert &amp;lt;cert_file_name&gt; -u myord/myusername:mypassword --data @- https://123.456.78.9:8083/deploycheck/deploycompatible
+</code></pre>
+        </section>
+        <section id="section-deployment-compatibility-check">
+          <h2 id="deployment-compatibility-check">Deployment Compatibility Check</h2>
+          <section id="section-api-get-deploycheckdeploycompatible">
+            <h3 id="api-get-deploycheckdeploycompatible"><strong>API:</strong> GET /deploycheck/deploycompatible</h3>
+            <hr>
+            <p>This API does compatibility check for the given business policy (or a pattern), service definition, node policy and node user input. It does both policy compatibility check and user input compatibility check. If the result is compatible, it
+              means that, when deployed, the node will form an agreement with the agbot and the service will be running on the node.</p>
+            <section id="section-parameters">
+              <h4 id="parameters">Parameters</h4>
+              <p>query parameters:</p>
+              <table>
+                <caption caption-side="top">Table 1. GET /deploymentcheck/deploycompatible JSON parameter fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>checkAll</td>
+                    <td>boolean</td>
+                    <td>return the compatibility check result for all the service versions referenced in the business policy or pattern.</td>
+                  </tr>
+                  <tr>
+                    <td>long</td>
+                    <td>boolean</td>
+                    <td>show the input which was used to come up with the result.</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>body:</p>
+              <table>
+                <caption caption-side="top">Table 2. GET /deploymentcheck/deploycompatible JSON parameter fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>node_id</td>
+                    <td>string</td>
+                    <td>the exchange id of the node. Mutually exclusive with node_policy and node_user_input.</td>
+                  </tr>
+                  <tr>
+                    <td>node_arch</td>
+                    <td>string</td>
+                    <td>(optional) the architecture of the node.</td>
+                  </tr>
+                  <tr>
+                    <td>node_policy</td>
+                    <td>json</td>
+                    <td>the node policy that will be put in the exchange. Mutually exclusive with node_id. Please refer to <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/node_policy_input.json" target="_blank" class="externalLink">node policy sample </a>                      for the format.</td>
+                  </tr>
+                  <tr>
+                    <td>node_user_input</td>
+                    <td>json</td>
+                    <td>the user input that will be put in the exchange for the services. Mutually exclusive with node_id. Please refer to <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/user_input.json" target="_blank" class="externalLink">node user input sample </a>                      for the format.</td>
+                  </tr>
+                  <tr>
+                    <td>business_policy_id</td>
+                    <td>string</td>
+                    <td>the exchange id of the business policy. Mutually exclusive with business_policy. Mutually exclusive with pattern_id and pattern.</td>
+                  </tr>
+                  <tr>
+                    <td>business_policy</td>
+                    <td>json</td>
+                    <td>the defintion of the business policy that will be put in the exchange. Mutually exclusive with business_policy_id. Mutually exclusive with pattern_id and pattern. Please refer to <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/business_policy.json"
+                        target="_blank" class="externalLink">business policy sample </a> for the format.</td>
+                  </tr>
+                  <tr>
+                    <td>pattern_id</td>
+                    <td>string</td>
+                    <td>the exchange id of the pattern. Mutually exclusive with pattern. Mutually exclusive with business_policy_id and business_policy.</td>
+                  </tr>
+                  <tr>
+                    <td>pattern</td>
+                    <td>json</td>
+                    <td>the pattern that will be put in the exchange. Mutually exclusive with pattern_id. Mutually exclusive with business_policy_id and business_policy. Please refer to <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/pattern.json"
+                        target="_blank" class="externalLink">pattern sample </a> for the format.</td>
+                  </tr>
+                  <tr>
+                    <td>service_policy</td>
+                    <td>json</td>
+                    <td>(optional) the service policy that will be put in the exchange for the top level service referenced in the business policy. If omitted, the service policy will be retrieved from the exchange. The service policy has the same format
+                      as the node policy. Please refer to <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/node_policy_input.json" target="_blank" class="externalLink">node policy sample </a> for the format.</td>
+                  </tr>
+                  <tr>
+                    <td>service</td>
+                    <td>json array</td>
+                    <td>(optional) an array of the top level services that will be put in the exchange. They are referenced in the business policy or pattern. If omitted, the services will be retrieved from the exchange. Please refer to <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/service.json"
+                        target="_blank" class="externalLink">service sample </a> for the format.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-response">
+              <h4 id="response">Response</h4>
+              <p>code:</p>
+              <ul>
+                <li>200 -- success</li>
+              </ul>
+              <p>body:</p>
+              <table>
+                <caption caption-side="top">Table 3. GET /deploymentcheck/deploycompatible JSON response fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>compatible</td>
+                    <td>bool</td>
+                    <td>the deployment resources are compatible or not.</td>
+                  </tr>
+                  <tr>
+                    <td>reason</td>
+                    <td>map</td>
+                    <td>the key is the exchange id for a service and the value is the reason why this service is not compatible. It lists reasons for all the service versions referenced in the business policy (or pattern) if checkAll=1 is set in the url.</td>
+                  </tr>
+                  <tr>
+                    <td>input</td>
+                    <td>json</td>
+                    <td>the input which is used to come up with the compatibility check result. It has the same structure as the paramter body above but with details filled by the code. For example, if a business policy id is given, the business policy will
+                      be retrieved from the exchange and set in the input field. The input is only shown when the API is called with long=1 in the url.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-example">
+              <h4 id="example">Example</h4>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">read</span> -d <span class="hljs-string">&#x27;&#x27;</span> comp_input &lt;&amp;lt;EOF
+{
+  <span class="hljs-string">&quot;node_id&quot;</span>:  <span class="hljs-string">&quot;userdev/an12345,
+  &quot;</span>business_policy_id<span class="hljs-string">&quot;: &quot;</span>userdev/bp_location<span class="hljs-string">&quot;
+}
+EOF
+
+echo &quot;</span><span class="hljs-variable">$comp_input</span><span class="hljs-string">&quot; | curl -sLX GET -w %{http_code} --cacert &amp;lt;cert_file_name&gt; -u myord/myusername:mypassword --data @- https://123.456.78.9:8083/deploycheck/deploycompatible | jq &#x27;.&#x27;
+{
+  &quot;</span>compatible<span class="hljs-string">&quot;: true,
+  &quot;</span>reason<span class="hljs-string">&quot;: {
+    &quot;</span>e2edev@somecomp.com/bluehorizon.network-services-location_2.0.6_amd64<span class="hljs-string">&quot;: &quot;</span>Compatible<span class="hljs-string">&quot;,
+  }
+}
+
+
+echo &quot;</span><span class="hljs-variable">$comp_input</span><span class="hljs-string">&quot; | curl -sLX GET -w %{http_code} --cacert &amp;lt;cert_file_name&gt; -u myord/myusername:mypassword --data @- https://123.456.78.9:8083/deploycheck/deploycompatible?checkAll=1 | jq &#x27;.&#x27;
+{
+  &quot;</span>compatible<span class="hljs-string">&quot;: true,
+  &quot;</span>reason<span class="hljs-string">&quot;: {
+    &quot;</span>e2edev@somecomp.com/bluehorizon.network-services-location_2.0.6_amd64<span class="hljs-string">&quot;: &quot;</span>Compatible<span class="hljs-string">&quot;,
+    &quot;</span>e2edev@somecomp.com/bluehorizon.network-services-location_2.0.7_amd64<span class="hljs-string">&quot;: &quot;</span>Policy Incompatible: Compatibility Error: Properties <span class="hljs-keyword">do</span> not satisfy node constraint.<span class="hljs-string">&quot;
+  }
+}
+
+
+echo &quot;</span><span class="hljs-variable">$comp_input</span><span class="hljs-string">&quot; | curl -sLX GET -w %{http_code} --cacert &amp;lt;cert_file_name&gt; -u myord/myusername:mypassword --data @- https://123.456.78.9:8083/deploycheck/deploycompatible?long=1 | jq &#x27;.&#x27;
+{
+  &quot;</span>compatible<span class="hljs-string">&quot;: true,
+  &quot;</span>reason<span class="hljs-string">&quot;: {
+    &quot;</span>e2edev@somecomp.com/bluehorizon.network-services-location_2.0.6_amd64<span class="hljs-string">&quot;: &quot;</span>Compatible<span class="hljs-string">&quot;
+  },
+  &quot;</span>input<span class="hljs-string">&quot;: {
+    &quot;</span>node_id<span class="hljs-string">&quot;: &quot;</span>userdev/an12345<span class="hljs-string">&quot;,
+    &quot;</span>node_arch<span class="hljs-string">&quot;: &quot;</span>amd64<span class="hljs-string">&quot;,
+    &quot;</span>node_policy<span class="hljs-string">&quot;: {
+      &quot;</span>properties<span class="hljs-string">&quot;: [...],
+      &quot;</span>constraints<span class="hljs-string">&quot;: [...]
+    },
+    &quot;</span>node_user_input<span class="hljs-string">&quot;: [
+      {
+        &quot;</span>serviceOrgid<span class="hljs-string">&quot;: &quot;</span>e2edev@somecomp.com<span class="hljs-string">&quot;,
+        &quot;</span>serviceUrl<span class="hljs-string">&quot;: &quot;</span>https://bluehorizon.network/services/locgps<span class="hljs-string">&quot;,
+        &quot;</span>serviceArch<span class="hljs-string">&quot;: &quot;</span>amd64<span class="hljs-string">&quot;,
+        &quot;</span>serviceVersionRange<span class="hljs-string">&quot;: &quot;</span>2.0.3<span class="hljs-string">&quot;,
+        &quot;</span>inputs<span class="hljs-string">&quot;: [...]
+      }
+     ],
+    &quot;</span>business_policy<span class="hljs-string">&quot;: {
+      &quot;</span>owner<span class="hljs-string">&quot;: &quot;</span>userdev/userdevadmin<span class="hljs-string">&quot;,
+      &quot;</span>label<span class="hljs-string">&quot;: &quot;</span>business policy <span class="hljs-keyword">for</span> location<span class="hljs-string">&quot;,
+      ...
+    },
+    &quot;</span>service<span class="hljs-string">&quot;: [
+      {
+        &quot;</span>org<span class="hljs-string">&quot;: &quot;</span>e2edev@somecomp.com<span class="hljs-string">&quot;,
+        &quot;</span>owner<span class="hljs-string">&quot;: &quot;</span>e2edev@somecomp.com/e2edevadmin<span class="hljs-string">&quot;,
+        &quot;</span>url<span class="hljs-string">&quot;: &quot;</span>https://bluehorizon.network/services/location<span class="hljs-string">&quot;,
+        ...
+      }
+    ]
+  }
+}
+</span></code></pre>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-comment"># three different ways of getting definitions of the resource:</span>
+bp_location=$(&lt;/user/me/input_files/compcheck/business_pol_location.json)
+node_ui=`cat /user/me/input_files/compcheck/node_ui.json`
+<span class="hljs-built_in">read</span> -d <span class="hljs-string">&#x27;&#x27;</span> node_pol &lt;&lt;<span class="hljs-string">EOF
+{
+  &quot;properties&quot;: [
+    {
+      &quot;name&quot;: &quot;purpose&quot;,
+      &quot;value&quot;: &quot;network-testing&quot;
+    },
+    {
+      &quot;name&quot;: &quot;group&quot;,
+      &quot;value&quot;: &quot;bluenode&quot;
+    }
+  ],
+  &quot;constraints&quot;: [
+    &quot;iame2edev == true&quot;,
+    &quot;NOLOC == false &quot;,
+    &quot;openhorizon.service.version != 2.0.6&quot;
+  ]
+}
+EOF</span>
+
+<span class="hljs-built_in">read</span> -d <span class="hljs-string">&#x27;&#x27;</span> comp_input &lt;&lt;<span class="hljs-string">EOF
+{
+  &quot;node_policy&quot;:      $node_pol,
+  &quot;node_user_input&quot;:  $node_ui,
+  &quot;business_policy&quot;:  $bp_location
+}
+EOF</span>
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$comp_input</span>&quot;</span> | curl -sLX GET -w %{http_code} --cacert &amp;lt;cert_file_name&gt; -u myord/myusername:mypassword --data @- https://123.456.78.9:8083/deploycheck/deploycompatible | jq <span class="hljs-string">&#x27;.&#x27;</span>
+{
+  <span class="hljs-string">&quot;compatible&quot;</span>: <span class="hljs-literal">true</span>,
+  <span class="hljs-string">&quot;reason&quot;</span>: {
+    <span class="hljs-string">&quot;e2edev@somecomp.com/bluehorizon.network-services-location_2.0.6_amd64&quot;</span>: <span class="hljs-string">&quot;Compatible&quot;</span>,
+  }
+}
+</code></pre>
+            </section>
+          </section>
+          <section id="section-api-get-deploycheckpolicycompatible">
+            <h3 id="api-get-deploycheckpolicycompatible"><strong>API:</strong> GET /deploycheck/policycompatible</h3>
+            <hr>
+            <p>This API does the policy compatibility check for the given business policy, node policy and service policy. The business policy and the service policy will be merged to check against the node policy. If the result is compatible, it means that,
+              when deployed, the node will form an agreement with the agbot and the service will be running on the node.</p>
+            <section id="section-parameters-2">
+              <h4 id="parameters-2">Parameters</h4>
+              <p>query parameters:</p>
+              <table>
+                <caption caption-side="top">Table 4. GET /deploymentcheck/policycompatible JSON parameter fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>checkAll</td>
+                    <td>boolean</td>
+                    <td>return the compatibility check result for all the service versions referenced in the business policy.</td>
+                  </tr>
+                  <tr>
+                    <td>long</td>
+                    <td>boolean</td>
+                    <td>show the input which was used to come up with the result.</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>body:</p>
+              <table>
+                <caption caption-side="top">Table 5. GET /deploymentcheck/policycompatible JSON parameter fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>node_id</td>
+                    <td>string</td>
+                    <td>the exchange id of the node. Mutually exclusive with node_policy.</td>
+                  </tr>
+                  <tr>
+                    <td>node_arch</td>
+                    <td>string</td>
+                    <td>(optional) the architecture of the node.</td>
+                  </tr>
+                  <tr>
+                    <td>node_policy</td>
+                    <td>json</td>
+                    <td>the node policy that will be put in the exchange. Mutually exclusive with node_id. Please refer to <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/node_policy_input.json" target="_blank" class="externalLink">node policy sample </a>                      for the format.</td>
+                  </tr>
+                  <tr>
+                    <td>business_policy_id</td>
+                    <td>string</td>
+                    <td>the exchange id of the business policy. Mutually exclusive with business_policy.</td>
+                  </tr>
+                  <tr>
+                    <td>business_policy</td>
+                    <td>json</td>
+                    <td>the defintion of the business policy that will be put in the exchange. Mutually exclusive with business_policy_id. Please refer to <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/business_policy.json" target="_blank"
+                        class="externalLink">business policy sample </a> for the format.</td>
+                  </tr>
+                  <tr>
+                    <td>service_policy</td>
+                    <td>json</td>
+                    <td>(optional) the service policy that will be put in the exchange. They are for the top level service referenced in the business policy. If omitted, the service policy will be retrieved from the exchange. The service policy has the same
+                      format as the node policy. Please refer to <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/node_policy_input.json" target="_blank" class="externalLink">node policy sample </a> for the format.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-response-2">
+              <h4 id="response-2">Response</h4>
+              <p>code:</p>
+              <ul>
+                <li>200 -- success</li>
+              </ul>
+              <p>body:</p>
+              <table>
+                <caption caption-side="top">Table 6. GET /deploymentcheck/policycompatible JSON response fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>compatible</td>
+                    <td>bool</td>
+                    <td>the policies are compatible or not.</td>
+                  </tr>
+                  <tr>
+                    <td>reason</td>
+                    <td>map</td>
+                    <td>the key is the exchange id for a service and the value is the reason why this service is not compatible. It lists reasons for all the service versions referenced in the business policy (or pattern) if checkAll=1 is set in the url.</td>
+                  </tr>
+                  <tr>
+                    <td>input</td>
+                    <td>json</td>
+                    <td>the input which is used to come up with the compatibility check result. It has the same structure as the paramter body above but with details filled by the code. For example, if a business policy id is given, the business policy will
+                      be retrieved from the exchange and set in the input field. The input is only shown when the API is called with long=1 in the url.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-example-2">
+              <h4 id="example-2">Example</h4>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">read</span> -d <span class="hljs-string">&#x27;&#x27;</span> comp_input &lt;&lt;<span class="hljs-string">EOF
+{
+  &quot;node_id&quot;:  &quot;userdev/an12345,
+  &quot;business_policy_id&quot;: &quot;userdev/bp_location&quot;
+}
+EOF</span>
+
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$comp_input</span>&quot;</span> | curl -sLX GET -w %{http_code} --cacert &amp;lt;cert_file_name&gt; -u myord/myusername:mypassword --data @- https://123.456.78.9:8083/deploycheck/policycompatible?checkAll=1 | jq <span class="hljs-string">&#x27;.&#x27;</span>
+{
+  <span class="hljs-string">&quot;compatible&quot;</span>: <span class="hljs-literal">true</span>,
+  <span class="hljs-string">&quot;reason&quot;</span>: {
+    <span class="hljs-string">&quot;e2edev@somecomp.com/bluehorizon.network-services-location_2.0.6_amd64&quot;</span>: <span class="hljs-string">&quot;Compatible&quot;</span>,
+    <span class="hljs-string">&quot;e2edev@somecomp.com/bluehorizon.network-services-location_2.0.7_amd64&quot;</span>: <span class="hljs-string">&quot;Policy Incompatible: Compatibility Error: Properties do not satisfy node constraint.&quot;</span>
+  }
+}
+</code></pre>
+              <pre class="codeblock"><code class="lang-bash hljs">bp_location=$(&lt;/user/me/input_files/compcheck/business_pol_location.json)
+node_pol=$(&lt;/user/me/input_files/compcheck/node_policy.json)
+service_pol=$(&lt;/user/me/input_files/compcheck/service_policy.json)
+
+<span class="hljs-built_in">read</span> -d <span class="hljs-string">&#x27;&#x27;</span> comp_input &lt;&amp;lt;EOF
+{
+  <span class="hljs-string">&quot;node_policy&quot;</span>:      <span class="hljs-variable">$node_pol</span>,
+  <span class="hljs-string">&quot;business_policy&quot;</span>:  <span class="hljs-variable">$bp_location</span>,
+  <span class="hljs-string">&quot;service_policy&quot;</span>:   <span class="hljs-variable">$service_pol</span>
+}
+EOF
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$comp_input</span>&quot;</span> | curl -sLX GET -w %{http_code} --cacert &amp;lt;cert_file_name&gt; -u myord/myusername:mypassword --data @- https://123.456.78.9:8083/deploycheck/policycompatible | jq <span class="hljs-string">&#x27;.&#x27;</span>
+{
+  <span class="hljs-string">&quot;compatible&quot;</span>: <span class="hljs-literal">true</span>,
+  <span class="hljs-string">&quot;reason&quot;</span>: {
+    <span class="hljs-string">&quot;e2edev@somecomp.com/bluehorizon.network-services-location_2.0.6_amd64&quot;</span>: <span class="hljs-string">&quot;Compatible&quot;</span>,
+  }
+}
+</code></pre>
+            </section>
+          </section>
+          <section id="section-api-get-deploycheckuserinputcompatible">
+            <h3 id="api-get-deploycheckuserinputcompatible"><strong>API:</strong> GET /deploycheck/userinputcompatible</h3>
+            <hr>
+            <p>This API does the user input compatibility check for the given business policy (or a pattern), service definition and node user input. The user input values in the business policy and the node will be merged to check against the service user
+              input requirement defined in the service definition. If the result is compatible, it means that, when deployed, the node will form an agreement with the agbot and the service will be running on the node.</p>
+            <section id="section-parameters-3">
+              <h4 id="parameters-3">Parameters</h4>
+              <p>query parameters:</p>
+              <table>
+                <caption caption-side="top">Table 7. GET /deploymentcheck/userinputcompatible JSON parameter fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>checkAll</td>
+                    <td>boolean</td>
+                    <td>return the compatibility check result for all the service versions referenced in the business policy or pattern.</td>
+                  </tr>
+                  <tr>
+                    <td>long</td>
+                    <td>boolean</td>
+                    <td>show the input which was used to come up with the result.</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>body:</p>
+              <table>
+                <caption caption-side="top">Table 8. GET /deploymentcheck/userinputcompatible JSON parameter fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>node_id</td>
+                    <td>string</td>
+                    <td>the exchange id of the node. Mutually exclusive with node_user_input.</td>
+                  </tr>
+                  <tr>
+                    <td>node_arch</td>
+                    <td>string</td>
+                    <td>(optional) the architecture of the node.</td>
+                  </tr>
+                  <tr>
+                    <td>node_user_input</td>
+                    <td>json</td>
+                    <td>the user input that will be put in the exchange for the services. Mutually exclusive with node_id. Please refer to <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/user_input.json" target="_blank" class="externalLink">node user input sample </a>                      for the format.</td>
+                  </tr>
+                  <tr>
+                    <td>business_policy_id</td>
+                    <td>string</td>
+                    <td>the exchange id of the business policy. Mutually exclusive with business_policy. Mutually exclusive with pattern_id and pattern.</td>
+                  </tr>
+                  <tr>
+                    <td>business_policy</td>
+                    <td>json</td>
+                    <td>the defintion of the business policy that will be put in the exchange. Mutually exclusive with business_policy_id. Mutually exclusive with pattern_id and pattern. Please refer to <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/business_policy.json"
+                        target="_blank" class="externalLink">business policy sample </a> for the format.</td>
+                  </tr>
+                  <tr>
+                    <td>pattern_id</td>
+                    <td>string</td>
+                    <td>the exchange id of the pattern. Mutually exclusive with pattern. Mutually exclusive with business_policy_id and business_policy.</td>
+                  </tr>
+                  <tr>
+                    <td>pattern</td>
+                    <td>json</td>
+                    <td>the pattern that will be put in the exchange. Mutually exclusive with pattern_id. Mutually exclusive with business_policy_id and business_policy. Please refer to <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/pattern.json"
+                        target="_blank" class="externalLink">pattern sample </a> for the format.</td>
+                  </tr>
+                  <tr>
+                    <td>service</td>
+                    <td>json array</td>
+                    <td>(optional) an array of the top level services that will be put in the exchange. They are referenced in the business policy or pattern. If omitted, the services will be retrieved from the exchange. Please refer to <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/service.json"
+                        target="_blank" class="externalLink">service sample </a> for the format.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-response-3">
+              <h4 id="response-3">Response</h4>
+              <p>code:</p>
+              <ul>
+                <li>200 -- success</li>
+              </ul>
+              <p>body:</p>
+              <table>
+                <caption caption-side="top">Table 9. GET /deploymentcheck/userinputcompatible JSON response fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>compatible</td>
+                    <td>bool</td>
+                    <td>the user inputs are compatible or not.</td>
+                  </tr>
+                  <tr>
+                    <td>reason</td>
+                    <td>map</td>
+                    <td>the key is the exchange id for a service and the value is the reason why this service is not compatible. It lists reasons for all the service versions referenced in the business policy (or pattern) if checkAll=1 is set in the url.</td>
+                  </tr>
+                  <tr>
+                    <td>input</td>
+                    <td>json</td>
+                    <td>the input which is used to come up with the compatibility check result. It has the same structure as the paramter body above but with details filled by the code. For example, if a business policy id is given, the business policy will
+                      be retrieved from the exchange and set in the input field. The input is only shown when the API is called with long=1 in the url.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-example-3">
+              <h4 id="example-3">Example</h4>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">read</span> -d <span class="hljs-string">&#x27;&#x27;</span> comp_input &lt;&lt;<span class="hljs-string">EOF
+{
+  &quot;node_id&quot;:  &quot;userdev/an12345,
+  &quot;pattern_id&quot;: &quot;userdev/pat_location&quot;
+}
+EOF</span>
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$comp_input</span>&quot;</span> | curl -sLX GET -w %{http_code} --cacert &amp;lt;cert_file_name&gt; -u myord/myusername:mypassword --data @- https://123.456.78.9:8083/deploycheck/userinputcompatible?checkAll=1 | jq <span class="hljs-string">&#x27;.&#x27;</span>
+{
+  <span class="hljs-string">&quot;compatible&quot;</span>: <span class="hljs-literal">true</span>,
+  <span class="hljs-string">&quot;reason&quot;</span>: {
+    <span class="hljs-string">&quot;e2edev@somecomp.com/bluehorizon.network-services-location_2.0.6_amd64&quot;</span>: <span class="hljs-string">&quot;Compatible&quot;</span>,
+    <span class="hljs-string">&quot;e2edev@somecomp.com/bluehorizon.network-services-location_2.0.7_amd64&quot;</span>: <span class="hljs-string">&quot;UserInput Incompatible: Failed to verify user input for dependent service e2edev@somecomp.com/bluehorizon.network-services-locgps_2.0.4_amd64. Failed to validate the user input type for variable HZN_LAT. type string, expecting float.&quot;</span>
+  }
+}
+</code></pre>
+              <pre class="codeblock"><code class="lang-bash hljs">bp_location=`cat /user/me/input_files/compcheck/business_pol_location.json`
+node_ui=`cat /user/me/input_files/compcheck/node_ui.json`
+
+<span class="hljs-built_in">read</span> -d <span class="hljs-string">&#x27;&#x27;</span> comp_input &lt;&lt;<span class="hljs-string">EOF
+{
+  &quot;node_user_input&quot;:  $node_ui,
+  &quot;business_policy&quot;:  $bp_location
+}
+EOF</span>
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$comp_input</span>&quot;</span> | curl -sLX GET -w %{http_code} --cacert &amp;lt;cert_file_name&gt; -u myord/myusername:mypassword --data @- https://123.456.78.9:8083/deploycheck/userinputcompatible | jq <span class="hljs-string">&#x27;.&#x27;</span>
+{
+  <span class="hljs-string">&quot;compatible&quot;</span>: <span class="hljs-literal">true</span>,
+  <span class="hljs-string">&quot;reason&quot;</span>: {
+    <span class="hljs-string">&quot;e2edev@somecomp.com/bluehorizon.network-services-location_2.0.6_amd64&quot;</span>: <span class="hljs-string">&quot;Compatible&quot;</span>,
+  }
+}
+</code></pre>
+            </section>
+          </section>
+        </section>
+        <section id="section-horizon-agreement-bot-local-apis">
+          <h2 id="horizon-agreement-bot-local-apis">Horizon Agreement Bot Local APIs</h2>
+          <p>The following APIs should be run on same node where agbot is running.</p>
+        </section>
+        <section id="section-agreement">
+          <h2 id="agreement">Agreement</h2>
+          <section id="section-api-get-agreement">
+            <h3 id="api-get-agreement"><strong>API:</strong> GET /agreement</h3>
+            <hr>
+            <p>Get all the active and archived agreements made on this agbot. The agreements that are being terminated but not yet archived are treated as archived in this API. Please note that the archived agreements get purged after a period of time which
+              is defined by PurgeArchivedAgreementHours in the agbot configuration file. The purged agreements will not be shown by this API.</p>
+            <section id="section-parameters-4">
+              <h4 id="parameters-4">Parameters</h4>
+              <p>none</p>
+            </section>
+            <section id="section-response-4">
+              <h4 id="response-4">Response</h4>
+              <p>code:</p>
+              <ul>
+                <li>200 -- success</li>
+              </ul>
+              <p>body:</p>
+              <table>
+                <caption caption-side="top">Table 10. GET /agreement JSON response fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>agreements</td>
+                    <td>json</td>
+                    <td>contains active and archived agreements</td>
+                  </tr>
+                  <tr>
+                    <td>active</td>
+                    <td>array</td>
+                    <td>an array of current agreements.</td>
+                  </tr>
+                  <tr>
+                    <td>archived</td>
+                    <td>array</td>
+                    <td>an array of terminated agreements.</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>See the GET /agreement/{id} API for documentation of the fields in an agreement.</p>
+            </section>
+            <section id="section-example-4">
+              <h4 id="example-4">Example</h4>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -s http://localhost/agreement | jq <span class="hljs-string">&#x27;.&#x27;</span>
+{
+  <span class="hljs-string">&quot;agreements&quot;</span>: {
+    <span class="hljs-string">&quot;active&quot;</span>: [
+      {
+        <span class="hljs-string">&quot;current_agreement_id&quot;</span>: <span class="hljs-string">&quot;79897cbcfd478b3dff8ec1fca48635b2b88456e1c6813e46b8b82c77ebc6247b&quot;</span>,
+        <span class="hljs-string">&quot;device_id&quot;</span>: <span class="hljs-string">&quot;an12345&quot;</span>,
+        ...
+        <span class="hljs-string">&quot;archived&quot;</span>: <span class="hljs-literal">false</span>,
+        <span class="hljs-string">&quot;terminated_reason&quot;</span>: 0,
+        <span class="hljs-string">&quot;terminated_description&quot;</span>: <span class="hljs-string">&quot;&quot;</span>
+      },
+      {
+        <span class="hljs-string">&quot;current_agreement_id&quot;</span>: <span class="hljs-string">&quot;f1eec810bd82ebe20ca2b07631f9343f784c1fefb226b5e6d6ae28045356c115&quot;</span>,
+        <span class="hljs-string">&quot;device_id&quot;</span>: <span class="hljs-string">&quot;an12345&quot;</span>,
+        ...
+        <span class="hljs-string">&quot;archived&quot;</span>: <span class="hljs-literal">false</span>,
+        <span class="hljs-string">&quot;terminated_reason&quot;</span>: 0,
+        <span class="hljs-string">&quot;terminated_description&quot;</span>: <span class="hljs-string">&quot;&quot;</span>
+      }
+    ],
+    <span class="hljs-string">&quot;archived&quot;</span>: []
+  }
+}
+</code></pre>
+            </section>
+          </section>
+          <section id="section-api-get-agreementid">
+            <h3 id="api-get-agreementid"><strong>API:</strong> GET /agreement/{id}</h3>
+            <hr>
+            <p>Get detailed information for an agreement.</p>
+            <section id="section-parameters-5">
+              <h4 id="parameters-5">Parameters</h4>
+              <table>
+                <caption>Table 11. GET /agreement/{id</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>id</td>
+                    <td>string</td>
+                    <td>the id of the agreement to be retrieved.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-response-5">
+              <h4 id="response-5">Response</h4>
+              <p>code:</p>
+              <ul>
+                <li>200 -- success</li>
+                <li>404 -- the agreement does not exist.</li>
+              </ul>
+              <p>body:</p>
+              <table>
+                <caption>Table 12. GET /agreement/{id</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>current_agreement_id</td>
+                    <td>json</td>
+                    <td>the agreement id for this agreement</td>
+                  </tr>
+                  <tr>
+                    <td>device_id</td>
+                    <td>json</td>
+                    <td>the exchange id of the device in this agreement</td>
+                  </tr>
+                  <tr>
+                    <td>agreement_protocol</td>
+                    <td>json</td>
+                    <td>the name of the agreement protocol used to make the agreement</td>
+                  </tr>
+                  <tr>
+                    <td>agreement_inception_time</td>
+                    <td>json</td>
+                    <td>the time in seconds when the agbot started the agreement protocol</td>
+                  </tr>
+                  <tr>
+                    <td>agreement_creation_time</td>
+                    <td>json</td>
+                    <td>the time in seconds when the agbot sent an agreement proposal to the device</td>
+                  </tr>
+                  <tr>
+                    <td>agreement_finalized_time</td>
+                    <td>json</td>
+                    <td>the time in seconds when the agreement became safely visible on the blockchain</td>
+                  </tr>
+                  <tr>
+                    <td>agreement_timeout</td>
+                    <td>json</td>
+                    <td>the time in seconds when the agreement was terminated by the agreement bot</td>
+                  </tr>
+                  <tr>
+                    <td>proposal_signature</td>
+                    <td>json</td>
+                    <td>the stringified digital signature (using the device's private ethereum key) of the hash of the proposal for this agreement</td>
+                  </tr>
+                  <tr>
+                    <td>proposal</td>
+                    <td>json</td>
+                    <td>the merged policy document that represents the proposal</td>
+                  </tr>
+                  <tr>
+                    <td>proposal_hash</td>
+                    <td>json</td>
+                    <td>the hash of the proposal for this agreement</td>
+                  </tr>
+                  <tr>
+                    <td>consumer_proposal_sig</td>
+                    <td>json</td>
+                    <td>the stringified digital signature (using the agbot's private ethereum key) of the hash of the proposal for this agreement</td>
+                  </tr>
+                  <tr>
+                    <td>policy</td>
+                    <td>json</td>
+                    <td>the agbot policy that was used to create the proposal</td>
+                  </tr>
+                  <tr>
+                    <td>policy_name</td>
+                    <td>json</td>
+                    <td>the name of the policy used to create the proposal</td>
+                  </tr>
+                  <tr>
+                    <td>counter_party_address</td>
+                    <td>json</td>
+                    <td>the ethereum address of the device</td>
+                  </tr>
+                  <tr>
+                    <td>disable_data_verification_checks</td>
+                    <td>json</td>
+                    <td>true if data verification (and metering) is turned off, otherwise false</td>
+                  </tr>
+                  <tr>
+                    <td>data_verification_time</td>
+                    <td>json</td>
+                    <td>the time in seconds when the agbot last detected data being sent by the device</td>
+                  </tr>
+                  <tr>
+                    <td>data_notification_sent</td>
+                    <td>json</td>
+                    <td>the time in seconds when the agbot last sent a data verification message to the device</td>
+                  </tr>
+                  <tr>
+                    <td>metering_notification_sent</td>
+                    <td>json</td>
+                    <td>the time in seconds when the agbot last sent a metering notification message</td>
+                  </tr>
+                  <tr>
+                    <td>metering_notification_msgs</td>
+                    <td>json</td>
+                    <td>the last two metering notification messages sent to the device, ordered newest to oldest</td>
+                  </tr>
+                  <tr>
+                    <td>archived</td>
+                    <td>json</td>
+                    <td>false when the agreement is active, true when it is being terminated or has already terminated</td>
+                  </tr>
+                  <tr>
+                    <td>terminated_reason</td>
+                    <td>json</td>
+                    <td>the termination reason code</td>
+                  </tr>
+                  <tr>
+                    <td>terminated_description</td>
+                    <td>json</td>
+                    <td>the textual description of the terminated_reason code</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-example-5">
+              <h4 id="example-5">Example</h4>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -s http://localhost/agreement/93bcddde28f43cf59761e948ebff45f0ad9e060e3081dcd76e9cc94235d73a90 | jq -r <span class="hljs-string">&#x27;.&#x27;</span>
+{
+  <span class="hljs-string">&quot;current_agreement_id&quot;</span>: <span class="hljs-string">&quot;93bcddde28f43cf59761e948ebff45f0ad9e060e3081dcd76e9cc94235d73a90&quot;</span>,
+  <span class="hljs-string">&quot;device_id&quot;</span>: <span class="hljs-string">&quot;an12345&quot;</span>,
+  <span class="hljs-string">&quot;agreement_protocol&quot;</span>: <span class="hljs-string">&quot;Citizen Scientist&quot;</span>,
+  <span class="hljs-string">&quot;agreement_inception_time&quot;</span>: 1494855357,
+  <span class="hljs-string">&quot;agreement_creation_time&quot;</span>: 1494855357,
+  <span class="hljs-string">&quot;agreement_finalized_time&quot;</span>: 1494855394,
+  <span class="hljs-string">&quot;agreement_timeout&quot;</span>: 0,
+  <span class="hljs-string">&quot;proposal_signature&quot;</span>: <span class="hljs-string">&quot;...&quot;</span>,
+  <span class="hljs-string">&quot;proposal&quot;</span>: <span class="hljs-string">&quot;...&quot;</span>,
+  <span class="hljs-string">&quot;proposal_hash&quot;</span>: <span class="hljs-string">&quot;95c880e862f04a04cfe05bdd414218f3c1e379a805aa11bb52c26f3448faf881&quot;</span>,
+  <span class="hljs-string">&quot;consumer_proposal_sig&quot;</span>: <span class="hljs-string">&quot;...&quot;</span>,
+  <span class="hljs-string">&quot;policy&quot;</span>: <span class="hljs-string">&quot;...&quot;</span>,
+  <span class="hljs-string">&quot;policy_name&quot;</span>: <span class="hljs-string">&quot;Sample policy&quot;</span>,
+  <span class="hljs-string">&quot;counter_party_address&quot;</span>: <span class="hljs-string">&quot;0x7dbec5ed2ec187a56e6cae4e02a8531e9b1a77b3&quot;</span>,
+  <span class="hljs-string">&quot;disable_data_verification_checks&quot;</span>: <span class="hljs-literal">false</span>,
+  <span class="hljs-string">&quot;data_verification_time&quot;</span>: 1494855503,
+  <span class="hljs-string">&quot;data_notification_sent&quot;</span>: 1494855434,
+  <span class="hljs-string">&quot;metering_notification_sent&quot;</span>: 1494855492,
+  <span class="hljs-string">&quot;metering_notification_msgs&quot;</span>: [
+    <span class="hljs-string">&quot;...&quot;</span>,
+    <span class="hljs-string">&quot;...&quot;</span>
+  ],
+  <span class="hljs-string">&quot;archived&quot;</span>: <span class="hljs-literal">false</span>,
+  <span class="hljs-string">&quot;terminated_reason&quot;</span>: 0,
+  <span class="hljs-string">&quot;terminated_description&quot;</span>: <span class="hljs-string">&quot;&quot;</span>
+}
+</code></pre>
+            </section>
+          </section>
+          <section id="section-api-delete-agreementid">
+            <h3 id="api-delete-agreementid"><strong>API:</strong> DELETE /agreement/{id}</h3>
+            <hr>
+            <p>Delete an agreement. The agbot will start new agreement negotiation with the device after the agreement deletion.</p>
+            <section id="section-parameters-6">
+              <h4 id="parameters-6">Parameters</h4>
+              <table>
+                <caption>Table 13. DELETE /agreement/{id</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>id</td>
+                    <td>string</td>
+                    <td>the id of the agreement to be deleted.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-response-6">
+              <h4 id="response-6">Response</h4>
+              <p>code:</p>
+              <ul>
+                <li>200 -- success</li>
+                <li>404 -- the agreement does not exist.</li>
+              </ul>
+              <p>body: none
+              </p>
+            </section>
+            <section id="section-example-6">
+              <h4 id="example-6">Example</h4>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -X DELETE -s http://localhost/agreement/a70042dd17d2c18fa0c9f354bf1b560061d024895cadd2162a0768687ed55533
+</code></pre>
+            </section>
+          </section>
+        </section>
+        <section id="section-policy">
+          <h2 id="policy">Policy</h2>
+          <section id="section-api-get-policy">
+            <h3 id="api-get-policy"><strong>API:</strong> GET /policy</h3>
+            <hr>
+            <p>Get all the names of policies that this agbot hosts.</p>
+            <section id="section-parameters-7">
+              <h4 id="parameters-7">Parameters</h4>
+              <p>none</p>
+            </section>
+            <section id="section-response-7">
+              <h4 id="response-7">Response</h4>
+              <p>code:</p>
+              <ul>
+                <li>200 -- success</li>
+              </ul>
+              <p>body:</p>
+              <table>
+                <caption caption-side="top">Table 14. GET /policy JSON response fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{org}</td>
+                    <td>json</td>
+                    <td>the key is the organization name. The value is a list of the policy names for the organization that are hosted by this agbot.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-example-7">
+              <h4 id="example-7">Example</h4>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -s http://localhost:8046/policy | jq
+{
+  <span class="hljs-string">&quot;public&quot;</span>: [
+    <span class="hljs-string">&quot;netspeed-docker-public_bluehorizon.network-workloads-location-docker-public_public_amd64&quot;</span>,
+    <span class="hljs-string">&quot;netspeed-docker-public_bluehorizon.network-workloads-location_IBM_arm&quot;</span>,
+    <span class="hljs-string">&quot;netspeed-docker-public_bluehorizon.network-workloads-netspeed-docker-public_public_amd64&quot;</span>,
+    <span class="hljs-string">&quot;netspeed-docker-public_bluehorizon.network-workloads-netspeed-docker_IBM_arm&quot;</span>,
+    <span class="hljs-string">&quot;netspeed-docker_bluehorizon.network-workloads-location_IBM_amd64&quot;</span>,
+    <span class="hljs-string">&quot;netspeed-docker_bluehorizon.network-workloads-location_IBM_arm&quot;</span>,
+    <span class="hljs-string">&quot;netspeed-docker_bluehorizon.network-workloads-netspeed-docker_IBM_amd64&quot;</span>,
+    <span class="hljs-string">&quot;netspeed-docker_bluehorizon.network-workloads-netspeed-docker_IBM_arm&quot;</span>
+  ],
+  <span class="hljs-string">&quot;test&quot;</span>: [
+    <span class="hljs-string">&quot;location amd64&quot;</span>,
+    <span class="hljs-string">&quot;location x86_64&quot;</span>
+  ]
+}
+</code></pre>
+            </section>
+          </section>
+          <section id="section-api-get-policyorg">
+            <h3 id="api-get-policyorg"><strong>API:</strong> GET /policy/{org}</h3>
+            <hr>
+            <p>Get all name of the policies this agbot hosts for a organization.</p>
+            <section id="section-parameters-8">
+              <h4 id="parameters-8">Parameters</h4>
+              <table>
+                <caption>Table 15. GET /policy/{org</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>org</td>
+                    <td>string</td>
+                    <td>the name of the organization.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-response-8">
+              <h4 id="response-8">Response</h4>
+              <p>code:</p>
+              <ul>
+                <li>200 -- success</li>
+              </ul>
+              <p>body:</p>
+              <table>
+                <caption>Table 16. GET /policy/{org</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{org}</td>
+                    <td>json</td>
+                    <td>the key is the organization name. The value is a list of the policy names for the organization that are hosted by this agbot.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-example-8">
+              <h4 id="example-8">Example</h4>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -s http://localhost:8046/policy/<span class="hljs-built_in">test</span> | jq
+{
+  <span class="hljs-string">&quot;test&quot;</span>: [
+    <span class="hljs-string">&quot;location amd64&quot;</span>,
+    <span class="hljs-string">&quot;location x86_64&quot;</span>
+  ]
+}
+</code></pre>
+            </section>
+          </section>
+          <section id="section-api-get-policyorgname">
+            <h3 id="api-get-policyorgname"><strong>API:</strong> GET /policy/{org}/{name}</h3>
+            <hr>
+            <p>Get a specific policy.</p>
+            <section id="section-parameters-9">
+              <h4 id="parameters-9">Parameters</h4>
+              <table>
+                <caption>Table 17. GET /policy/{org</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>org</td>
+                    <td>string</td>
+                    <td>the name of the organization.</td>
+                  </tr>
+                  <tr>
+                    <td>name</td>
+                    <td>string</td>
+                    <td>the name of the policy.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-response-9">
+              <h4 id="response-9">Response</h4>
+              <p>code:</p>
+              <ul>
+                <li>200 -- success</li>
+              </ul>
+              <p>body:</p>
+              <table>
+                <caption>Table 18. GET /policy/{org</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>header</td>
+                    <td>json</td>
+                    <td>the header of the policy. It includes the name and the version of the policy.</td>
+                  </tr>
+                  <tr>
+                    <td>patternId</td>
+                    <td>string</td>
+                    <td>the name of the pattern this policy is created for.</td>
+                  </tr>
+                  <tr>
+                    <td>workloads</td>
+                    <td>json</td>
+                    <td>the workload name, version, priority and its deployment information.</td>
+                  </tr>
+                  <tr>
+                    <td>agreementProtocols</td>
+                    <td>array</td>
+                    <td>an array of agreement protocols. Each one includes the name of the agreement protocol.</td>
+                  </tr>
+                  <tr>
+                    <td>properties</td>
+                    <td>array</td>
+                    <td>an array of name value pairs that the current party have.</td>
+                  </tr>
+                  <tr>
+                    <td>dataVerification</td>
+                    <td>json</td>
+                    <td>contains information on how data gets verified.</td>
+                  </tr>
+                  <tr>
+                    <td>nodeHealth</td>
+                    <td>json</td>
+                    <td>contains information on how to determine the health of the node.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-example-9">
+              <h4 id="example-9">Example</h4>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -s http://localhost:8046/policy/public/netspeed-docker_bluehorizon.network-workloads-location_IBM_arm | jq
+{
+  <span class="hljs-string">&quot;header&quot;</span>: {
+    <span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;netspeed-docker_bluehorizon.network-workloads-location_IBM_arm&quot;</span>,
+    <span class="hljs-string">&quot;version&quot;</span>: <span class="hljs-string">&quot;2.0&quot;</span>
+  },
+  <span class="hljs-string">&quot;patternId&quot;</span>: <span class="hljs-string">&quot;public/netspeed-docker&quot;</span>,
+  <span class="hljs-string">&quot;agreementProtocols&quot;</span>: [
+    {
+      <span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;Basic&quot;</span>,
+      <span class="hljs-string">&quot;protocolVersion&quot;</span>: 1
+    }
+  ],
+  <span class="hljs-string">&quot;workloads&quot;</span>: [
+    {
+      <span class="hljs-string">&quot;priority&quot;</span>: {
+        <span class="hljs-string">&quot;priority_value&quot;</span>: 50,
+        <span class="hljs-string">&quot;retries&quot;</span>: 1,
+        <span class="hljs-string">&quot;retry_durations&quot;</span>: 3600,
+        <span class="hljs-string">&quot;verified_durations&quot;</span>: 52
+      },
+      <span class="hljs-string">&quot;workloadUrl&quot;</span>: <span class="hljs-string">&quot;https://bluehorizon.network/services/location&quot;</span>,
+      <span class="hljs-string">&quot;organization&quot;</span>: <span class="hljs-string">&quot;IBM&quot;</span>,
+      <span class="hljs-string">&quot;version&quot;</span>: <span class="hljs-string">&quot;2.0.6&quot;</span>,
+      <span class="hljs-string">&quot;arch&quot;</span>: <span class="hljs-string">&quot;arm&quot;</span>,
+      <span class="hljs-string">&quot;deployment_overrides&quot;</span>: <span class="hljs-string">&quot;{\&quot;services\&quot;:{\&quot;location\&quot;:{\&quot;environment\&quot;:[\&quot;USE_NEW_STAGING_URL=false\&quot;]}}}&quot;</span>,
+      <span class="hljs-string">&quot;deployment_overrides_signature&quot;</span>: <span class="hljs-string">&quot;CmOTNqB...&quot;</span>
+    }
+  ],
+  <span class="hljs-string">&quot;valueExchange&quot;</span>: {},
+  <span class="hljs-string">&quot;dataVerification&quot;</span>: {
+    <span class="hljs-string">&quot;enabled&quot;</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-string">&quot;interval&quot;</span>: 480,
+    <span class="hljs-string">&quot;check_rate&quot;</span>: 15,
+    <span class="hljs-string">&quot;metering&quot;</span>: {
+      <span class="hljs-string">&quot;tokens&quot;</span>: 1,
+      <span class="hljs-string">&quot;per_time_unit&quot;</span>: <span class="hljs-string">&quot;min&quot;</span>,
+      <span class="hljs-string">&quot;notification_interval&quot;</span>: 30
+    }
+  },
+  <span class="hljs-string">&quot;proposalRejection&quot;</span>: {},
+  <span class="hljs-string">&quot;nodeHealth&quot;</span>: {
+    <span class="hljs-string">&quot;missing_heartbeat_interval&quot;</span>: 90,
+    <span class="hljs-string">&quot;check_agreement_status&quot;</span>: 60
+  }
+}
+</code></pre>
+            </section>
+          </section>
+          <section id="section-api-post-policypolicy-nameupgrade">
+            <h3 id="api-post-policypolicy-nameupgrade"><strong>API:</strong> POST /policy/{policy name}/upgrade</h3>
+            <hr>
+            <p>Force a device to attempt a workload upgrade for the given device and given policy.</p>
+            <section id="section-parameters-10">
+              <h4 id="parameters-10">Parameters</h4>
+              <table>
+                <caption>Table 19. POST /policy/{policy name</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>policy name</td>
+                    <td>string</td>
+                    <td>the name of the policy or file name of the policy containing the workload to upgrade.</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>body:</p>
+              <table>
+                <caption>Table 20. POST /policy/{policy name</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>agreementId</td>
+                    <td>string</td>
+                    <td>the agreement id of an agreement between the given policy and the device to be upgraded.</td>
+                  </tr>
+                  <tr>
+                    <td>org</td>
+                    <td>string</td>
+                    <td>the organization in which the policy exists that you want to upgrade.</td>
+                  </tr>
+                  <tr>
+                    <td>device</td>
+                    <td>string</td>
+                    <td>the device id of the device to be upgraded.</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="note">At least one of agreementId or device MUST be specified. Organization is always required.</p>
+            </section>
+            <section id="section-response-10">
+              <h4 id="response-10">Response</h4>
+              <p>code:</p>
+              <ul>
+                <li>200 -- success</li>
+              </ul>
+              <p>body:</p>
+              <p>none</p>
+            </section>
+            <section id="section-example-10">
+              <h4 id="example-10">Example</h4>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -s -X POST -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;device&quot;:&quot;12345678&quot;}&#x27;</span> http://localhost/policy/netspeed%20policy/upgrade
+</code></pre>
+            </section>
+          </section>
+        </section>
+        <section id="section-workload-usage">
+          <h2 id="workload-usage">Workload Usage</h2>
+          <section id="section-api-get-workloadusage">
+            <h3 id="api-get-workloadusage"><strong>API:</strong> GET /workloadusage</h3>
+            <hr>
+            <p>Get current workload usage information for the agreements whose agbot policies have more than one workload priorities.</p>
+            <section id="section-parameters-11">
+              <h4 id="parameters-11">Parameters</h4>
+              <p>none</p>
+            </section>
+            <section id="section-response-11">
+              <h4 id="response-11">Response</h4>
+              <p>code:</p>
+              <ul>
+                <li>200 -- success</li>
+              </ul>
+              <p>body:</p>
+              <table>
+                <caption caption-side="top">Table 21. GET /workloadusage JSON response fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>id</td>
+                    <td>number</td>
+                    <td>primary key of the usage record in the local database</td>
+                  </tr>
+                  <tr>
+                    <td>device_id</td>
+                    <td>string</td>
+                    <td>the device id running a workload for the agbot</td>
+                  </tr>
+                  <tr>
+                    <td>pending_upgrade_time</td>
+                    <td>timestamp</td>
+                    <td>the time (in seconds) when this workload was marked to be upgraded as a result of a policy change</td>
+                  </tr>
+                  <tr>
+                    <td>policy</td>
+                    <td>json</td>
+                    <td>the full consumer (agbot) policy being used to manage a workload on the device</td>
+                  </tr>
+                  <tr>
+                    <td>policy_name</td>
+                    <td>string</td>
+                    <td>the name of the consumer (agbot) policy with a workload on the device</td>
+                  </tr>
+                  <tr>
+                    <td>priority</td>
+                    <td>number</td>
+                    <td>the workload priority currently being used by the device</td>
+                  </tr>
+                  <tr>
+                    <td>retry_count</td>
+                    <td>number</td>
+                    <td>the current number of retries used to get the workload running</td>
+                  </tr>
+                  <tr>
+                    <td>retry_durations</td>
+                    <td>number</td>
+                    <td>the number of seconds within which workload failures must occur in order for the workload rollback feature to cause a workload to rollback to a lower priority workload</td>
+                  </tr>
+                  <tr>
+                    <td>first_try_time</td>
+                    <td>timestamp</td>
+                    <td>the time (number of seconds) when the workload was first attempted</td>
+                  </tr>
+                  <tr>
+                    <td>latest_retry_time</td>
+                    <td>timestamp</td>
+                    <td>the time (number of seconds) when the workload was most recently attempted before declaring the workload to be stable</td>
+                  </tr>
+                  <tr>
+                    <td>disable_retry</td>
+                    <td>boolean</td>
+                    <td>if true, workload retries have been turned off because a stable workload priority was found</td>
+                  </tr>
+                  <tr>
+                    <td>verified_durations</td>
+                    <td>number</td>
+                    <td>the number of seconds of successful data verification before disabling workload rollback retries</td>
+                  </tr>
+                  <tr>
+                    <td>current_agreement_id</td>
+                    <td>string</td>
+                    <td>the agreement id which forms the agreement between the consumer (agbot) and the device</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-example-11">
+              <h4 id="example-11">Example</h4>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -s http://localhost/workloadusage | jq <span class="hljs-string">&#x27;.&#x27;</span>
+[
+  {
+    <span class="hljs-string">&quot;record_id&quot;</span>: 1,
+    <span class="hljs-string">&quot;device_id&quot;</span>: <span class="hljs-string">&quot;an12345&quot;</span>,
+    <span class="hljs-string">&quot;pending_upgrade_time&quot;</span>: 0,
+    <span class="hljs-string">&quot;policy&quot;</span>: <span class="hljs-string">&quot;...&quot;</span>,
+    <span class="hljs-string">&quot;policy_name&quot;</span>: <span class="hljs-string">&quot;netspeed policy&quot;</span>,
+    <span class="hljs-string">&quot;priority&quot;</span>: 2,
+    <span class="hljs-string">&quot;retry_count&quot;</span>: 0,
+    <span class="hljs-string">&quot;retry_durations&quot;</span>: 1800,
+    <span class="hljs-string">&quot;current_agreement_id&quot;</span>: <span class="hljs-string">&quot;9a0a76bbbb06a6d35e66992b0e6dade8f1ecab992f9c93dbcc7f076a20583790&quot;</span>,
+    <span class="hljs-string">&quot;first_try_time&quot;</span>: 1495649010,
+    <span class="hljs-string">&quot;latest_retry_time&quot;</span>: 0,
+    <span class="hljs-string">&quot;disable_retry&quot;</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-string">&quot;verified_durations&quot;</span>: 45
+  }
+]
+</code></pre>
+            </section>
+          </section>
+        </section>
+        <section id="section-status">
+          <h2 id="status">Status</h2>
+          <section id="section-api-get-status">
+            <h3 id="api-get-status"><strong>API:</strong> GET /status</h3>
+            <hr>
+            <p>Get the connectivity, configuration, and blockchain status on the agbot. The output includes the status of all blockchain containers, agent configuration and the agbot host's connectivity.</p>
+            <section id="section-parameters-12">
+              <h4 id="parameters-12">Parameters</h4>
+              <p>none</p>
+            </section>
+            <section id="section-response-12">
+              <h4 id="response-12">Response</h4>
+              <p>code:</p>
+              <ul>
+                <li>200 -- success</li>
+              </ul>
+              <p>body:</p>
+              <table>
+                <caption caption-side="top">Table 22. GET /status JSON response fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>configuration</td>
+                    <td>json</td>
+                    <td>the configuration data.</td>
+                  </tr>
+                  <tr>
+                    <td>configuration.exchange_api</td>
+                    <td>string</td>
+                    <td>the url for the exchange being used by the Horizon agent.</td>
+                  </tr>
+                  <tr>
+                    <td>configuration.exchange_version</td>
+                    <td>string</td>
+                    <td>the current version of the exchange being used.</td>
+                  </tr>
+                  <tr>
+                    <td>configuration.preferred_exchange_version</td>
+                    <td>string</td>
+                    <td>the preferred version for the exchange in order to use all the Horizon functions.</td>
+                  </tr>
+                  <tr>
+                    <td>configuration.required_minimum_exchange_version</td>
+                    <td>string</td>
+                    <td>the required minimum version for the exchange.</td>
+                  </tr>
+                  <tr>
+                    <td>configuration.architecture</td>
+                    <td>string</td>
+                    <td>the hardware architecture of the node as returned from the Go language API runtime.GOARCH.</td>
+                  </tr>
+                  <tr>
+                    <td>connectivity</td>
+                    <td>json</td>
+                    <td>whether or not the node has network connectivity with some remote sites.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-example-12">
+              <h4 id="example-12">Example</h4>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -s http://localhost:8046/status | jq <span class="hljs-string">&#x27;.&#x27;</span>
+{
+  <span class="hljs-string">&quot;configuration&quot;</span>: {
+    <span class="hljs-string">&quot;exchange_api&quot;</span>: <span class="hljs-string">&quot;https://exchange.staging.bluehorizon.network/api/v1/&quot;</span>,
+    <span class="hljs-string">&quot;exchange_version&quot;</span>: <span class="hljs-string">&quot;1.55.0&quot;</span>,
+    <span class="hljs-string">&quot;required_minimum_exchange_version&quot;</span>: <span class="hljs-string">&quot;1.49.0&quot;</span>,
+    <span class="hljs-string">&quot;preferred_exchange_version&quot;</span>: <span class="hljs-string">&quot;1.55.0&quot;</span>,
+    <span class="hljs-string">&quot;architecture&quot;</span>: <span class="hljs-string">&quot;amd64&quot;</span>,
+    <span class="hljs-string">&quot;horizon_version&quot;</span>: <span class="hljs-string">&quot;2.17.2&quot;</span>
+  },
+  <span class="hljs-string">&quot;liveHealth&quot;</span>: {
+    <span class="hljs-string">&quot;lastDBHeartbeat&quot;</span>: 1609137731
+  }
+}
+</code></pre>
+            </section>
+          </section>
+          <section id="section-api-get-statusworkers">
+            <h3 id="api-get-statusworkers"><strong>API:</strong> GET /status/workers</h3>
+            <hr>
+            <p>Get the current Horizon agent worker status and the status transition logs.</p>
+            <section id="section-parameters-13">
+              <h4 id="parameters-13">Parameters</h4>
+              <p>none</p>
+            </section>
+            <section id="section-response-13">
+              <h4 id="response-13">Response</h4>
+              <p>code:</p>
+              <ul>
+                <li>200 -- success</li>
+              </ul>
+              <p>body:</p>
+              <table>
+                <caption caption-side="top">Table 23. GET /status/workers JSON response fields</caption>
+                <thead>
+                  <tr>
+                    <th>name</th>
+                    <th>type</th>
+                    <th>description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>workers</td>
+                    <td>json</td>
+                    <td>the current status of each worker and its subworkers.</td>
+                  </tr>
+                  <tr>
+                    <td>worker_status_log</td>
+                    <td>string array</td>
+                    <td>the history of the worker status changes.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="section-example-13">
+              <h4 id="example-13">Example</h4>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -s http://localhost:8046/status/workers | jq
+{
+  <span class="hljs-string">&quot;workers&quot;</span>: {
+    <span class="hljs-string">&quot;AgBot&quot;</span>: {
+      <span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;AgBot&quot;</span>,
+      <span class="hljs-string">&quot;status&quot;</span>: <span class="hljs-string">&quot;initialized&quot;</span>,
+      <span class="hljs-string">&quot;subworker_status&quot;</span>: {
+        <span class="hljs-string">&quot;AgBotGovernAgreements&quot;</span>: <span class="hljs-string">&quot;started&quot;</span>,
+        <span class="hljs-string">&quot;AgBotGovernArchivedAgreements&quot;</span>: <span class="hljs-string">&quot;started&quot;</span>,
+        <span class="hljs-string">&quot;AgBotGovernBlockchain&quot;</span>: <span class="hljs-string">&quot;started&quot;</span>,
+        <span class="hljs-string">&quot;AgBotPolicyGenerator&quot;</span>: <span class="hljs-string">&quot;started&quot;</span>,
+        <span class="hljs-string">&quot;AgBotPolicyWatcher&quot;</span>: <span class="hljs-string">&quot;started&quot;</span>,
+        <span class="hljs-string">&quot;AgbotHeartBeat&quot;</span>: <span class="hljs-string">&quot;started&quot;</span>
+      }
+    },
+    <span class="hljs-string">&quot;BasicProtocolHandler&quot;</span>: {
+      <span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;BasicProtocolHandler&quot;</span>,
+      <span class="hljs-string">&quot;status&quot;</span>: <span class="hljs-string">&quot;initialized&quot;</span>,
+      <span class="hljs-string">&quot;subworker_status&quot;</span>: {
+        <span class="hljs-string">&quot;129b5b8c-11da-45d4-98b4-fc8b191ae38a&quot;</span>: <span class="hljs-string">&quot;started&quot;</span>,
+        <span class="hljs-string">&quot;1dcb639c-45ee-43bc-bd39-6104eac7a03d&quot;</span>: <span class="hljs-string">&quot;started&quot;</span>,
+        <span class="hljs-string">&quot;3843f354-531e-44af-9f24-9d79737ca401&quot;</span>: <span class="hljs-string">&quot;started&quot;</span>,
+      }
+    }
+  },
+  <span class="hljs-string">&quot;worker_status_log&quot;</span>: [
+    <span class="hljs-string">&quot;2018-05-02 19:25:11 Worker AgBot: started.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker BasicProtocolHandler: initialized.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker BasicProtocolHandler: subworker 3843f354-531e-44af-9f24-9d79737ca401 started.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker BasicProtocolHandler: subworker 1dcb639c-45ee-43bc-bd39-6104eac7a03d started.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker BasicProtocolHandler: subworker 129b5b8c-11da-45d4-98b4-fc8b191ae38a started.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker AgBot: subworker AgbotHeartBeat added.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker AgBot: subworker AgBotGovernAgreements added.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker AgBot: subworker AgBotGovernArchivedAgreements added.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker AgBot: subworker AgBotPolicyWatcher added.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker AgBot: subworker AgBotPolicyGenerator added.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker AgBot: initialized.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker AgBot: subworker AgbotHeartBeat started.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker AgBot: subworker AgBotGovernAgreements started.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker AgBot: subworker AgBotGovernArchivedAgreements started.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker AgBot: subworker AgBotPolicyWatcher started.&quot;</span>,
+    <span class="hljs-string">&quot;2018-05-02 19:25:13 Worker AgBot: subworker AgBotPolicyGenerator started.&quot;</span>
+  ]
+}
+</code></pre></section>
+          </section>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

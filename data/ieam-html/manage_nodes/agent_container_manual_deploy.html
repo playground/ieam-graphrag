@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-07-18">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="{{ shortdesc }}">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Starting the Horizon agent in a container on Linux or macOS</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="starting-the-horizon-agent-in-a-container-on-linux-or-macos" role="article">
+      <section id="section-starting-the-horizon-agent-in-a-container-on-linux-or-macos">
+        <h1 id="starting-the-horizon-agent-in-a-container-on-linux-or-macos">Starting the Horizon agent in a container on Linux or macOS</h1>
+        <p id="container-agent"></p>
+        <p>There are several techniques to start the agent in a container providing different levels of ease and flexibility.</p>
+        <ul>
+          <li>Option 1 - The <a href="https://github.com/open-horizon/anax/tree/master/agent-install" target="_blank" class="externalLink">agent-install instructions </a> provide a <code>--container</code> option to download and launch the agent in a container.</li>
+          <li>Option 2 - If you have already installed the Horizon CLI package, it installed a <code>horizon-container</code> script onto your system that can be used to start the anax in container.</li>
+          <li>Option 3 - Manually start the docker container with custom parameters.</li>
+        </ul>
+        <section id="section-container-prereqs">
+          <h2 id="container-prereqs">Prerequisites</h2>
+          <p>Docker or Podman needs to be installed on the host device. Review <a href="https://docs.docker.com/engine/install/" target="_blank" class="externalLink">instructions on installing Docker on Linux</a> or the <a href="https://podman.io/getting-started/installation"
+              target="_blank" class="externalLink">instructions on installing Podman on Linux</a>. macOS users might require a Docker Desktop license, if necessary, and install Docker on your device. For more information, see the <a href="https://docs.docker.com/docker-for-mac/install/"
+              target="_blank" class="externalLink">Docker installation for Mac</a> documentation.</p>
+          <p>If your management hub uses Secure Socket Layer (SSL) encryption, the management hub SSL certificate is required.</p>
+        </section>
+        <section id="section-option-1-agent-installsh-container">
+          <h2 id="option-1-agent-installsh-container">Option 1 - <code>agent-install.sh --container</code></h2>
+          <p>For a simplified process to getting an agent running, see the <code>--container</code> option in <a href="https://github.com/open-horizon/anax/tree/master/agent-install" target="_blank" class="externalLink">agent-install instructions </a>.</p>
+        </section>
+        <section id="section-option-2-horizon-container-start">
+          <h2 id="option-2-horizon-container-start">Option 2 - <code>horizon-container start</code></h2>
+          <p>Run the <code>horizon-container start</code> command to start the agent in a container.</p>
+          <pre class="codeblock"><code class="lang-text hljs">$ horizon-container -?
+Usage: /usr/bin/horizon-container {start|stop|update} [index-num] [default-file]
+  start:  pull the latest horizon docker image and start it
+  stop:   unregister the node and stop/remove the horizon docker container
+  update: stop the horizon container (w/o unregistering), pull the latest docker image, and start it. Any running services will remain running.
+
+Arguments:
+  index-num:      an integer number identifying this instance of horizon when running multiple horizon containers on the same host. Default is 1.
+  default-file:   a default file to use to set common environment variables for the horizon agent like HZN_EXCHANGE_URL, HZN_FSS_CSSURL, HZN_AGBOT_URL, HZN_DEVICE_ID, HZN_NODE_ID, HZN_AGENT_PORT and HZN_MGMT_HUB_CERT_PATH. If not specified and /etc/default/horizon exists on the host, that will be used.
+</code></pre>
+        </section>
+        <section id="section-option-3-manual-docker-run-instructions-linux-only">
+          <h2 id="option-3-manual-docker-run-instructions-linux-only">Option 3 - Manual <code>docker run</code> instructions (Linux only)</h2>
+          <p>Use these docker run instructions to start the agent in a container, which provides more control over details than that allowed by the horizon-container script or agent-install.sh script.</p>
+          <section id="section-container-start">
+            <h3 id="container-start">Starting the agent</h3>
+            <ol>
+              <li>
+                <p>Before starting the container, create a configuration file for the agent. The configuration file should include the following:</p>
+                <ul>
+                  <li>HZN_EXCHANGE_URL=<code>&lt;address of your exchange&gt;</code></li>
+                  <li>HZN_FSS_CSSURL=<code>&lt;css address&gt;</code></li>
+                  <li>HZN_ORG_ID=<code>&lt;the org this node should be in&gt;</code></li>
+                  <li>HZN_EXCHANGE_USER_AUTH=<code>&lt;exchange username:password&gt;</code> (or apikey)</li>
+                  <li>HZN_AGBOT_URL=<code>&lt;agbot api address&gt;</code></li>
+                  <li>HZN_MGMT_HUB_CERT_PATH=<code>&lt;path to the ssl certificate file on the host machine&gt;</code></li>
+                </ul>
+                <p>Optional:</p>
+                <ul>
+                  <li>HZN_NODE_ID=<code>&lt;a name for your node&gt;</code></li>
+                  <li>If this parameter is not included, the node will be assigned a random alphanumeric identifier.</li>
+                  <li>(DEPRECATED) HZN_DEVICE_ID=<code>&lt;a name for your node&gt;</code></li>
+                </ul>
+              </li>
+              <li>
+                <p>Prior to starting the container, export the following variables:</p>
+                <ul>
+                  <li>HZN_AGENT_IMAGE=<code>&lt;name of the agent container image in the repo&gt;</code>
+                    <ul>
+                      <li>This should include the url for the repository if it is not the default one.</li>
+                    </ul>
+                  </li>
+                  <li>HZN_AGENT_IMAGE_TAG=<code>&lt;version of the agent container to use&gt;</code></li>
+                  <li>CONFIG_FILE=<code>&lt;Location of the configuration file&gt;</code>
+                    <ul>
+                      <li>The configuration file with the contents from step 1.</li>
+                    </ul>
+                  </li>
+                  <li>DOCKER_NAME=<code>&lt;name for the agent container&gt;</code></li>
+                  <li>HORIZON_AGENT_PORT=<code>&lt;port number&gt;</code>
+                    <ul>
+                      <li>The port to expose from the container that hzn will call the agent on. This is typically 8081.</li>
+                    </ul>
+                  </li>
+                  <li>DOCKER_ADD_HOSTS=&quot;--add-host=$<code>&lt;host name to add to container hosts file&gt;</code>&quot;
+                    <ul>
+                      <li>This is only necessary if the exchange or CSS url will not be resolvable from inside the agent container.</li>
+                      <li>Use this syntax <code>--add-host=edge-openhorizon.com:169.22.10.179</code></li>
+                    </ul>
+                  </li>
+                </ul>
+                <p>Example:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">HZN_AGENT_IMAGE=openhorizon/amd64_anax
+HZN_AGENT_IMAGE_TAG=latest
+CONFIG_FILE=/etc/default/horizon
+HZN_MGMT_HUB_CERT_PATH=/etc/horizon/agent-install.crt
+DOCKER_NAME=horizon1
+HORIZON_AGENT_PORT=8081
+</code></pre>
+              </li>
+              <li>
+                <p>Prior to starting the container, create several shared volume directory paths:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> fssBasePath=<span class="hljs-variable">$HOME</span>/tmp/horizon
+<span class="hljs-built_in">export</span> fssHostSharePath=<span class="hljs-variable">${fssBasePath}</span>/<span class="hljs-variable">${DOCKER_NAME}</span>
+
+<span class="hljs-comment"># create fss domain socket path, ess auth path and secret path</span>
+mkdir -p <span class="hljs-variable">${fssHostSharePath}</span>/fss-domain-socket
+mkdir -p <span class="hljs-variable">${fssHostSharePath}</span>/ess-auth
+mkdir -p <span class="hljs-variable">${fssHostSharePath}</span>/secrets
+mkdir -p <span class="hljs-variable">${fssHostSharePath}</span>/nmp
+</code></pre>
+              </li>
+              <li>
+                <p>Start the container by running this docker command:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">docker run <span class="hljs-variable">$DOCKER_ADD_HOSTS</span> -d \
+--restart always \
+--name <span class="hljs-variable">$DOCKER_NAME</span> \
+--privileged -p 127.0.0.1:<span class="hljs-variable">$HORIZON_AGENT_PORT</span>:8510 \
+-e DOCKER_NAME=<span class="hljs-variable">$DOCKER_NAME</span> \
+-e HZN_VAR_RUN_BASE=<span class="hljs-variable">$fssHostSharePath</span> \
+-v /var/run/docker.sock:/var/run/docker.sock \
+-v <span class="hljs-variable">$CONFIG_FILE</span>:/etc/default/horizon:ro \
+-v <span class="hljs-variable">$HZN_MGMT_HUB_CERT_PATH</span>:<span class="hljs-variable">$HZN_MGMT_HUB_CERT_PATH</span> \
+-v <span class="hljs-variable">${DOCKER_NAME}</span>_var:/var/horizon/ \
+-v <span class="hljs-variable">${DOCKER_NAME}</span>_etc:/etc/horizon/ \
+-v <span class="hljs-variable">$fssHostSharePath</span>:<span class="hljs-variable">$fssHostSharePath</span> \
+<span class="hljs-variable">$HZN_AGENT_IMAGE</span>:<span class="hljs-variable">$HZN_AGENT_IMAGE_TAG</span>
+
+<span class="hljs-built_in">export</span> HORIZON_URL=http://localhost:<span class="hljs-variable">$HORIZON_AGENT_PORT</span>
+</code></pre>
+                <p>The docker run command uses the following arguments.</p>
+                <ul>
+                  <li>&quot;--name $DOCKER_NAME&quot;
+                    <ul>
+                      <li>Names the container something meaningful.</li>
+                    </ul>
+                  </li>
+                  <li>&quot;--add-host=$HZN_EXCHANGE_HOSTS&quot;
+                    <ul>
+                      <li>This allows you to add the exchange to the containers host list.</li>
+                    </ul>
+                  </li>
+                  <li>&quot;-p 127.0.0.1:$HORIZON_AGENT_PORT:$ANAX_AGENT_PORT&quot;
+                    <ul>
+                      <li>This exposes a port where <code>hzn</code> can reach the agent.</li>
+                    </ul>
+                  </li>
+                  <li>&quot;-e HZN_VAR_RUN_BASE&quot;
+                    <ul>
+                      <li>Tells the agent where to store edge sync service files.</li>
+                    </ul>
+                  </li>
+                  <li>&quot;-e DOCKER_NAME=$DOCKER_NAME&quot;
+                    <ul>
+                      <li>Tells the agent the container name.</li>
+                    </ul>
+                  </li>
+                  <li>&quot;-v /var/run/docker.sock:/var/run/docker.sock&quot;
+                    <ul>
+                      <li>Gives the container access to the docker socket so it can control service containers.</li>
+                      <li>If you are running podman, set up an alias from podman.sock to /var/run/docker.sock or specify /run/podman/podman.sock</li>
+                    </ul>
+                  </li>
+                  <li>&quot;-v $CONFIG_FILE_MOUNT:/etc/default/horizon:ro&quot;
+                    <ul>
+                      <li>The configuration file lets you set variables to tell the agent about itself and the exchange it is to work with.</li>
+                    </ul>
+                  </li>
+                  <li>&quot;-v $HZN_MGMT_HUB_CERT_PATH:$HZN_MGMT_HUB_CERT_PATH&quot;
+                    <ul>
+                      <li>Maps the ssl certificate for the exchange into the agent container. The agent will look for the certificate wherever <code>HZN_MGMT_HUB_CERT_PATH</code> is set to in the configuration file.</li>
+                    </ul>
+                  </li>
+                  <li>&quot;-v $DOCKER_NAME_var:/var/horizon/&quot;
+                    <ul>
+                      <li>This volume will store the database for the agent.</li>
+                    </ul>
+                  </li>
+                  <li>&quot;-v $DOCKER_NAME_etc:/etc/horizon/&quot;
+                    <ul>
+                      <li>This volume contains some initial configuration information for the agent.</li>
+                      <li>This file in the container image is non-empty so mounting it to a non-empty host folder will cause the agent to fail.</li>
+                    </ul>
+                  </li>
+                  <li>&quot;-v ${fssHostSharePath}:${fssHostSharePath}&quot;
+                    <ul>
+                      <li>This volume is used by the edge sync service for storing models downloaded by the service.</li>
+                    </ul>
+                  </li>
+                  <li>&quot;$HZN_AGENT_IMAGE:$HZN_AGENT_IMAGE_TAG&quot;
+                    <ul>
+                      <li>The agent container image that will be started.</li>
+                    </ul>
+                  </li>
+                  <li>&quot;export HORIZON_URL=http://localhost:$HORIZON_AGENT_PORT&quot;
+                    <ul>
+                      <li>This exported variable tells the horizon CLI how to reach the agent on the port exposed from the container.</li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <p>To register the agent with a policy, run <code>hzn policy new &gt; node_pol.json</code>, then edit the <code>node_pol.json</code> file to match the deployment policy for the service you want to deploy.</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">source</span> <span class="hljs-variable">$CONFIG_FILE</span>
+hzn register --policy node_pol.json
+</code></pre>
+              </li>
+              <li>
+                <p>To register the agent with a pattern:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">source</span> <span class="hljs-variable">$CONFIG_FILE</span>
+hzn register -p &amp;lt;pattern-name&gt;
+</code></pre>
+              </li>
+            </ol>
+          </section>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Typically, service deployment patterns can be published to the IBM Edge Application Manager (IEAM) hub after a developer published an edge service in the horizon exchange.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Using patterns</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="using_patterns" role="article">
+      <section id="section-using_patterns">
+        <h1 id="using_patterns">Using patterns</h1>
+        <p>Typically, service deployment patterns can be published to the IBM Edge Application Manager (IEAM) hub after a developer published an edge service in the horizon exchange.</p>
+        <p>The hzn CLI provides capabilities to list and manage patterns in the Horizon exchange, including commands to list, publish, verify, update, and remove service deployment patterns. It also provides a way to list and remove cryptographic keys that
+          are associated with a specific deployment pattern.</p>
+        <p>For a full list of CLI commands and further details:</p>
+        <pre class="codeblock"><code class="lang-bash hljs">hzn exchange pattern -h
+</code></pre>
+        <section id="section-example">
+          <h2 id="example">Example</h2>
+          <p>Sign and create (or update) a pattern resource in the Horizon exchange:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange pattern publish --json-file=JSON-FILE [&amp;lt;flags&gt;]
+</code></pre>
+        </section>
+        <section id="section-using-deployment-patterns">
+          <h2 id="using-deployment-patterns">Using deployment patterns</h2>
+          <p>Using a deployment pattern is a straightforward and simple way to deploy a service to your edge node. You specify the top-level service, or multiple top-level services, to be deployed to your edge node and IEAM handles the rest, including the
+            deployment of any dependent services your top-level service might have.</p>
+          <p>After you create and add a service to the IEAM exchange, you need to create a <code>pattern.json</code> file, similar to:</p>
+          <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;IBM/pattern-ibm.cpu2evtstreams&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;owner&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;root/root&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Edge ibm.cpu2evtstreams Service Pattern for arm architectures&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Pattern for ibm.cpu2evtstreams sending cpu and gps info to the IBM Event Streams&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;public&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;services&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;serviceUrl&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ibm.cpu2evtstreams&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;serviceOrgid&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;IBM&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;serviceArch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;arm&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;serviceVersions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+          <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1.4.3&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;priority&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;upgradePolicy&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-punctuation">}</span>
+          <span class="hljs-punctuation">}</span>
+        <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;dataVerification&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+          <span class="hljs-attr">&quot;metering&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-punctuation">}</span>
+        <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;nodeHealth&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+          <span class="hljs-attr">&quot;missing_heartbeat_interval&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1800</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;check_agreement_status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1800</span>
+        <span class="hljs-punctuation">}</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;agreementProtocols&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Basic&quot;</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;lastUpdated&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2020-10-24T14:46:44.341Z[UTC]&quot;</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+          <p>This code is an example of a <code>pattern.json</code> file for the <code>ibm.cpu2evtstreams</code> service for <code>arm</code> devices. As shown here, there is no need to specify <code>cpu_percent</code> and <code>gps</code> (dependent services
+            of <code>cpu2evtstreams</code>). That task is taken care of by the <code>service_definition.json</code> file, so a successfully registered edge node runs those workloads automatically.</p>
+          <p>The <code>pattern.json</code> file gives you the ability to customize rollback settings in the <code>serviceVersions</code> section. You can specify multiple older versions of your service and give each version a priority for your edge node
+            to roll back to if there is an error with your new version. In addition to assigning a priority to each rollback version, you can specify things like number and duration of retry attempts before falling back to a lower priority version of
+            the specified service.</p>
+          <p>You can also set any configuration variables your service might need to correctly function centrally when you publish your deployment pattern by including them in the <code>userInput</code> section near the bottom. When the <code>ibm.cpu2evtstreams</code>            service is published, it passes with it the credentials necessary to publish data to IBM Event Streams, which can be done with:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange pattern publish -f pattern.json
+</code></pre>
+          <p>With the pattern published, you can then register an arm device to it:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn register -p pattern-ibm.cpu2evtstreams-arm
+</code></pre>
+          <p>This command deploys <code>ibm.cpu2evtstreams</code> and any dependent services to your node.</p>
+          <p class="note">A <code>userInput.json</code> file is not passed into the <code>hzn register</code> command above, as it would if you were following the steps in <a href="https://github.com/open-horizon/examples/tree/master/edge/evtstreams/cpu2evtstreams#-using-the-cpu-to-ibm-event-streams-edge-service-with-deployment-pattern"
+              target="_blank" class="externalLink">Using the CPU To IBM Event Streams Edge Service with Deployment Pattern </a> repository example. Because user inputs were passed with the pattern itself, any edge node that registers automatically has access
+            to those environment variables.</p>
+          <p>All <code>ibm.cpu2evtstreams</code> workloads can be stopped by unregistering:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn unregister -fD
+</code></pre></section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

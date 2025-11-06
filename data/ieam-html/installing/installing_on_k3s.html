@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-09-16">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="To install IEAM on a K3s system, you must first install K3s and Operator Lifecycle Manager (OLM).">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Installing IEAM on K3s</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="installing-ieam-on-k3s" role="article">
+      <section id="section-installing-ieam-on-k3s">
+        <h1 id="installing-ieam-on-k3s">Installing IEAM on K3s</h1>
+        <p>To install IEAM on a <a href="https://k3s.io/">K3s</a> system, you must first install K3s and Operator Lifecycle Manager (OLM).</p>
+        <p>The instructions in this topic are valid for the following operating systems:</p>
+        <ul>
+          <li>Ubuntu 24.04 or Ubuntu 22.04</li>
+          <li>Red Hat Enterprise Linux® 9.6</li>
+        </ul>
+        <section id="section-prerequisites">
+          <h2 id="prerequisites">Prerequisites</h2>
+          <p>Before you install and configure on a K3s system, make sure that your system meets the following prerequisites:</p>
+          <ul>
+            <li>K3s v1.32.3+k3s1 or later is installed.</li>
+            <li>IEAM is configured with an external Identity Provider (IDP). For more information, see <a href="../hub/integrate_with_idp.html#configuring-idp">Configuring the IDP</a>.</li>
+            <li>An active internet connection is available. This connection might be required for dependencies.</li>
+          </ul>
+        </section>
+        <section id="section-installing-k3s-and-olm">
+          <h2 id="installing-k3s-and-olm">Installing K3s and OLM</h2>
+          <p>Complete the following steps to install K3s and OLM.</p>
+          <ol>
+            <li>
+              <p>To install K3s, run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC=<span class="hljs-string">&quot;--disable traefik&quot;</span> sh -s - --write-kubeconfig-mode 644
+</code></pre>
+              <p><strong>Installation command notes:</strong></p>
+              <ul>
+                <li>Traefik is the default ingress controller for K3s, but IEAM uses <code>nginx</code>. The command disables Traefik for this reason. For more information, see the <a href="https://github.com/kubernetes/ingress-nginx">Ingress NGINX controller</a>                  repository.</li>
+                <li>The command sets the permissions of the <code>kubeconfig</code> file to <code>644</code>. This change simplifies access to the file and avoids permission problems for regular users and for tools that access the cluster.</li>
+                <li>For more information about the configuration options, see <a href="https://docs.k3s.io/installation/configuration">K3s Configuration Options</a>.</li>
+              </ul>
+            </li>
+            <li>
+              <p>Verify that the status of K3s is <code>active (running)</code>. Run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">systemctl status k3s
+</code></pre>
+            </li>
+            <li>
+              <p>Install and configure OLM. For example, run a command like this:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -sL https://github.com/operator-framework/operator-lifecycle-manager/releases/download/v0.32.0/install.sh | bash -s v0.32.0
+</code></pre>
+              <p>For more information about OLM, see the <a href="https://olm.operatorframework.io/">Operator Lifecycle Manager</a> web site.</p>
+            </li>
+            <li>
+              <p>To verify that OLM installed successfully, run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl get pods -n olm
+</code></pre>
+              <p>The output is similar to the following example:</p>
+              <pre class="screen"><code class="lang-bash hljs">NAME                                READY   STATUS      RESTARTS   AGE
+catalog-operator-6cc5b9dfcf-cjpbz   1/1     Running     0          105m
+olm-operator-5674f4fd6b-ttkkn       1/1     Running     0          105m
+operatorhubio-catalog-ngp74         1/1     Running     0          104m
+packageserver-57f4567ddc-9gl8l      1/1     Running     0          104m
+packageserver-57f4567ddc-xblqd      1/1     Running     0          104m
+</code></pre>
+            </li>
+          </ol>
+          <!--
+4. Install MetalLB for load balancing. For example, run a command like this:
+
+    ```bash {: .codeblock}
+    kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.14.9/config/manifests/metallb-native.yaml
+    ```
+5. Configure MetalLB and include a range of IP addresses that can be used to manage ingress. For example, run a command like this:
+
+    ```bash {: .codeblock}
+    kubectl apply -f - <<EOF
+    apiVersion: metallb.io/v1beta1
+    kind: IPAddressPool
+    metadata:
+      name: ieam-ip-pool
+      namespace: metallb-system
+    spec:
+      addresses:
+      - 192.0.2.1-192.0.2.3  # Insert your range of IP addresses here
+    ---
+    apiVersion: metallb.io/v1beta1
+    kind: L2Advertisement
+    metadata:
+      name: l2-advert
+      namespace: metallb-system
+    EOF
+    ```-->
+        </section>
+        <section id="section-deploying-ieam-on-k3s">
+          <h2 id="deploying-ieam-on-k3s">Deploying IEAM on K3s</h2>
+          <p id="deploy-ieam-on-k3s"></p>
+          <ol>
+            <li>
+              <p>Set the following environment variables:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> NAMESPACE=<span class="hljs-string">&quot;&amp;lt;installation-namespace&gt;&quot;</span>
+<span class="hljs-built_in">export</span> CLUSTER_DOMAIN=<span class="hljs-string">&quot;&amp;lt;cluster-domain-name&gt;&quot;</span>
+</code></pre>
+              <p class="note">For the cluster domain name, you can use <code>uname -a</code> to identify the hostname or use your actual domain.</p>
+            </li>
+            <li>
+              <p>Create the namespace where you want to install IEAM. Run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl create namespace <span class="hljs-variable">$NAMESPACE</span>
+</code></pre>
+            </li>
+            <li>
+              <p>Create an entitlement key to authenticate to the IBM Entitled Registry: <a href="https://myibm.ibm.com/products-services/containerlibrary">https://myibm.ibm.com/products-services/containerlibrary</a></p>
+            </li>
+            <li>
+              <p>Define an image pull secret called <code>ibm-entitlement-key</code> that contains the entitlement key created in the previous step:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl -n <span class="hljs-variable">$NAMESPACE</span> create secret docker-registry ibm-entitlement-key --docker-server=cp.icr.io --docker-username=cp --docker-password=&amp;lt;your-ibm-key-value&gt;
+kubectl -n <span class="hljs-variable">$NAMESPACE</span> patch serviceaccount  default -p <span class="hljs-string">&#x27;{&quot;imagePullSecrets&quot;: [{&quot;name&quot;: &quot;ibm-entitlement-key&quot;}]}&#x27;</span>
+</code></pre>
+            </li>
+            <li>
+              <p>Create the catalog source for the IBM Operator Catalog. For example, run a command like this:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl apply -f - &amp;lt;&amp;lt;EOF
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-operator-catalog
+  namespace: <span class="hljs-variable">$NAMESPACE</span>
+spec:
+  displayName: ibm-operator-catalog
+  publisher: IBM Content
+  sourceType: grpc
+  image: icr.io/cpopen/ibm-operator-catalog
+  secrets:
+      - <span class="hljs-string">&quot;ibm-entitlement-key&quot;</span>
+  updateStrategy:
+    registryPoll:
+      interval: 45m
+EOF
+</code></pre>
+            </li>
+            <li>
+              <p>Create the <code>ibm-edge-operatorgroup</code> operator group:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl apply -f - &amp;lt;&amp;lt;EOF
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: ibm-edge-operatorgroup
+  namespace: <span class="hljs-variable">$NAMESPACE</span>
+spec:
+  targetNamespaces:
+    - <span class="hljs-variable">$NAMESPACE</span>
+EOF
+</code></pre>
+            </li>
+            <li>
+              <p>Subscribe to the IEAM operator catalog:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl apply -f - &amp;lt;&amp;lt;EOF
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: ibm-eamhub-subscription
+  namespace: <span class="hljs-variable">$NAMESPACE</span>
+spec:
+  channel: v5.0
+  name: ibm-eamhub-operator-catalog
+  <span class="hljs-built_in">source</span>: ibm-operator-catalog
+  sourceNamespace: <span class="hljs-variable">$NAMESPACE</span>
+  installPlanApproval: Automatic
+EOF
+</code></pre>
+            </li>
+            <li>
+              <p>Create a secret that contains the client secret of the client application in your IDP:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl apply -f - &lt;&lt; <span class="hljs-string">EOF
+apiVersion: v1
+kind: Secret
+metadata:
+  name: idp-client-secret
+  namespace: $NAMESPACE
+type: Opaque
+stringData:
+  client-secret: &lt;idp-client-secret&gt;
+EOF</span>
+</code></pre>
+              <p>For more information about the client secret, see <a href="../hub/integrate_with_idp.html">Integrating IEAM with an IDP</a>.</p>
+            </li>
+            <li>
+              <p>When the status of the <code>ibm-eamhub-controller-manager</code> pod is <code>READY</code>, run the following command to create an EamHub:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl apply -f - &amp;lt;&amp;lt;EOF
+apiVersion: eam.edge.ibm.com/v1beta1
+kind: EamHub
+metadata:
+  name: ibm-edge
+  namespace: <span class="hljs-variable">$NAMESPACE</span>
+spec:
+  clusterDomain: <span class="hljs-variable">$CLUSTER_DOMAIN</span>
+  license:
+    accept: <span class="hljs-literal">true</span>
+  authConfig:
+    oidcIssuerUrl: &lt;issuer-url&gt;
+    userInfoUrl: &lt;user-info-url&gt;
+    clientId: &lt;idp-client-id&gt;
+    clientSecret:
+      name: idp-client-secret
+      key: client-secret
+    groupsClaim: &lt;name-of-group-claim&gt;
+EOF
+</code></pre>
+            </li>
+            <li>
+              <p>Wait a few minutes, then verify the installation. To verify the installation, follow the steps in <a href="../hub/post_install.html">Post-installation configuration</a>.</p>
+            </li>
+            <li>
+              <p>Verify that IEAM is running. Complete the following steps:</p>
+              <ol>
+                <li>
+                  <p>Get the hostname of the <code>ibm-edge-external-ingress</code> resource. Run the following command:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">kubectl get configmap ibm-edge-hostname-cm -ojson | jq -r <span class="hljs-string">&#x27;.data[&quot;hostname&quot;]&#x27;</span>
+</code></pre>
+                  <p>The output shows the hostname of the Ingress resource. For example:</p>
+                  <pre class="screen"><code class="lang-bash hljs">
+NAME                        CLASS        HOSTS                                 ADDRESS     PORTS     AGE
+ibm-edge-external-ingress   ieam-nginx   ibm-edge.k3stest1.hub.example.com     192.0.2.1   80, 443   59s
+</code></pre>
+                </li>
+                <li>
+                  <p>Open a web browser and enter a URL for the IEAM UI similar to the following example:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">https://&amp;lt;hostname&gt;/edge
+</code></pre>
+                  <p>The URL might look like the following example:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">https://a050b7ba553f1472fa681aa672dc8592-1421187487.us-east-1.elb.amazonaws.com/edge
+</code></pre>
+                  <p>If the IEAM UI displays successfully, IEAM is running correctly.</p>
+                </li>
+              </ol>
+            </li>
+          </ol>
+        </section>
+        <section id="section-deploying-ieam-on-k3s-in-a-multinode-cluster">
+          <h2 id="deploying-ieam-on-k3s-in-a-multinode-cluster">Deploying IEAM on K3s in a multinode cluster</h2>
+          <p>To deploy IEAM on K3s in a multinode cluster, do one of the following:</p>
+          <ul>
+            <li>Deploy IEAM with a remote database configuration. For more information, see <a href="../hub/configuration.html#remote">Remote database configuration</a>.</li>
+            <li>Deploy IEAM with a local database configuration, but with the high availability feature disabled. That is, when you create an EamHub, set the value of <code>ieam_database_HA</code> to <code>false</code> in the CR. Use a similar command to
+              the command in step 8 of <a href="#deploy-ieam-on-k3s">Deploying IEAM on K3s</a>. For more information about configuration options, see <a href="../hub/configuration.html#common-config-options">EamHub Common Configuration Options</a>.</li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

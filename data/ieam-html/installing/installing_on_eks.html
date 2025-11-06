@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-09-16">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="To install IEAM on an Amazon Elastic Kubernetes Service (EKS) system, you must first provision an EKS cluster and install Operator Lifecycle Manager (OLM).">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Installing IEAM on EKS</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="installing-ieam-on-eks" role="article">
+      <section id="section-installing-ieam-on-eks">
+        <h1 id="installing-ieam-on-eks">Installing IEAM on EKS</h1>
+        <p>To install IEAM on an Amazon Elastic Kubernetes Service (EKS) system, you must first provision an EKS cluster and install Operator Lifecycle Manager (OLM).</p>
+        <section id="section-prerequisites">
+          <h2 id="prerequisites">Prerequisites</h2>
+          <p>Before you install and configure on an EKS system, make sure that your system meets the following prerequisites:</p>
+          <ul>
+            <li>
+              <p>Your EKS cluster is provisioned. To verify that your cluster is provisioned, run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">aws eks list-clusters
+</code></pre>
+              <p>For information about the resource requirements for your cluster, see <a href="../hub/cluster_sizing.html">Sizing and system requirements</a>.</p>
+            </li>
+            <li>
+              <p>The AWS CLI (<strong>aws</strong>) is installed on the cluster.</p>
+            </li>
+            <li>
+              <p>IEAM is configured with an external Identity Provider (IDP). For more information, see <a href="../hub/integrate_with_idp.html#configuring-idp">Configuring the IDP</a>.</p>
+            </li>
+            <li>
+              <p>An active internet connection is available. This connection might be required for dependencies.</p>
+            </li>
+          </ul>
+        </section>
+        <section id="section-configure-kubectl-setup-storage-and-install-olm">
+          <h2 id="configure-kubectl-setup-storage-and-install-olm">Configure kubectl, setup storage, and install OLM</h2>
+          <p>Complete the following steps to configure kubectl, set a default storage class, and install Operator Lifecycle Manager (OLM).</p>
+          <ol>
+            <li>
+              <p>Configure <code>kubectl</code> to target your EKS cluster:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">aws eks --region &amp;lt;cluster-region&gt; update-kubeconfig --name &amp;lt;cluster-name&gt; 
+</code></pre>
+            </li>
+            <li>
+              <p>Create an Amazon EKS add-on for <code>aws-ebs-csi-driver</code>. For information about how to create the add-on, see the <a href="https://docs.aws.amazon.com/eks/latest/userguide/creating-an-add-on.html">Amazon EKS User Guide</a>.</p>
+            </li>
+            <li>
+              <p>To verify that the <code>ebs-sc</code> storage class is running, run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl get storageclass
+</code></pre>
+            </li>
+            <li>
+              <p>If no storage class has a <code>(default)</code> label, you can set a default storage class. For example, the following command sets the default storage class to <code>gp2</code>:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl patch storageclass gp2 -p <span class="hljs-string">&#x27;{&quot;metadata&quot;: {&quot;annotations&quot;: {&quot;storageclass.kubernetes.io/is-default-class&quot;:&quot;true&quot;}}}&#x27;</span>
+</code></pre>
+            </li>
+            <li>
+              <p>To allocate an elastic IP address on your EKS cluster to allow access to IEAM, run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">aws ec2 allocate-address
+</code></pre>
+            </li>
+            <li>
+              <p>Install OLM. For example, run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">curl -sL https://github.com/operator-framework/operator-lifecycle-manager/releases/download/v0.32.0/install.sh | bash -s v0.32.0
+</code></pre>
+              <p>For more information about OLM, see the <a href="https://olm.operatorframework.io/">Operator Lifecycle Manager</a> web site.</p>
+            </li>
+            <li>
+              <p>To verify that OLM installed successfully, run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl get pods -n olm
+</code></pre>
+              <p>The output is similar to the following example:</p>
+              <pre class="screen"><code class="lang-bash hljs">NAME                                READY   STATUS      RESTARTS   AGE
+catalog-operator-6cc5b9dfcf-cjpbz   1/1     Running     0          105m
+olm-operator-5674f4fd6b-ttkkn       1/1     Running     0          105m
+operatorhubio-catalog-ngp74         1/1     Running     0          104m
+packageserver-57f4567ddc-9gl8l      1/1     Running     0          104m
+packageserver-57f4567ddc-xblqd      1/1     Running     0          104m
+</code></pre>
+            </li>
+          </ol>
+        </section>
+        <section id="section-deploying-ieam-on-eks">
+          <h2 id="deploying-ieam-on-eks">Deploying IEAM on EKS</h2>
+          <ol>
+            <li>
+              <p>Create a variable for the namespace where you want to install IEAM:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> NAMESPACE=<span class="hljs-string">&quot;ibm-edge&quot;</span>
+</code></pre>
+            </li>
+            <li>
+              <p>Create the namespace where you want to install IEAM. Run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl create namespace <span class="hljs-variable">$NAMESPACE</span>
+</code></pre>
+            </li>
+            <li>
+              <p>Create an entitlement key to authenticate to the IBM Entitled Registry: <a href="https://myibm.ibm.com/products-services/containerlibrary">https://myibm.ibm.com/products-services/containerlibrary</a></p>
+            </li>
+            <li>
+              <p>Define an image pull secret called <code>ibm-entitlement-key</code> that contains the entitlement key created in the previous step:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl -n <span class="hljs-variable">$NAMESPACE</span> create secret  docker-registry ibm-entitlement-key --docker-server=cp.icr.io --docker-username=cp --docker-password=&lt;your-ibm-key-value&gt;
+</code></pre>
+            </li>
+            <li>
+              <p>Create the catalog source for the IBM Operator Catalog. For example, run a command like this:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl apply -f - &amp;lt;&amp;lt;EOF
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-operator-catalog
+  namespace: <span class="hljs-variable">$NAMESPACE</span>
+spec:
+  displayName: ibm-operator-catalog
+  publisher: IBM Content
+  sourceType: grpc
+  image: icr.io/cpopen/ibm-operator-catalog
+  updateStrategy:
+    registryPoll:
+      interval: 45m
+EOF
+</code></pre>
+            </li>
+            <li>
+              <p>Create the <code>ibm-edge-operatorgroup</code> operator group:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl apply -f - &amp;lt;&amp;lt;EOF
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: ibm-edge-operatorgroup
+  namespace: <span class="hljs-variable">$NAMESPACE</span>
+spec:
+  targetNamespaces:
+    - <span class="hljs-variable">$NAMESPACE</span>
+EOF
+</code></pre>
+            </li>
+            <li>
+              <p>Subscribe to the IEAM operator catalog:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl apply -f - &amp;lt;&amp;lt;EOF
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: ibm-eamhub-subscription
+  namespace: <span class="hljs-variable">$NAMESPACE</span>
+spec:
+  channel: v5.0
+  name: ibm-eamhub-operator-catalog
+  <span class="hljs-built_in">source</span>: ibm-operator-catalog
+  sourceNamespace: <span class="hljs-variable">$NAMESPACE</span>
+  installPlanApproval: Automatic
+EOF
+</code></pre>
+            </li>
+            <li>
+              <p>Create a secret that contains the client secret of the client application in your IDP:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl apply -f - &lt;&lt; <span class="hljs-string">EOF
+apiVersion: v1
+kind: Secret
+metadata:
+  name: idp-client-secret
+  namespace: $NAMESPACE
+type: Opaque
+stringData:
+  client-secret: &lt;idp-client-secret&gt;
+EOF</span>
+</code></pre>
+              <p>For more information about the client secret, see <a href="../hub/integrate_with_idp.html">Integrating IEAM with an IDP</a>.</p>
+            </li>
+            <li>
+              <p>When the status of the <code>ibm-eamhub-controller-manager</code> pod is <code>READY</code>, run the following command to create an EamHub instance:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl apply -f - &amp;lt;&amp;lt;EOF
+apiVersion: eam.edge.ibm.com/v1beta1
+kind: EamHub
+metadata:
+  name: ibm-edge
+  namespace: <span class="hljs-variable">$NAMESPACE</span>
+spec:
+  cluster_external_ips:
+    - [&amp;lt;your-elastic-ip-address&gt;]
+  license:
+    accept: <span class="hljs-literal">true</span>
+  authConfig:
+    oidcIssuerUrl: &lt;issuer-url&gt;
+    userInfoUrl: &lt;user-info-url&gt;
+    clientId: &lt;idp-client-id&gt;
+    clientSecret:
+      name: idp-client-secret
+      key: client-secret
+    groupsClaim: &lt;name-of-group-claim&gt;
+EOF
+</code></pre>
+              <p>For information about to get your Elastic IP address, see <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html">Elastic IP addresses</a>.</p>
+              <p>For more information about configuring authentication, see <a href="../hub/integrate_with_idp.html">Integrating IEAM with an IDP</a>.</p>
+            </li>
+            <li>
+              <p>Wait a few minutes, then verify the installation. To verify the installation, follow the steps in <a href="../hub/post_install.html">Post installation configuration</a>.</p>
+            </li>
+          </ol>
+          <!--
+    ```bash {: .codeblock}
+    kubectl -n $NAMESPACE get pods
+    ```
+    The output is similar to the following example:
+
+    ```bash {: .screen}
+    NAME                                                              READY   STATUS             RESTARTS          AGE
+    agbotdb-cluster-1                                                 1/1     Running            12 (16h ago)      11d
+    agbotdb-cluster-2                                                 1/1     Running            7                 11d
+    agbotdb-cluster-3                                                 1/1     Running            5 (3d9h ago)      11d
+    c493eacb2943ed4ae075d231e60545ff2df987c11f50636e9067bfde4djgp5k   0/1     Completed          0                 11d
+    exchangedb-cluster-1                                              1/1     Running            9 (3d9h ago)      11d
+    exchangedb-cluster-2                                              1/1     Running            4 (3d10h ago)     11d
+    exchangedb-cluster-3                                              1/1     Running            7 (3d9h ago)      11d
+    fdodb-cluster-1                                                   1/1     Running            6 (3d9h ago)      11d
+    fdodb-cluster-2                                                   1/1     Running            5 (3d9h ago)      11d
+    fdodb-cluster-3                                                   1/1     Running            5 (3d9h ago)      11d
+    ibm-eamhub-controller-manager-57db7b84d5-sh77p                    1/1     Running            2 (3d10h ago)     11d
+    ibm-edge-agbot-7bdb496b47-85dqv                                   1/1     Running            9 (28h ago)       11d
+    ibm-edge-agbot-7bdb496b47-nwdsr                                   1/1     Running            8 (28h ago)       11d
+    ibm-edge-css-76bcd45c-dw2sn                                       1/1     Running            1 (3d10h ago)     11d
+    ibm-edge-css-76bcd45c-j2jcz                                       1/1     Running            1 (3d10h ago)     11d
+    ibm-edge-css-76bcd45c-p7zcf                                       1/1     Running            1 (3d10h ago)     11d
+    ibm-edge-cssdb-server-0                                           1/1     Running            1 (3d10h ago)     11d
+    ibm-edge-exchange-85c697f84b-5gzdt                                1/1     Running            10 (3d10h ago)    11d
+    ibm-edge-exchange-85c697f84b-klw2j                                1/1     Running            10 (3d10h ago)    11d
+    ibm-edge-exchange-85c697f84b-vc4mw                                1/1     Running            5 (3d10h ago)     11d
+    ibm-edge-fdo-0                                                    0/1     Running            1 (3m3s ago)      11d
+    ibm-edge-vault-0                                                  1/1     Running            0                 11d
+    ibm-edge-vault-bootstrap-fk6vk                                    0/1     Completed          0                 11d
+    ibm-edge-ui-6c6459f97c-7qlnd                                      1/1     Running            1 (3d10h ago)     11d
+    ibm-edge-ui-6c6459f97c-ddmdv                                      1/1     Running            1 (3d10h ago)     11d
+    ibm-edge-ui-6c6459f97c-dtvg5                                      1/1     Running            1 (3d10h ago)     11d
+    ibm-operator-catalog-t45cd                                        1/1     Running            1 (3d10h ago)     11d
+    ibm-usage-metering-catalog-source-hk5pf                           1/1     Running            0                 11d
+    ```    -->
+          <ol start="11">
+            <li>
+              <p>Verify that IEAM is running. Complete the following steps:</p>
+              <ol>
+                <li>
+                  <p>Get the hostname of the <code>ibm-edge-external-ingress</code> resource. Run the following command:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">kubectl get configmap ibm-edge-hostname-cm -ojson | jq -r <span class="hljs-string">&#x27;.data[&quot;hostname&quot;]&#x27;</span>
+</code></pre>
+                  <p>The output shows the hostname of the Ingress resource. For example:</p>
+                  <pre class="screen"><code class="lang-bash hljs"> NAME                        CLASS        HOSTS                                                                     ADDRESS                                                                                 PORTS     AGE
+ ibm-edge-external-ingress   ieam-nginx   a050b7ba553f1472fa681aa672dc8592-1421187487.us-east-1.elb.amazonaws.com   192.0.2.1,a050b7ba553f1472fa681aa672dc8592-1421187487.us-east-1.elb.amazonaws.com   80, 443   103m
+</code></pre>
+                </li>
+                <li>
+                  <p>Open a web browser and enter a URL for the IEAM UI similar to the following example:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">https://&amp;lt;hostname&gt;/edge
+</code></pre>
+                  <p>The URL might look like the following example:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">https://a050b7ba553f1472fa681aa672dc8592-1421187487.us-east-1.elb.amazonaws.com/edge
+</code></pre>
+                  <p>If the IEAM UI displays successfully, IEAM is running correctly.</p>
+                </li>
+              </ol>
+            </li>
+          </ol>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

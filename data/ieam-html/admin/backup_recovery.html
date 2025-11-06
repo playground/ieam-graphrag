@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-07-04">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Use the ieam-backup.sh and ieam-restore-data.sh scripts to back up and restore IBM Edge Application Manager (IEAM) data. IEAM uses both remote and local databases to store backups.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Data backup and recovery</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="data_backup" role="article">
+      <section id="section-data_backup">
+        <h1 id="data_backup">Data backup and recovery</h1>
+        <p>Use the <code>ieam-backup.sh</code> and <code>ieam-restore-data.sh</code> scripts to back up and restore IBM Edge Application Manager (IEAM) data. IEAM uses both remote and local databases to store backups.</p>
+        <p>For more information about cluster-wide data backup and recovery, see the instructions in the following documentation:</p>
+        <ul>
+          <li><a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/backup_and_restore/control-plane-backup-and-restore#backup-etcd">Backing up etcd</a> (Red Hat OpenShift Container Platform)</li>
+          <li><a href="https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/">Operating etcd clusters for Kubernetes</a> (Other CNCF-certified Kubernetes environments)</li>
+        </ul>
+        <p>If you are using a different version of OpenShift Container Platform, select the appropriate version on the OpenShift Container Platform documentation page.</p>
+        <section id="section-prerequisites">
+          <h2 id="prerequisites">Prerequisites</h2>
+          <ul>
+            <li><code>yq</code> (must be v4). For more information, see <a href="https://mikefarah.gitbook.io/yq/upgrading-from-v3">Upgrading from V3</a>.</li>
+          </ul>
+        </section>
+        <section id="section-ibm-edge-application-manager-backup-and-recovery">
+          <h2 id="ibm-edge-application-manager-backup-and-recovery">IBM Edge Application Manager backup and recovery</h2>
+          <p>IEAM backup procedures differ slightly depending on the type of databases you are using. These databases are referred as local or remote.</p>
+          <table>
+            <caption caption-side="top">Table 1. Database types</caption>
+            <thead>
+              <tr>
+                <th>Database type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Local</td>
+                <td>These databases are installed (by default) as OpenShift resources onto your OpenShift cluster</td>
+              </tr>
+              <tr>
+                <td>Remote</td>
+                <td>These databases are provisioned external to the cluster. For example, these databases can be on-premises or a cloud provider SaaS offering.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>The configuration setting that governs which databases are used is set during installation time in your custom resource as <strong>spec.ieam_local_databases</strong>, and is true by default.</p>
+          <p>To determine the active value for an installed IEAM instance, complete the following steps:</p>
+          <p class="note">Assume that <code>eamhub</code> is installed in a namespace that is called <code>ibm-edge</code>.</p>
+          <ol>
+            <li>
+              <p>To set a namespace for the current context, run a command like this:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl config set-context --current --namespace=&amp;lt;namespace&gt;
+</code></pre>
+            </li>
+            <li>
+              <p>To get the status of the local database, run a command like this:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl get eamhub ibm-edge -o jsonpath=<span class="hljs-string">&quot;{.spec.ieam_local_databases}&quot;</span>
+</code></pre>
+              <p>If the command returns no output, IEAM uses local databases to store backups.</p>
+            </li>
+          </ol>
+          <p>For more information about configuring remote databases at installation time, see <a href="../hub/configuration.html">Configure IEAM</a>.</p>
+          <p class="note">Switching between local and remote databases is not supported.</p>
+          <p>The IBM Edge Application Manager product does not automatically back up your data. You are responsible for backing up content at your chosen cadence and storing those backups in a separate secure location to ensure recoverability. Because secret
+            backups contain encoded authentication content for database connections and management hub application authentication, store them in a secure location.</p>
+          <p>If you are using your own remote databases, ensure that those databases are backed up. This documentation does not describe how to back up the data of those remote databases.</p>
+          <section id="section-backup-procedure">
+            <h3 id="backup-procedure">Backup procedure</h3>
+            <ol>
+              <li>
+                <p>Make sure that you are connected to your cluster as an administrator.</p>
+              </li>
+              <li>
+                <p>Make sure that you have enough space to contain the backup by running the following commands to check database usage:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">kubectl <span class="hljs-built_in">exec</span> -it agbotdb-cluster-1 -- sh -c <span class="hljs-string">&#x27;du -sh /var/lib/postgresql/data&#x27;</span> &amp;&amp; \
+kubectl <span class="hljs-built_in">exec</span> -it exchangedb-cluster-1 -- sh -c <span class="hljs-string">&#x27;du -sh /var/lib/postgresql/data&#x27;</span> &amp;&amp; \
+kubectl <span class="hljs-built_in">exec</span> -ti ibm-edge-cssdb-server-0 -c mongod -- sh -c <span class="hljs-string">&#x27;du -sh /data/db&#x27;</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Back up your data and secrets with the <code>ieam-backup.sh</code> script. To find out how to use the script, use the <strong>-h</strong> option as shown in the following example:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">ibm-eam-5.0.0-bundle/tools/ieam-backup.sh -h
+</code></pre>
+                <p class="note">The backup script automatically detects the type of databases that you used when you configured IEAM.</p>
+                <ul>
+                  <li>
+                    <p>If you run the script with no options, the backup folder is created where the script ran. The folder name follows this naming pattern: <strong>ibm-edge-backup/$DATE/</strong></p>
+                    <pre class="codeblock"><code class="lang-bash hljs">ibm-eam-5.0.0-bundle/tools/ieam-backup.sh
+</code></pre>
+                  </li>
+                  <li>
+                    <p>If a <strong>local database</strong> installation was detected, your backup contains a <strong>customresource</strong> directory, a <strong>databaseresources</strong> directory, and two yaml files:</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">root@testk3s41:~/db/ibm-edge-backup/20250703_031827<span class="hljs-comment"># ls -l</span>
+total 20
+drwxr-xr-x 2 root root   28 Jul  3 03:18 customresource
+drwxr-xr-x 3 root root 4096 Jul  3 03:19 databaseresources
+-rw-r--r-- 1 root root 9964 Jul  3 03:18 ibm-edge-auth-secret.yaml
+-rw-r--r-- 1 root root 3301 Jul  3 03:18 ibm-edge-config.yaml
+</code></pre>
+                  </li>
+                  <li>
+                    <p>If a <strong>remote database</strong> installation was detected, you see the same directories as for a local database, but three yaml files instead of two.</p>
+                    <pre class="codeblock"><code class="lang-bash hljs">root@testk3s41:~/db/ibm-edge-backup/20250703_031827<span class="hljs-comment"># ls -l</span>
+total 20
+drwxr-xr-x 2 root root   28 Jul  3 03:18 customresource
+drwxr-xr-x 3 root root 4096 Jul  3 03:19 databaseresources
+-rw-r--r-- 1 root root 1047 oct  3 03:18 ibm-edge-auth-overrides.yaml
+-rw-r--r-- 1 root root 9964 Jul  3 03:18 ibm-edge-auth-secret.yaml
+-rw-r--r-- 1 root root 3301 Jul  3 03:18 ibm-edge-config.yaml
+</code></pre>
+                  </li>
+                </ul>
+              </li>
+            </ol>
+          </section>
+          <section id="section-restore-procedure">
+            <h3 id="restore-procedure">Restore Procedure</h3>
+            <p class="note">When local databases are used or are restored to new or empty remote databases, IEAM's autonomous design results in a known challenge when it restores backups to the management hub.</p>
+            <p>To restore backups, an identical management hub must be installed. If this new hub is installed without entering <strong>ieam_maintenance_mode</strong> during the initial installation, it is likely that all edge nodes, which were previously
+              registered, unregister themselves. This requires them to be reregistered.</p>
+            <p>This situation occurs when the edge node recognizes that it no longer exists in the exchange because the database is now empty. Enable <strong>ieam_maintenance_mode</strong> to avoid this by starting the database resources only for the management
+              hub. This allows restoration to complete before the remaining management hub resources (which use those databases) are started.</p>
+            <p><strong>Notes</strong>:</p>
+            <ul>
+              <li>
+                <p>Restore backups to the same IEAM version where the backup was taken; for example, a 5.0.0 IEAM backup can only be restored to a 5.0.0 IEAM installation.</p>
+              </li>
+              <li>
+                <p>When your <strong>Custom Resource</strong> file was backed up, it was automatically modified to enter <strong>ieam_maintenance_mode</strong> immediately upon reapplication to the cluster.</p>
+              </li>
+              <li>
+                <p>The restore scripts examine the <strong>[path/to/backup]/customresource/eamhub-cr.yaml</strong> file to determine what type of database was used previously.</p>
+              </li>
+            </ul>
+            <ol>
+              <li>
+                <p>Make sure that you are connected to your cluster as an administrator, and a valid backup was created. On the cluster where the backup was made, run the following command to delete the <strong>eamhub</strong> custom resource (this assumes
+                  the default name of <strong>ibm-edge</strong> was used for the custom resource):</p>
+                <pre class="codeblock"><code class="lang-bash hljs">kubectl delete eamhub ibm-edge
+</code></pre>
+              </li>
+              <li>
+                <p>Delete the persistent volume claims provisioned by management hub components. Ensure only claims that include <strong>ibm-edge</strong> in their names are deleted because this step removes data (assuming the default name of <strong>ibm-edge</strong>                  for the custom resource). Modify the following loop as needed:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-keyword">for</span> CLAIM <span class="hljs-keyword">in</span> $(kubectl get pvc | grep -E <span class="hljs-string">&#x27;agbot|exchange|css|vault|fdo&#x27;</span> | awk <span class="hljs-string">&#x27;{print $1}&#x27;</span>)
+<span class="hljs-keyword">do</span>
+   kubectl delete pvc <span class="hljs-variable">$CLAIM</span>
+<span class="hljs-keyword">done</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Verify that <strong>ieam_maintenance_mode</strong> is correct:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">yq <span class="hljs-string">&#x27;.items[0].spec.ieam_maintenance_mode&#x27;</span> ibm-edge-backup/20250703_031827/customresource/eamhub-cr.yaml
+</code></pre>
+              </li>
+              <li>
+                <p>Run the <code>ieam-restore-k8s-resources.sh</code> script with option <strong>-f</strong> defined to point at your backup:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">ibm-eam-5.0.0-bundle/tools/ieam-restore-k8s-resources.sh -f ibm-edge-backup/20250703_031827/
+</code></pre>
+                <p>Wait until all the database, and vault pods are running before proceeding. It is possible that vault may continually restart and the vault bootstrap may reach an <code>Error</code> state. These is expected, and it is ok to proceed.</p>
+              </li>
+              <li>
+                <p>Scale down the <strong>eamhub</strong> operator deployment to pause the operator and end the current control loop:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">kubectl scale deploy ibm-eamhub-controller-manager --replicas=0
+</code></pre>
+              </li>
+              <li>
+                <p>Run the <code>ieam-restore-data.sh</code> script with option <strong>-f</strong> defined to point at your backup:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">ibm-eam-5.0.0-bundle/tools/ieam-restore-data.sh -f ibm-edge-backup/20250703_031827/
+</code></pre>
+              </li>
+              <li>
+                <p>After the script completes and your data has been restored, scale the operator back up to restart the control loop:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">kubectl scale deploy ibm-eamhub-controller-manager --replicas=1
+</code></pre>
+              </li>
+            </ol>
+          </section>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

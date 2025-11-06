@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="High availability (HA) node groups allow an administrator or node owner to group nodes together that are running the same service to ensure the service stays running on at least one of the nodes at all times. HA grouping is enforced by the agbot, which will only allow one node in a group to perform an upgrade at a time. Nodes in an HA group still complete agent and service upgrades in a coordinated manner. Nodes can only be in one HA group at a time.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>High availability node groups</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="ha-node-groups" role="article">
+      <section id="section-ha-node-groups">
+        <h1 id="ha-node-groups">High availability node groups</h1>
+        <section id="section-overview">
+          <h2 id="overview">Overview</h2>
+          <p>High availability (HA) node groups allow an administrator or node owner to group nodes together that are running the same service to ensure the service stays running on at least one of the nodes at all times. HA grouping is enforced by the agbot,
+            which will only allow one node in a group to perform an upgrade at a time. Nodes in an HA group still complete agent and service upgrades in a coordinated manner. Nodes can only be in one HA group at a time.</p>
+        </section>
+        <section id="section-creating-ha-node-groups">
+          <h2 id="creating-ha-node-groups">Creating HA node groups</h2>
+          <ol>
+            <li>
+              <p>To generate a template for creating HA node groups run:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn exchange hagroup new
+</code></pre>
+            </li>
+            <li>
+              <p>Copy the output to a file and fill in the required fields. In this example, <code>new-hagroup.json</code></p>
+              <pre class="codeblock"><code class="lang-json hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>             <span class="hljs-comment">/* Optional. The name of the HA group. */</span>
+  <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>      <span class="hljs-comment">/* A description of the HA group. */</span>
+  <span class="hljs-attr">&quot;members&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>            <span class="hljs-comment">/* A list of node names that are members of this group. */</span>
+    <span class="hljs-string">&quot;node1&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-string">&quot;node2&quot;</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+            </li>
+            <li>
+              <p>Create the group in the exchange:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn exchange hagroup add --json-file &amp;lt;new-hagroup.json&gt;
+</code></pre>
+            </li>
+          </ol>
+          <p>While any user can create an HA group, only org administrators or the node's owner can add a node to a group. HA groups become effective as soon as the group is created in the exchange.</p>
+        </section>
+        <section id="section-listing-nodes-in-a-ha-group">
+          <h2 id="listing-nodes-in-a-ha-group">Listing nodes in a HA group</h2>
+          <p>To list the nodes in a HA group run:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange hagroup list &amp;lt;group-name&gt;
+</code></pre>
+        </section>
+        <section id="section-adding-nodes-to-a-ha-group">
+          <h2 id="adding-nodes-to-a-ha-group">Adding nodes to a HA group</h2>
+          <p>After the HA group exists in the exchange, nodes can be added to it in several ways.</p>
+          <ul>
+            <li>
+              <p>At node registration, an HA group for the node can be specified with the flag <code>--ha-group=HA-GROUP</code> where <code>HA-GROUP</code> is the name of the existing HA group.</p>
+            </li>
+            <li>
+              <p>A node (that previously exists in the exchange, need not be registered) can be added to a group with the command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn exchange hagroup member add &amp;lt;group-name&gt; --node=NODE
+</code></pre>
+              <p>where <code>NODE</code> is the node id of the node to add.</p>
+            </li>
+          </ul>
+          <p>Additionally, the HA group template used to originally create the group can be updated with the id of the node to add, then republished with:</p>
+          <pre class="codeblock"><code class="lang-bash hljs"> hzn exchange hagroup add --json-file new-hagroup.json
+</code></pre>
+          <p class="note">If a node is already in an HA group, it must be removed from the group before it can be added to another.</p>
+        </section>
+        <section id="section-removing-nodes-from-ha-groups">
+          <h2 id="removing-nodes-from-ha-groups">Removing nodes from HA groups</h2>
+          <p>Remove nodes from an HA group with this command:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange hagroup member remove &amp;lt;group-name&gt; --node=NODE
+</code></pre>
+          <p>Lastly, to remove the entire HA group from the exchange:</p>
+          <pre class="codeblock"><code class="lang-bash hljs">hzn exchange hagroup remove &amp;lt;group-name&gt;
+</code></pre>
+        </section>
+        <section id="section-limitations">
+          <h2 id="limitations">Limitations</h2>
+          <ul>
+            <li>This feature is only supported for device type nodes. Cluster nodes are expected to use kubernetes operator capabilities to ensure service availability.</li>
+            <li>Services, with current agreements that are running on a node, are still upgraded, even if other nodes in its HA group are offline.</li>
+            <li>If a node is added to an HA group while the node has already started a upgrade, the HA group membership of the node is not enforced until the ongoing service or agent upgrade has completed.</li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

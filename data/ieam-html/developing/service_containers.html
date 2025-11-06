@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Use IBM Edge Application Manager (IEAM) to develop services within Docker® containers for your edge devices. You can use any appropriate Linux base, programming languages, libraries, or utilities to create your edge services.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Preparing to create an edge service</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="service_containers" role="article">
+      <section id="section-service_containers">
+        <h1 id="service_containers">Preparing to create an edge service</h1>
+        <p>Use IBM Edge Application Manager (IEAM) to develop services within Docker® containers for your edge devices. You can use any appropriate Linux base, programming languages, libraries, or utilities to create your edge services.</p>
+        <p>After you push, sign, and publish your services, IBM Edge Application Manager (IEAM) uses fully autonomous agents on your edge devices to download, validate, configure, install, and monitor your services.</p>
+        <p>Edge services often use cloud ingest services to store and further process edge analysis results. This process includes the development workflow for edge and cloud code.</p>
+        <p>IEAM is based on the open-source <a href="https://github.com/open-horizon/" target="_blank" class="externalLink">Open Horizon </a> project and uses the <code>hzn</code> Horizon Linux command to run some processes.</p>
+        <p>For more information, see <a href="../installing/docker_compose_open_horizon.html">Docker Compose and Open Horizon</a>.</p>
+        <section id="section-service_containers_begin">
+          <h2 id="service_containers_begin">Before you begin</h2>
+          <ol>
+            <li>
+              <p>Configure your development host for use with IEAM by installing the Horizon agent on your host and register your host with Horizon exchange. See <a href="../installing/registration.html">Install the Horizon agent on your edge device and register it with the hello world example</a>.</p>
+            </li>
+            <li>
+              <p>Create a <a href="https://hub.docker.com/" target="_blank" class="externalLink">Docker Hub </a> ID. This is required because the instructions in this section include publishing your service container image to Docker Hub.</p>
+            </li>
+          </ol>
+        </section>
+        <section id="section-service_containers_procedure">
+          <h2 id="service_containers_procedure">Procedure</h2>
+          <p class="note">See <a href="../getting_started/document_conventions.html">Conventions used in this document</a> for more information about command syntax.</p>
+          <ol>
+            <li>
+              <p>When you performed the steps in <a href="../installing/registration.html">Install the Horizon agent on your edge device and register it with the hello world example</a> you set your Exchange credentials. Confirm that your credentials are
+                still set correctly by verifying that this command does not display an error:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn exchange user list
+</code></pre>
+            </li>
+            <li>
+              <p>If you are using macOS as your development host, configure Docker to store credentials in <code>~/.docker</code>:</p>
+              <ol>
+                <li>
+                  <p>Open the Docker <strong>Preferences</strong> dialog.</p>
+                </li>
+                <li>
+                  <p>Uncheck <strong>Securely store Docker logins in macOS keychain</strong>.</p>
+                  <ul>
+                    <li>
+                      <p>If you cannot uncheck this box follow these steps:</p>
+                      <ol>
+                        <li>Check <strong>Include VM in Time Machine backups</strong>.</li>
+                        <li>Uncheck <strong>Securely store Docker logins in macOS keychain</strong>.</li>
+                        <li>(Optional) Uncheck <strong>Include VM in Time Machine backups</strong>.</li>
+                        <li>Click <strong>Apply &amp; Restart</strong>.</li>
+                      </ol>
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <p>If you have a file that is called <code>~/.docker/plaintext-passwords.json</code>, remove it.</p>
+                </li>
+              </ol>
+            </li>
+            <li>
+              <p>Log in to Docker Hub with the Docker Hub ID that you previously created:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> DOCKER_HUB_ID=<span class="hljs-string">&quot;&lt;dockerhubid&gt;&quot;</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;&lt;dockerhubpassword&gt;&quot;</span> | docker login -u <span class="hljs-variable">$DOCKER_HUB_ID</span> --password-stdin
+</code></pre>
+              <p>Output example:</p>
+              <pre><code class="lang-text hljs">WARNING! Your password will be stored unencrypted in ~userName/.docker/config.json.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/engine/reference/commandline/login/#credentials-store
+
+Login Succeeded
+</code></pre>
+            </li>
+            <li>
+              <p>Create a cryptographic signing key pair. This enables you to sign services when publishing them to the exchange.</p>
+              <p class="note">You only need to perform this step one time.</p>
+              <pre class="codeblock"><code class="lang-bash hljs">hzn key create <span class="hljs-string">&quot;&lt;companyname&gt;&quot;</span> <span class="hljs-string">&quot;&lt;youremailaddress&gt;&quot;</span>
+</code></pre>
+              <p>Where <code>companyname</code> is used as the x509 organization, and <code>youremailaddress</code> is used as the x509 CN.</p>
+            </li>
+            <li>
+              <p>Install a few development tools:</p>
+              <p>On <strong>Linux</strong> (for Ubuntu / Debian distributions):</p>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo apt install -y git jq make
+</code></pre>
+              <p>On <strong>Linux</strong> (Red Hat Enterprise Linux® or Fedora distributions):</p>
+              <pre class="codeblock"><code class="lang-bash hljs">sudo dnf install git jq make
+</code></pre>
+              <p>On <strong>macOS</strong>:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">brew install git jq make
+</code></pre>
+              <p class="note">See <a href="https://brew.sh/" target="_blank" class="externalLink">homebrew </a> for details about installing brew if needed.</p>
+            </li>
+          </ol>
+        </section>
+        <section id="section-service_containers_what_next">
+          <h2 id="service_containers_what_next">What to do next</h2>
+          <ul>
+            <li>Use your credentials and signing key to complete the <a href="developing.html#edge_devices_ex_examples">development examples</a>. These examples show you how to build simple edge services and learn the basics for developing for IBM Edge Application
+              Manager.</li>
+            <li>If you already have a docker image that you want IBM Edge Application Manager to deploy to edge nodes, see <a href="transform_image.html">Transform image to edge service</a>.</li>
+          </ul>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

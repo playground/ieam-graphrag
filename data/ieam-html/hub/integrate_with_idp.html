@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="To authenticate IEAM console users, you must configure IEAM with an external Identity Provider (IDP). The IDP must support the OpenID Connect (OIDC) protocol. IEAM uses the IDP to authenticate users and retrieve their group memberships. The group memberships determine access to organizations within IEAM.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Integrating IEAM with an IDP</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="integrating-ieam-with-an-idp" role="article">
+      <section id="section-integrating-ieam-with-an-idp">
+        <h1 id="integrating-ieam-with-an-idp">Integrating IEAM with an IDP</h1>
+        <p>To authenticate IEAM console users, you must configure IEAM with an external Identity Provider (IDP). The IDP must support the OpenID Connect (OIDC) protocol. IEAM uses the IDP to authenticate users and retrieve their group memberships. The group
+          memberships determine access to organizations within IEAM.</p>
+        <p>You configure authentication in the EamHub custom resource (CR) specification in the <code>authConfig</code> section.</p>
+        <p class="note">IEAM uses the OAuth2 Proxy tool internally to handle OIDC authentication. For OAuth2 Proxy configuration details, see the <a href="https://oauth2-proxy.github.io/oauth2-proxy/configuration/overview">OAuth2 Proxy configuration documentation</a>.</p>
+        <section id="section-configuring-idp">
+          <h2 id="configuring-idp">Configuring the IDP</h2>
+          <p>To configure the IDP, you must complete some tasks before you install IEAM and some tasks after you install.</p>
+          <ol>
+            <li>
+              <p>Before you install IEAM, complete the following steps:</p>
+              <p>a. Register a new OIDC client application for IEAM. Specify Authorization Code as the grant type.</p>
+              <p>b. Get the following automatically generated credentials for the client application:</p>
+              <ul>
+                <li>Client ID</li>
+                <li>Client Secret</li>
+              </ul>
+              <p>c. Add the client ID value in the <code>authConfig.clientId</code> field of the EamHub CR.</p>
+              <p>d. Store the client secret in a Kubernetes secret that is referenced by the <code>authConfig.clientSecret</code> field.</p>
+              <p>e. Get the following automatically generated credentials for the client application:</p>
+              <ul>
+                <li>Issuer URL</li>
+                <li>Userinfo URL</li>
+              </ul>
+              <p>f. Add the Issuer URL in the <code>authConfig.oidcIssuerUrl</code> field of the EamHub CR.</p>
+              <p>g. Add the Userinfo URL in the <code>authConfig.userInfoUrl</code> field.</p>
+              <p>h. Ensure that the client ID token or the Userinfo URL includes the claim that you define in the <code>authConfig.groupsClaim</code> field as well as the standard scopes: <code>openid</code>, <code>email</code>, and <code>profile</code>.</p>
+              <p class="note">Some IDPs such as Okta and OAuth require you to define an authorization policy for OIDC applications. If you don't define this policy, authorization requests might result in a 403 Forbidden error. To ensure that IEAM functions correctly,
+                check the defined scopes and add these scopes to the policy: <code>openid</code>, <code>email</code>, <code>profile</code>, and <code>groups</code>. If the 403 error persists, check the IDP logs, which can help to identify and fields that
+                are not defined or whether the policy is set correctly.</p>
+            </li>
+            <li>
+              <p>After you install IEAM, update your OIDC client application to add the redirect URI that points to the IEAM authentication callback. To get the redirect URL, run the following command:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">kubectl get configmap ibm-edge-o2p-redirect-url-cm -o jsonpath=<span class="hljs-string">&#x27;{.data. redirect-url}&#x27;</span>
+</code></pre>
+            </li>
+            <li>
+              <p>You must complete the following user management tasks either before or after installing IEAM:</p>
+              <ul>
+                <li>
+                  <p>In your IDP, add users to the appropriate IDP groups. Each IDP group is associated with an IEAM organization. IDP users in any given IDP group are automatically members of the corresponding IEAM organization. For example, you might create
+                    IDP groups called <code>ieam-org1</code> and <code>ieam-org2</code> and add users to them. These users are mapped to internal regular exchange users when they log in to the organization in the IEAM console for the first time. For more
+                    information, see <a href="../admin/multi_tenancy.html#idp-to-ieam">The relationship between IDP and IEAM</a>.</p>
+                </li>
+                <li>
+                  <p>If you configure the <code>authConfig.emailDomain</code> field of the EamHub CR, ensure that the IDP users who need to access IEAM identify themselves with verified email addresses.</p>
+                </li>
+              </ul>
+            </li>
+          </ol>
+        </section>
+        <section id="section-authentication-configuration-parameters">
+          <h2 id="authentication-configuration-parameters">Authentication configuration parameters</h2>
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:center"><strong>Parameter</strong></th>
+                <th style="text-align:center"><strong>Required</strong></th>
+                <th style="text-align:center"><strong>Description</strong></th>
+                <th style="text-align:center"><strong>Example value</strong></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align:center">provider</td>
+                <td style="text-align:center">No</td>
+                <td style="text-align:center">The provider type, according to the <a href="https://oauth2-proxy.github.io/oauth2-proxy/configuration/providers/">OAuth2 Proxy Provider Configuration</a> documentation. <br>Default: <code>oidc</code></td>
+                <td style="text-align:center"><code>oidc</code></td>
+              </tr>
+              <tr>
+                <td style="text-align:center">oidcIssuerUrl</td>
+                <td style="text-align:center">Yes</td>
+                <td style="text-align:center">The base URL of the OIDC provider. You can find this value in the <code>issuer</code> field of the <code>.well-known/openid-configuration</code> discovery endpoint. For more information, see the <a href="https://openid.net/specs/openid-connect-discovery-1_0.html#ProviderConfig">OIDC Discovery Specification</a>.</td>
+                <td style="text-align:center"><code>https://idp.example.com&gt;</code></td>
+              </tr>
+              <tr>
+                <td style="text-align:center">userInfoUrl</td>
+                <td style="text-align:center">Yes</td>
+                <td style="text-align:center">The endpoint to fetch user information. You can find this value in the <code>userinfo_endpoint</code> field of the <code>.well-known/openid-configuration</code> discovery endpoint. For more information, see the <a href="https://openid.net/specs/openid-connect-core-1_0.html#UserInfo">OIDC Core Specification</a>.</td>
+                <td style="text-align:center"><code>https://idp.example.com/oauth2/userinfo</code></td>
+              </tr>
+              <tr>
+                <td style="text-align:center">clientId</td>
+                <td style="text-align:center">Yes</td>
+                <td style="text-align:center">The OAuth2 client ID of the client application registered in your IDP.</td>
+                <td style="text-align:center"><code>&lt;client-id&gt;</code></td>
+              </tr>
+              <tr>
+                <td style="text-align:center">clientSecret</td>
+                <td style="text-align:center">Yes</td>
+                <td style="text-align:center">The name and key of the Kubernetes secret that contains the OAuth2 client secret of the client application that is registered in your IDP.</td>
+                <td style="text-align:center"></td>
+              </tr>
+              <tr>
+                <td style="text-align:center">groupsClaim</td>
+                <td style="text-align:center">Yes</td>
+                <td style="text-align:center">The name of the claim in the ID token or Userinfo URL that contains user groups.</td>
+                <td style="text-align:center">groups</td>
+              </tr>
+              <tr>
+                <td style="text-align:center">emailDomain</td>
+                <td style="text-align:center">No</td>
+                <td style="text-align:center">This setting restricts access to users whose email domain matches the given pattern.<br>Default: <code>*</code></td>
+                <td style="text-align:center"><code>example.com</code></td>
+              </tr>
+              <tr>
+                <td style="text-align:center">cookieExpire</td>
+                <td style="text-align:center">No</td>
+                <td style="text-align:center">The session expiry time. After this time, the user must reauthenticate.<br>Default: <code>60m</code></td>
+                <td style="text-align:center"><code>60m</code></td>
+              </tr>
+              <tr>
+                <td style="text-align:center">cookieRefresh</td>
+                <td style="text-align:center">No</td>
+                <td style="text-align:center">The session cookie refresh interval.<br>Default: <code>30m</code></td>
+                <td style="text-align:center"><code>30m</code></td>
+              </tr>
+              <tr>
+                <td style="text-align:center">allowedGroups</td>
+                <td style="text-align:center">No</td>
+                <td style="text-align:center">A list of user groups allowed to access IEAM. If this field is empty, all authenticated users are admitted.<br>Default: <code>&lt;empty&gt;</code></td>
+                <td style="text-align:center"><code>[&quot;ieam-org1&quot;, &quot;ieam-org2&quot;]</code></td>
+              </tr>
+              <tr>
+                <td style="text-align:center">advanced</td>
+                <td style="text-align:center">No</td>
+                <td style="text-align:center">A list of additional OAuth2 Proxy arguments. Each argument must be in <code>--arg=value</code> format. For a list of available options, see the <a href="https://oauth2-proxy.github.io/oauth2-proxy/configuration/overview">OAuth2 Proxy configuration documentation</a>.<br>Default:
+                  <code>&lt;empty&gt;</code></td>
+                <td style="text-align:center"><code>- “--code-challenge-method=S256”</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section id="section-example-eamhub-cr-configuration">
+          <h2 id="example-eamhub-cr-configuration">Example EamHub CR configuration</h2>
+          <p>The following example shows a minimal EamHub CR with details of the IDP configuration.</p>
+          <pre class="codeblock"><code class="lang-yaml hljs"><span class="hljs-attr">apiVersion:</span> <span class="hljs-string">eam.edge.ibm.com/v1beta1</span>
+<span class="hljs-attr">kind:</span> <span class="hljs-string">EamHub</span>
+<span class="hljs-attr">metadata:</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">ibm-edge</span>
+  <span class="hljs-attr">namespace:</span> <span class="hljs-string">ibm-edge</span>
+<span class="hljs-attr">spec:</span>
+  <span class="hljs-attr">clusterDomain:</span> <span class="hljs-string">$CLUSTER_DOMAIN</span>
+  <span class="hljs-attr">license:</span>
+    <span class="hljs-attr">accept:</span> <span class="hljs-literal">true</span>
+  <span class="hljs-attr">authConfig:</span>
+    <span class="hljs-attr">oidcIssuerUrl:</span> <span class="hljs-string">&#x27;https://ieam.verify.ibm.com/oidc/endpoint/default&#x27;</span>
+    <span class="hljs-attr">userInfoUrl:</span> <span class="hljs-string">&#x27;https://ieam.verify.ibm.com/v1.0/endpoint/default/userinfo&#x27;</span>
+    <span class="hljs-attr">clientId:</span> <span class="hljs-string">7f55599b-b329-4401-9143-8575cb43cb15</span>
+    <span class="hljs-attr">clientSecret:</span>
+      <span class="hljs-attr">name:</span> <span class="hljs-string">isv-secret</span>
+      <span class="hljs-attr">key:</span> <span class="hljs-string">client-secret</span>
+    <span class="hljs-attr">groupsClaim:</span> <span class="hljs-string">groupIds</span>
+</code></pre>
+          <p><strong>Tip:</strong> Some IDPs allow or require Proof Key for Code Exchange (PKCE). PKCE is an extension of the Authorization Code flow that strengthens security. If you want to use PKCE, you must enable code challenge in the OAuth2 Proxy tool.
+            To enable code challenge, specify the following advanced option under <code>spec.authConfig</code> in EamHub CR:</p>
+          <pre class="codeblock"><code class="lang-yaml hljs"><span class="hljs-attr">advanced:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-string">--code-challenge-method=S256</span>
+</code></pre>
+        </section>
+        <section id="section-what-to-do-next">
+          <h2 id="what-to-do-next">What to do next</h2>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

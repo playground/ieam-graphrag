@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="Use the bulk installation process to set up multiple edge devices of similar types (in other words, same architecture, operating system, and pattern or policy).">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Bulk agent installation and registration</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="batch-install" role="article">
+      <section id="section-batch-install">
+        <h1 id="batch-install">Bulk agent installation and registration</h1>
+        <p>Use the bulk installation process to set up multiple edge devices of similar types (in other words, same architecture, operating system, and pattern or policy).</p>
+        <p class="note">For this process, target edge devices that are macOS computers are not supported. However, you can drive this process from a macOS computer, if wanted. (In other words, this host can be a macOS computer.)</p>
+        <section id="section-prerequisites">
+          <h2 id="prerequisites">Prerequisites</h2>
+          <ul>
+            <li>The devices to be installed and registered must have network access to the management hub.</li>
+            <li>The devices must have an installed operating system.</li>
+            <li>If you are using DHCP for edge devices, each device must maintain the same IP address until the task is complete (or the same <code>hostname</code> if you are using DDNS).</li>
+            <li>All edge service user inputs must be specified as defaults in the service definition or in the pattern or deployment policy. No node-specific user inputs can be used.</li>
+          </ul>
+        </section>
+        <section id="section-proc-multiple">
+          <h2 id="proc-multiple">Procedure</h2>
+          <ol>
+            <li>
+              <p>If you don't already have an API key, create one by following the steps in <a href="../hub/creating-api-keys.html">Creating API keys</a>.</p>
+              <p>If you have not already obtained or created the <strong>agentInstallFiles-&lt;edge-device-type&gt;.tar.gz</strong> file, do that now by following the steps in <a href="../hub/gather_files.html#prereq_horizon">Gather the necessary information and files for edge devices</a>.</p>
+              <p>If you have not already set the following environment variables, do that now:</p>
+              <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> AGENT_TAR_FILE=agentInstallFiles-&lt;edge-device-type&gt;.tar.gz
+<span class="hljs-built_in">export</span> HZN_ORG_ID=&lt;your-exchange-organization&gt;
+<span class="hljs-built_in">export</span> HZN_EXCHANGE_USER_AUTH=apikey:&lt;api-key&gt;
+</code></pre>
+              <p>Some of these environment variables might already be set from when you completed the <a href="../hub/prepare_for_edge_nodes.html">Prepare for setting up edge nodes</a> procedure.</p>
+            </li>
+            <li>
+              <p>The <strong>pssh</strong> package includes the <strong>pssh</strong> and <strong>pscp</strong> commands, which enable you to run commands to many edge devices in parallel and copy files to many edge devices in parallel. If you do not have
+                these commands on this host, install the package now:</p>
+              <ul>
+                <li>
+                  <p>On <strong>Linux</strong> (for Ubuntu / Debian distributions):</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">sudo apt install pssh
+<span class="hljs-built_in">alias</span> pssh=parallel-ssh
+<span class="hljs-built_in">alias</span> pscp=parallel-scp
+</code></pre>
+                </li>
+                <li>
+                  <p>On <strong>Linux</strong> (Red Hat Enterprise Linux® or Fedora distributions):</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">sudo dnf install pssh
+</code></pre>
+                </li>
+                <li>
+                  <p>On macOS:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">brew install pssh
+</code></pre>
+                </li>
+              </ul>
+              <p>(If <strong>brew</strong> is not installed yet, see <a href="https://macappstore.org/pssh/" target="_blank" class="externalLink">Install pssh on macOS computer with Brew </a>.)</p>
+            </li>
+            <li>
+              <p>You can give <strong>pscp</strong> and <strong>pssh</strong> access to your edge devices in several ways. This content describes how to use an ssh public key. First, this host must have an ssh key pair (usually in <strong>~/.ssh/id_rsa</strong>                and <strong>~/.ssh/id_rsa.pub</strong>). If it does not have an ssh key pair, generate it:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">ssh-keygen -t rsa
+</code></pre>
+            </li>
+            <li>
+              <p>Place the contents of your public key (<strong>~/.ssh/id_rsa.pub</strong>) on each edge device in <strong>/root/.ssh/authorized_keys</strong>.</p>
+            </li>
+            <li>
+              <p>Create a 2-column mapping file called <strong>node-id-mapping.csv</strong> that maps each edge device's IP address or hostname to the IEAM node name it should be given during registration. When <strong>agent-install.sh</strong> runs on each
+                edge device, this file tells it what edge node name to give to that device. Use CSV format:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">Hostname/IP, Node Name
+1.1.1.1, factory2-1
+1.1.1.2, factory2-2
+</code></pre>
+            </li>
+            <li>
+              <p>Add <strong>node-id-mapping.csv</strong> to the agent tar file:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">gunzip <span class="hljs-variable">$AGENT_TAR_FILE</span>
+tar -uf <span class="hljs-variable">${AGENT_TAR_FILE%.gz}</span> node-id-mapping.csv
+gzip <span class="hljs-variable">${AGENT_TAR_FILE%.gz}</span>
+</code></pre>
+            </li>
+            <li>
+              <p>Put the list of edge devices you want to bulk install and register in a file named <strong>nodes.hosts</strong> . This will be used with the <strong>pscp</strong> and <strong>pssh</strong> commands. Each line should be in the standard ssh
+                format <code>&lt;user&gt;@&lt;IP-or-hostname&gt;</code>:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">root@1.1.1.1
+root@1.1.1.2
+</code></pre>
+              <p class="note">If you use a non-root user for any of the hosts, sudo must be configured to allow sudo from that user without entering a password.</p>
+            </li>
+            <li>
+              <p>Copy the agent tar file to the edge devices. This step can take a few moments:</p>
+              <pre class="codeblock"><code class="lang-bash hljs">pscp -h nodes.hosts -e /tmp/pscp-errors <span class="hljs-variable">$AGENT_TAR_FILE</span> /tmp
+</code></pre>
+              <p class="note">If you get <strong>[FAILURE]</strong> in the <strong>pscp</strong> output for any of the edge devices, you can see the errors in <strong>/tmp/pscp-errors</strong>.</p>
+            </li>
+            <li>
+              <p>Run <strong>agent-install.sh</strong> on each edge device to install the Horizon agent and register the edge devices. You can use a pattern or a policy to register the edge devices:</p>
+              <ol>
+                <li>
+                  <p>Register the edge devices with a pattern:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">pssh -h nodes.hosts -t 0 <span class="hljs-string">&quot;bash -c \&quot;tar -zxf /tmp/<span class="hljs-variable">$AGENT_TAR_FILE</span> agent-install.sh &amp;&amp; sudo -s ./agent-install.sh -i . -O <span class="hljs-variable">$HZN_ORG_ID</span> -u <span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span> -p IBM/pattern-ibm.helloworld -w ibm.helloworld -o IBM -z /tmp/<span class="hljs-variable">$AGENT_TAR_FILE</span> 2&gt;&amp;1 &gt;/tmp/agent-install.log \&quot; &quot;</span>
+</code></pre>
+                  <p>Instead of registering the edge devices with the <strong>IBM/pattern-ibm.helloworld</strong> deployment pattern, you can use a different deployment pattern by modifying the <strong>-p</strong>, <strong>-w</strong>, and <strong>-o</strong>                    flags. To see all available <strong>agent-install.sh</strong> flag descriptions:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs">tar -zxf <span class="hljs-variable">$AGENT_TAR_FILE</span> agent-install.sh &amp;&amp; ./agent-install.sh -h
+</code></pre>
+                </li>
+                <li>
+                  <p>Or, register the edge devices with policy. Create a node policy, copy it to the edge devices, and register the devices with that policy:</p>
+                  <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;{ &quot;properties&quot;: [ { &quot;name&quot;: &quot;nodetype&quot;, &quot;value&quot;: &quot;special-node&quot; } ] }&#x27;</span> &gt; node-policy.json
+pscp -h nodes.hosts -e /tmp/pscp-errors node-policy.json /tmp
+pssh -h nodes.hosts -t 0 <span class="hljs-string">&quot;bash -c \&quot;tar -zxf /tmp/<span class="hljs-variable">$AGENT_TAR_FILE</span> agent-install.sh &amp;&amp; sudo -s ./agent-install.sh -i . -O <span class="hljs-variable">$HZN_ORG_ID</span> -u <span class="hljs-variable">$HZN_EXCHANGE_USER_AUTH</span> -n /tmp/node-policy.json  -z /tmp/<span class="hljs-variable">$AGENT_TAR_FILE</span> 2&gt;&amp;1 &gt;/tmp/agent-install.log \&quot; &quot;</span>
+</code></pre>
+                  <p>Now the edge devices are ready, but will not start running edge services until you create a deployment policy (business policy) that specifies that a service should be deployed to this type of edge device (in this example, devices with
+                    <strong>nodetype</strong> of <strong>special-node</strong>). See <a href="../using_edge_services/detailed_policy.html">Using deployment policy</a> for details.</p>
+                </li>
+              </ol>
+            </li>
+            <li>
+              <p>If you get <strong>[FAILURE]</strong> in the <strong>pssh</strong> output for any of the edge devices, you can investigate the problem by going to the edge device and viewing <strong>/tmp/agent-install.log</strong> .</p>
+            </li>
+            <li>
+              <p>While the <strong>pssh</strong> command is running, you can view the status of your edge nodes in the IBM Edge Application Manager console. See <a href="../console/accessing_ui.html">Using the management console</a>.</p>
+            </li>
+          </ol>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

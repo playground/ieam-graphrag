@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-12">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="A set of evolving edge services is essential for the effective use of IBM Edge Application Manager (IEAM), and a robust Continuous Integration and Continuous Deployment (CI/CD) process is a critical component.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>CI-CD process for edge services</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="edge_native_practices" role="article">
+      <section id="section-edge_native_practices">
+        <h1 id="edge_native_practices">CI-CD process for edge services</h1>
+        <p>A set of evolving edge services is essential for the effective use of IBM Edge Application Manager (IEAM), and a robust Continuous Integration and Continuous Deployment (CI/CD) process is a critical component.</p>
+        <p>Use this content to lay out the building blocks available for you to create your own CI/CD process. Then, learn more about this process in the <a href="https://github.com/open-horizon/examples" target="_blank" class="externalLink"><code>open-horizon/examples</code> repository </a>.</p>
+        <section id="section-config_variables">
+          <h2 id="config_variables">Configuration variables</h2>
+          <p>As an Edge services developer, consider the service container size under development. Based on that information, you might need to divide your service features into separate containers. In this situation, configuration variables that are used
+            for testing purposes can help simulate data that comes from a not-yet developed container. In the <a href="https://github.com/open-horizon/examples/blob/master/edge/evtstreams/cpu2evtstreams/horizon/service.definition.json" target="_blank"
+              class="externalLink">cpu2evtstreams service definition file </a>, you can see input variables like <strong>PUBLISH</strong> and <strong>MOCK</strong>. If you examine the <code>service.sh</code> code, you see that it uses these, and other configuration
+            variables to control its behavior. <strong>PUBLISH</strong> controls if the code attempts to send messages to IBM Event Streams. <strong>MOCK</strong> controls if service.sh attempts to contact the REST APIs and its dependent services (cpu
+            and gps) or if <code>service.sh</code> creates fake data.</p>
+          <p>At the time of service deployment, you can override the configuration variable default values by specifying them in the node definition or on the <code>hzn register</code> command.</p>
+        </section>
+        <section id="section-cross_compiling">
+          <h2 id="cross_compiling">Cross-compiling</h2>
+          <p>You can use Docker to build a containerized service for multiple architectures from a single AMD64 or x86_64 machine. Similarly, you can develop edge services with compiled programming languages that support cross-compilation, such as Go. For
+            example, if you are writing code on your Mac (an AMD64 architecture device) for an ARM device (a Raspberry Pi), you might need to build a Docker container that specifies parameters like GOARCH to target ARM. This set up can prevent deployment
+            errors. See <a href="https://github.com/open-horizon/examples/tree/master/edge/services/gps" target="_blank" class="externalLink">open-horizon gps service </a>.</p>
+        </section>
+        <section id="section-testing">
+          <h2 id="testing">Testing</h2>
+          <p>Frequent and automated testing is an important part of the development process. To facilitate testing, you can use the <code>hzn dev service start</code> command to run your service in a simulated Horizon agent environment. This approach is
+            also useful in devops environments where it might be problematic to install and register the full Horizon agent. This method automates services tests in the <code>open-horizon examples</code> repository with the <strong>make test</strong>            target. See <a href="https://github.com/open-horizon/examples/blob/305c4f375aafb09733f244ec9a899ce136b6d311/edge/services/helloworld/Makefile#L30" target="_blank" class="externalLink">make test target </a>.</p>
+          <p>Run <strong>make test</strong> to build and run the service that uses <strong>hzn dev service start</strong>. After that is running, <a href="https://github.com/open-horizon/examples/blob/master/tools/serviceTest.sh" target="_blank" class="externalLink">serviceTest.sh </a>            monitors the service logs to locate data that indicates the service is running correctly.</p>
+        </section>
+        <section id="section-testing_deployment">
+          <h2 id="testing_deployment">Testing deployment</h2>
+          <p>When you are developing a new service version, access to a full, real-world test is ideal. To do this, you can deploy your service to edge nodes; however, because this is a test, you might not want to initially deploy your service to all of
+            your edge nodes.</p>
+          <p>To do this, create a deployment policy or pattern that refers only to your new service version. Then, register your testing nodes with this new policy or pattern. If using a policy, one option is to set a property on an edge node. For example,
+            &quot;name&quot;: &quot;mode&quot;, &quot;value&quot;: &quot;testing&quot;), and add that constraint to your deployment policy (&quot;mode == testing&quot;). This lets you be sure only the nodes you set aside for testing receive the new version
+            of your service.</p>
+          <p class="note">You can also create a deployment policy or pattern from the management console. See <a href="../console/accessing_ui.html">Using the management console</a>.</p>
+        </section>
+        <section id="section-production_deployment">
+          <h2 id="production_deployment">Production deployment</h2>
+          <p>After you move the new version of your service from a testing to a production environment, issues that were not encountered during testing can occur. Your deployment policy or pattern rollback settings are useful in addressing these issues.
+            In a pattern or deployment policy <code>serviceVersions</code> section, you can specify multiple, older versions of your service. Give each version a priority for your edge node to roll back to if there is an error with your new version. In
+            addition to assigning a priority to each rollback version, you can specify things like number and duration of retry attempts before falling back to a lower priority version of the specified service. For the specific syntax, see <a href="https://github.com/open-horizon/anax/blob/master/cli/samples/business_policy.json"
+              target="_blank" class="externalLink">this deployment policy example </a>.</p>
+        </section>
+        <section id="section-viewing_edge_nodes">
+          <h2 id="viewing_edge_nodes">Viewing your edge nodes</h2>
+          <p>After deploying a new version of your service to nodes, it is important to be able to monitor the health of your edge nodes easily. Use the IEAM management console for this task. For example, when you are in the <a href="#testing_deployment">Testing deployment</a>            or <a href="#production_deployment">Production deployment</a> process, you can quickly search for nodes that use your deployment policy, or nodes with errors.</p>
+        </section>
+        <section id="section-migrating_services">
+          <h2 id="migrating_services">Migrating services</h2>
+          <p>At some point, you might need to move services, patterns, or policies from one instance of IEAM to another. Similarly, you might need to move services from one exchange organization to another. This might happen if you installed a new instance
+            of IEAM to a different host environment. Alternatively, you might need to move services if you have two IEAM instances, one dedicated to development and another for production. To facilitate this process, you can use the <a href="https://github.com/open-horizon/examples/blob/master/tools/loadResources"
+              target="_blank" class="externalLink"><code>loadResources</code> script </a> in the open-horizon examples repository.</p>
+        </section>
+        <section id="section-testing_with_travis">
+          <h2 id="testing_with_travis">Automated pull request testing with Travis</h2>
+          <p>You can automate testing whenever a pull request (PR) is opened to your GitHub repository by using <a href="https://travis-ci.com" target="_blank" class="externalLink">Travis CI </a>.</p>
+          <p>Continue reading this content to learn how to leverage Travis and the techniques in the open-horizon examples GitHub repository.</p>
+          <p>In the examples repository, Travis CI is used to build, test, and publish samples. In the <a href="https://github.com/open-horizon/examples/blob/master/.travis.yml" target="_blank" class="externalLink"><code>.travis.yml</code> file </a>, a virtual
+            environment is set up to run as a Linux AMD64 machine with hzn, Docker, and <a href="https://github.com/multiarch/qemu-user-static" target="_blank" class="externalLink">qemu</a> for building on multiple architectures.</p>
+          <p>In this scenario, kafkacat is also installed to let cpu2evtstreams send data to IBM Event Streams. Similar to using the command line, Travis can use environment variables like <code>EVTSTREAMS_TOPIC</code> and <code>HZN_DEVICE_ID</code> for
+            use with the sample edge services. The HZN_EXCHANGE_URL is set to point to the staging exchange for publishing any modified services.</p>
+          <p>The <a href="https://github.com/open-horizon/examples/blob/master/tools/travis-find" target="_blank" class="externalLink">travis-find </a> script is then used to identify services that have been modified by the opened pull request.</p>
+          <p>If a sample has been modified, the <code>test-all-arches</code> target in the <strong>makefile</strong> of that service runs. With the qemu containers of the supported architectures running, cross-architecture builds run with this <strong>makefile</strong>            target by setting the <code>ARCH</code> environment variable immediately before building and testing.</p>
+          <p>The <code>hzn dev service start</code> command runs the edge service, and the <a href="https://github.com/open-horizon/examples/blob/master/tools/serviceTest.sh" target="_blank" class="externalLink">serviceTest.sh </a> file monitors the service
+            logs to determine if the service is operating correctly.</p>
+          <p>See <a href="https://github.com/open-horizon/examples/blob/afd4a5822aede44616eb5da7cd9dafd4d78f12ec/edge/services/helloworld/Makefile#L24" target="_blank" class="externalLink">helloworld Makefile </a> to view the dedicated <code>test-all-arches</code>            Makefile target.</p>
+          <p>The following scenario demonstrates a more thorough end-to-end test. If one of the modified samples includes <code>cpu2evtstreams</code>, an instance of IBM Event Streams can be monitored in the background and checked for HZN_DEVICE_ID. It can
+            pass the test and be added to a list of all the passing services, only if it finds the <strong>travis-test</strong> node ID in the data read from the cpu2evtstreams topic. This requires an IBM Event Streams API key and broker url that are
+            set as secret environment variables.</p>
+          <p>After the PR is merged, this process is repeated, and the list of passing services is used to identify which services can be published to the exchange. The Travis secret environment variables that are used in this example include everything
+            that is needed to push, sign, and publish services to the exchange. This includes Docker credentials, HZN_EXCHANGE_USER_AUTH, and a cryptographic signing key pair that can be obtained with the <code>hzn key create</code> command. In order
+            to save the signing keys as secure environment variables, they must be base64 encoded.</p>
+          <p>The list of services that passed the functional test is used to identify which services should be published with the dedicated publish <code>Makefile</code> target. See <a href="https://github.com/open-horizon/examples/blob/afd4a5822aede44616eb5da7cd9dafd4d78f12ec/edge/services/helloworld/Makefile#L45"
+              target="_blank" class="externalLink">helloworld sample </a>.</p>
+          <p>Because the services have been built and tested, this target publishes the service, service policy, pattern, and deployment policy in all architectures to the exchange.</p>
+          <p class="note">Also, you can perform many of these tasks from the management console. See <a href="../console/accessing_ui.html">Using the management console</a>.</p>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

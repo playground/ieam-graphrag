@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-05-21">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="On Horizon edge nodes, use the hzn command to inspect many aspects of the state of the local system and of the larger IBM Edge Application Manager ecosystem outside your edge node. Use the hzn command to interact with the system and change the state of resources you own.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Exploring the hzn CLI</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="exploring-hzn" role="article">
+      <section id="section-exploring-hzn">
+        <h1 id="exploring-hzn">Exploring the hzn CLI</h1>
+        <p>On Horizon edge nodes, use the <code>hzn</code> command to inspect many aspects of the state of the local system and of the larger IBM Edge Application Manager ecosystem outside your edge node. Use the <code>hzn</code> command to interact with
+          the system and change the state of resources you own.</p>
+        <p>You can get help for the <code>hzn</code> command, including more details about any of the subcommands by using the <code>--help</code> (or <code>-h</code>) flag at any subcommand level. For example, try the following commands:</p>
+        <pre class="codeblock"><code class="lang-bash hljs">hzn --<span class="hljs-built_in">help</span>
+hzn node --<span class="hljs-built_in">help</span>
+hzn exchange pattern --<span class="hljs-built_in">help</span>
+</code></pre>
+        <p>You can use the <code>--verbose</code> (or <code>-v</code>) flag in the <code>hzn</code> command to provide more detailed output. Most often <code>hzn</code> commands are convenience wrappers over the REST APIs that are provided by Horizon components,
+          and the <code>--verbose</code> flag typically shows the details of the REST interactions behind the scenes. For example, try:</p>
+        <pre><code class="lang-bash hljs">hzn node list -v
+</code></pre>
+        <p class="codeblock"></p>
+        <p>The output of that command shows the two REST <code>GET</code> method invocations on <code>localhost</code> URLs where the local Horizon agent responds to REST requests.</p>
+        <p>For example:</p>
+        <pre><code class="lang-bash hljs">[verbose] GET http://localhost:8510/node
+[verbose] HTTP code: 200
+...
+[verbose] GET http://localhost:8510/status
+[verbose] HTTP code: 200
+</code></pre>
+        <p class="codeblock"></p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

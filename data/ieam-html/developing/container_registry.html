@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="DC.Publisher" content="IBM Corporation">
+  <meta name="DC.rights" content="&#xA9; Copyright IBM Corporation {{ copyright.years }}">
+  <meta name="IBM.Country" content="ZZ">
+  <meta name="DC.Date" content="2025-08-13">
+  <meta name="keywords" content="{{ keywords }}">
+  <meta name="subcollection" content="{{ subcollection }}">
+  <meta name="description" content="If an edge service image includes assets that are not appropriate to include in a public registry, you can use a private Docker container registry, for example, the OpenShift Image Registry or the IBM Cloud Container Registry, where access is tightly controlled.">
+  <meta name="content.type" content="topic">
+  <meta name="tags" content="{{ services }}">
+  <meta name="account.plan" content="{{ account-plan }}">
+  <meta name="completion.time" content="{{ completion-time }}">
+  <meta name="version" content="{{ version }}">
+  <meta name="deployment.url" content="{{ deployment-url }}">
+  <meta name="industry" content="{{ industry }}">
+  <meta name="compliance" content="{{ compliance }}">
+  <meta name="use.case" content="{{ use-case }}">
+  <meta name="source.format" content="markdown">
+
+
+
+
+  <!-- Licensed Materials - Property of IBM -->
+  <!-- US Government Users Restricted Rights -->
+  <!-- Use, duplication or disclosure restricted by -->
+  <!-- GSA ADP Schedule Contract with IBM Corp. -->
+
+  <title>Using a private container registry</title>
+</head>
+
+<body>
+  <main role="main">
+    <article aria-labelledby="container_registry" role="article">
+      <section id="section-container_registry">
+        <h1 id="container_registry">Using a private container registry</h1>
+        <p>If an edge service image includes assets that are not appropriate to include in a public registry, you can use a private Docker container registry, for example, the OpenShift Image Registry or the IBM Cloud Container Registry, where access is
+          tightly controlled.</p>
+        <p>If you have not done so already, follow the steps in <a href="../developing/developing.html">Developing an edge service for devices</a> to create and deploy at least one example edge service to ensure you are familiar with the basic process.</p>
+        <p>This page describes two registries you can store edge service images in:</p>
+        <ul>
+          <li><a href="#ocp_image_registry">Using the OpenShift image registry</a></li>
+          <li><a href="#ibm_cloud_container_registry">Using the IBM Cloud Container Registry</a></li>
+        </ul>
+        <p>These also serve as examples of how you can use any private image registry with IBM Edge Application Manager (IEAM).</p>
+        <section id="section-ocp_image_registry">
+          <h2 id="ocp_image_registry">Using the OpenShift image registry</h2>
+          <section id="section-before-you-begin">
+            <h3 id="before-you-begin">Before you begin</h3>
+            <p>If you have not already done so, install the <a href="../cli/cloudctl_oc_cli.html">IBM Cloud Pak CLI (<strong>cloudctl</strong>) and OpenShift client CLI (<strong>oc</strong>)</a> commands.</p>
+            <p class="note">Because the local registry usually has a smaller disk, it might fill quickly. In some cases, this can adversely affect the management hub to the point that it could become non-functional. Due to this, consider using OpenShift local image registries
+              only if preventative monitoring is implemented in your environment; otherwise, use external image registries.</p>
+          </section>
+          <section id="section-procedure">
+            <h3 id="procedure">Procedure</h3>
+            <p class="note">For more information about command syntax, see <a href="../getting_started/document_conventions.html">Conventions used in this document</a>.</p>
+            <ol>
+              <li>
+                <p>Ensure that you are connected to your OpenShift cluster with cluster administrator privileges.</p>
+                <pre class="codeblock"><code class="lang-bash hljs">cloudctl login -a &lt;cluster-url&gt; -u &lt;user&gt; -p &lt;password&gt; -n kube-system --skip-ssl-validation
+</code></pre>
+              </li>
+              <li>
+                <p>Determine if a default route for the OpenShift image registry has been create such that it is accessible from outside of the cluster:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">oc get route default-route -n openshift-image-registry --template=<span class="hljs-string">&#x27;{{ .spec.host }}&#x27;</span>
+</code></pre>
+                <p>If the command response indicates the <strong>default-route</strong> is not found, then create it (see <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.17/html/registry/securing-exposing-registry" target="_blank"
+                    class="externalLink">Exposing the registry </a> for details):</p>
+                <pre class="codeblock"><code class="lang-bash hljs">oc patch configs.imageregistry.operator.openshift.io/cluster --patch <span class="hljs-string">&#x27;{&quot;spec&quot;:{&quot;defaultRoute&quot;:true}}&#x27;</span> --<span class="hljs-built_in">type</span>=merge
+</code></pre>
+              </li>
+              <li>
+                <p>Retrieve the repository route name that you need to use:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> OCP_DOCKER_HOST=`oc get route default-route -n openshift-image-registry --template=<span class="hljs-string">&#x27;{{ .spec.host }}&#x27;</span>`
+</code></pre>
+              </li>
+              <li>
+                <p>Create a new project to store your images in:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> OCP_PROJECT=&lt;your-new-project&gt;
+oc new-project <span class="hljs-variable">$OCP_PROJECT</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Create a service account with a name of your choosing:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> OCP_USER=&lt;service-account-name&gt;
+oc create serviceaccount <span class="hljs-variable">$OCP_USER</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Add a role to your service account for the current project:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">oc policy add-role-to-user edit system:serviceaccount:<span class="hljs-variable">$OCP_PROJECT</span>:<span class="hljs-variable">$OCP_USER</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Get the token assigned to your service account:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> OCP_TOKEN=`oc serviceaccounts get-token <span class="hljs-variable">$OCP_USER</span>`
+</code></pre>
+              </li>
+              <li>
+                <p>Get the OpenShift certificate and have docker trust it:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> | openssl s_client -connect <span class="hljs-variable">$OCP_DOCKER_HOST</span>:443 -showcerts | sed -n <span class="hljs-string">&quot;/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/p&quot;</span> &gt; ca.crt
+</code></pre>
+                <p>On Linux:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">mkdir -p /etc/docker/certs.d/<span class="hljs-variable">$OCP_DOCKER_HOST</span>
+cp ca.crt /etc/docker/certs.d/<span class="hljs-variable">$OCP_DOCKER_HOST</span>
+systemctl restart docker.service
+</code></pre>
+                <p>On macOS:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">mkdir -p ~/.docker/certs.d/<span class="hljs-variable">$OCP_DOCKER_HOST</span>
+cp ca.crt ~/.docker/certs.d/<span class="hljs-variable">$OCP_DOCKER_HOST</span>
+</code></pre>
+                <p>On macOS, restart docker by clicking on the whale icon on the right-hand side of the desktop menu bar and selecting <strong>Restart</strong>.</p>
+              </li>
+              <li>
+                <p>Log in to the OCP Docker host:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$OCP_TOKEN</span>&quot;</span> | docker login -u <span class="hljs-variable">$OCP_USER</span> --password-stdin <span class="hljs-variable">$OCP_DOCKER_HOST</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Configure additional trust stores for image registry access using ca.crt file from step 8:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">oc create configmap registry-config --from-file=&lt;file_path_to_ca.crt&gt; -n openshift-config
+</code></pre>
+              </li>
+              <li>
+                <p>Edit the new <code>registry-config</code>:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">oc edit image.config.openshift.io cluster
+</code></pre>
+              </li>
+              <li>
+                <p>Update the <code>spec:</code> section with the following lines:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">spec:
+  additionalTrustedCA:
+   name: registry-config
+</code></pre>
+              </li>
+              <li>
+                <p>Build your image with this path format, for example:</p>
+              </li>
+            </ol>
+            <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> BASE_IMAGE_NAME=myservice
+docker build -t <span class="hljs-variable">$OCP_DOCKER_HOST</span>/<span class="hljs-variable">$OCP_PROJECT</span>/<span class="hljs-variable">${BASE_IMAGE_NAME}</span>_amd64:1.2.3 -f ./Dockerfile.amd64 .
+</code></pre>
+            <ol start="14">
+              <li>In preparation for publishing your edge service, modify your <strong>service.definition.json</strong> file such that its <strong>deployment</strong> section references your image registry path. You can create service and pattern definition
+                files like this using:</li>
+            </ol>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn dev service new -s <span class="hljs-variable">$BASE_IMAGE_NAME</span> -i <span class="hljs-variable">$OCP_DOCKER_HOST</span>/<span class="hljs-variable">$OCP_PROJECT</span>/<span class="hljs-variable">$BASE_IMAGE_NAME</span>
+</code></pre>
+            <p>The <strong>&lt;BASE_IMAGE_NAME&gt;</strong> should be your base image name without the arch or version. You can then edit the variables in the created file <strong>horizon/hzn.json</strong> as necessary.</p>
+            <p>Or, if you have created your own service definition file, ensure the <strong>deployment.services.&lt;service-name&gt;.image</strong> field references your image registry path.</p>
+            <ol start="15">
+              <li>When your service image is ready to be published, push the image to your private container registry and publish the image to Horizon exchange:</li>
+            </ol>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn exchange service publish -r <span class="hljs-string">&quot;<span class="hljs-variable">$OCP_DOCKER_HOST</span>:<span class="hljs-variable">$OCP_USER</span>:<span class="hljs-variable">$OCP_TOKEN</span>&quot;</span> -f horizon/service.definition.json
+</code></pre>
+            <p>The <strong>-r &quot;$OCP_DOCKER_HOST:$OCP_USER:$OCP_TOKEN&quot;</strong> argument gives Open Horizon edge nodes the credentials to be able to pull the service image.</p>
+            <p>The command completes these tasks:</p>
+            <ul>
+              <li>Pushes the Docker images to your IBM Cloud Container Registry, and get the digest of the image in the process.</li>
+              <li>Signs the digest and the deployment information with your private key.</li>
+              <li>Puts the service metadata (including the signature) into Horizon exchange.</li>
+              <li>Puts your public key into Horizon exchange under the service definition so Horizon edge nodes can automatically retrieve the definition to verify your signatures when needed.</li>
+              <li>Puts the OpenShift user and token into Horizon exchange under the service definition so Horizon edge nodes can automatically retrieve the definition when needed.</li>
+            </ul>
+          </section>
+          <section id="section-using_service">
+            <h3 id="using_service">Using your service on Horizon edge nodes</h3>
+            <p>To allow your edge nodes to pull the necessary service images from the OCP image registry, you must configure docker on each edge node to trust the OpenShift certificate. Copy the <strong>ca.crt</strong> file to each edge node and then:</p>
+            <p>On Linux:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">mkdir -p /etc/docker/certs.d/<span class="hljs-variable">$OCP_DOCKER_HOST</span>
+cp ca.crt /etc/docker/certs.d/<span class="hljs-variable">$OCP_DOCKER_HOST</span>
+systemctl restart docker.service
+</code></pre>
+            <p>On macOS:</p>
+            <pre class="codeblock"><code class="lang-bash hljs">mkdir -p ~/.docker/certs.d/<span class="hljs-variable">$OCP_DOCKER_HOST</span>
+cp ca.crt ~/.docker/certs.d/<span class="hljs-variable">$OCP_DOCKER_HOST</span>
+</code></pre>
+            <p>On macOS restart docker by clicking on the whale icon on the right hand side of the desktop menu bar and selecting <strong>Restart</strong>.</p>
+            <p>Now Horizon has everything that it needs to get this edge service image from the OpenShift image registry and deploy it to edge nodes as specified by the deployment pattern or policy you have created.</p>
+          </section>
+        </section>
+        <section id="section-ibm_cloud_container_registry">
+          <h2 id="ibm_cloud_container_registry">Using the IBM Cloud Container Registry</h2>
+          <section id="section-before-you-begin-2">
+            <h3 id="before-you-begin-2">Before you begin</h3>
+            <ul>
+              <li>Install the <a href="https://cloud.ibm.com/docs/cli?topic=cloud-cli-install-ibmcloud-cli" target="_blank" class="externalLink">IBM Cloud CLI tool (ibmcloud) </a>.</li>
+              <li>Ensure you have <strong>Cluster administrator</strong> or <strong>team administrator</strong> access level in your IBM Cloud account.</li>
+            </ul>
+          </section>
+          <section id="section-procedure-2">
+            <h3 id="procedure-2">Procedure</h3>
+            <ol>
+              <li>
+                <p>Log in to the IBM Cloud from a system that has an operating system supported by the [IBM Cloud CLI tool (ibmcloud)] and target your organization:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">ibmcloud login -a cloud.ibm.com -u &lt;cloud-username&gt; -p &lt;cloud-password
+ibmcloud target -o &lt;organization-id&gt; -s &lt;space-id&gt;
+</code></pre>
+                <p>If you do not know your organization ID and space ID, you can log in to the <a href="https://cloud.ibm.com/" target="_blank" class="externalLink">IBM Cloud console </a> find or create them.</p>
+              </li>
+              <li>
+                <p>Create a cloud API key:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">ibmcloud iam api-key-create &lt;key-name&gt; -d <span class="hljs-string">&quot;&lt;key-description&gt;&quot;</span>
+</code></pre>
+                <p>Save the API key value (displayed in the line that starts with <strong>API Key</strong>) in a secure place and set it in this environment variable:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> CLOUD_API_KEY=&lt;your-cloud-api-key&gt;
+</code></pre>
+                <p class="note">This API key is different from the OpenShift API key you created to use with the <code>hzn</code> command.</p>
+              </li>
+              <li>
+                <p>Get the container-registry plugin and create your private registry namespace. (This registry namespace will be part of the path used to identify your docker image.)</p>
+                <pre class="codeblock"><code class="lang-bash hljs">ibmcloud plugin install container-registry
+<span class="hljs-built_in">export</span> REGISTRY_NAMESPACE=&lt;your-registry-namespace&gt;
+ibmcloud cr namespace-add <span class="hljs-variable">$REGISTRY_NAMESPACE</span>
+</code></pre>
+                <p class="note">Alternatively, you can use the <a href="https://cloud.ibm.com/" target="_blank" class="externalLink">IBM Cloud console </a> to create the registry namespace.</p>
+              </li>
+              <li>
+                <p>On the system where you are developing the service, set the following environment variables:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> ENTITLED_REGISTRY=&lt;location&gt;.icr.io
+<span class="hljs-built_in">export</span> ENTITLED_REGISTRY_USER=apikey
+<span class="hljs-built_in">export</span> ENTITLED_REGISTRY_KEY=&lt;api-key-created-from-above&gt;
+<span class="hljs-built_in">export</span> REGISTRY_NAMESPACE=&lt;your-registry-namespace&gt;
+</code></pre>
+              </li>
+              <li>
+                <p>Use the following docker login command to log in to your registry:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">docker login <span class="hljs-string">&quot;<span class="hljs-variable">$ENTITLED_REGISTRY</span>&quot;</span> -u <span class="hljs-string">&quot;<span class="hljs-variable">$ENTITLED_REGISTRY_USER</span>&quot;</span> -p <span class="hljs-string">&quot;<span class="hljs-variable">$ENTITLED_REGISTRY_KEY</span>&quot;</span>
+</code></pre>
+              </li>
+              <li>
+                <p>Build your image with this path format, for example:</p>
+                <pre class="codeblock"><code class="lang-bash hljs"><span class="hljs-built_in">export</span> BASE_IMAGE_NAME=myservice
+docker build -t us.icr.io/<span class="hljs-variable">${REGISTRY_NAMESPACE}</span>/<span class="hljs-variable">${BASE_IMAGE_NAME}</span>_amd64:1.2.3 -f ./Dockerfile.amd64 .
+</code></pre>
+              </li>
+              <li>
+                <p>In preparation for publishing your edge service, modify your <strong>service.definition.json</strong> file such that its <strong>deployment</strong> section references your image registry path. You can create service and pattern definition
+                  files like this using:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">hzn dev service new -s <span class="hljs-variable">${BASE_IMAGE_NAME}</span> -i us.icr.io/<span class="hljs-variable">${REGISTRY_NAMESPACE}</span>/<span class="hljs-variable">${BASE_IMAGE_NAME}</span>
+</code></pre>
+                <p>The <strong>&lt;BASE_IMAGE_NAME&gt;</strong> should be your base image name without the arch or version. You can then edit the variables in the created file <strong>horizon/hzn.json</strong> as necessary.</p>
+                <p>Or, if you have created your own service definition file, ensure the <strong>deployment.services.&lt;service-name&gt;.image</strong> field references your image registry path.</p>
+              </li>
+              <li>
+                <p>When your service image is ready to be published, push the image to your private container registry and publish the image to Horizon exchange:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">hzn exchange service publish -r <span class="hljs-string">&quot;us.icr.io:apikey:<span class="hljs-variable">$CLOUD_API_KEY</span>&quot;</span> -f horizon/service.definition.json
+</code></pre>
+                <p>The <strong>-r &quot;us.icr.io:apikey:$CLOUD_API_KEY&quot;</strong> argument gives Open Horizon edge nodes the credentials to be able to pull the service image.</p>
+                <p>The command completes these tasks:</p>
+                <ul>
+                  <li>Pushes the Docker images to your IBM Cloud Container Registry, and get the digest of the image in the process.</li>
+                  <li>Signs the digest and the deployment information with your private key.</li>
+                  <li>Puts the service metadata (including the signature) into Horizon exchange.</li>
+                  <li>Puts your public key into Horizon exchange under the service definition so Horizon edge nodes can automatically retrieve the definition to verify your signatures when needed.</li>
+                  <li>Puts your IBM Cloud API key into Horizon exchange under the service definition so Horizon edge nodes can automatically retrieve the definition when needed.</li>
+                </ul>
+              </li>
+              <li>
+                <p>From the system where the [IBM Cloud CLI tool (ibmcloud)] is installed, verify that your service image was pushed to the IBM Cloud Container Registry:</p>
+                <pre class="codeblock"><code class="lang-bash hljs">ibmcloud cr images
+</code></pre>
+                <p class="note">Alternatively, you can use the <a href="https://cloud.ibm.com/" target="_blank" class="externalLink">IBM Cloud console </a> to view the images in the IBM Cloud Container Registry.</p>
+              </li>
+              <li>
+                <p>Publish a deployment pattern or policy that will deploy your service to some edge nodes. For example,:</p>
+              </li>
+            </ol>
+            <pre class="codeblock"><code class="lang-bash hljs">hzn exchange pattern publish -f horizon/pattern.json
+</code></pre>
+            <p>Now Horizon has everything that it needs to get this edge service image from the IBM Cloud Container Registry and deploy it to edge nodes as specified by the deployment pattern or policy you have created.</p>
+          </section>
+        </section>
+      </section>
+    </article>
+  </main>
+</body>
+</html>
