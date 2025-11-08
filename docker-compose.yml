@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  ieam-graphrag:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ieam-graphrag
+    ports:
+      - "8080:8080"
+    environment:
+      # Server
+      - PORT=8080
+      - HOST=0.0.0.0
+      
+      # Neo4j (use your Neo4j Aura instance)
+      - NEO4J_URI=${NEO4J_URI}
+      - NEO4J_USERNAME=${NEO4J_USERNAME}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD}
+      - NEO4J_DATABASE=${NEO4J_DATABASE:-neo4j}
+      
+      # Embedding Provider
+      - EMBEDDING_PROVIDER=${EMBEDDING_PROVIDER:-ollama}
+      
+      # Ollama (if using Ollama)
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - OLLAMA_EMBEDDING_MODEL=${OLLAMA_EMBEDDING_MODEL:-nomic-embed-text}
+      - OLLAMA_LLM_MODEL=${OLLAMA_LLM_MODEL:-llama3.2:3b}
+      
+      # OpenAI (if using OpenAI)
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_EMBEDDING_MODEL=${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      - OPENAI_LLM_MODEL=${OPENAI_LLM_MODEL:-gpt-4}
+      
+      # Graph Settings
+      - SIMILARITY_THRESHOLD=${SIMILARITY_THRESHOLD:-0.75}
+      - MAX_GRAPH_DEPTH=${MAX_GRAPH_DEPTH:-3}
+      
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:8080/api/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - ieam-network
+
+networks:
+  ieam-network:
+    driver: bridge
+
+# Made with Bob

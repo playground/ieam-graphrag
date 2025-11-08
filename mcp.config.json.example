@@ -1,0 +1,44 @@
+{
+  "mcpServers": {
+    "mesh-swagger": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "http://localhost:3003/mcp",
+        "--header",
+        "mesh-api-key:*************"
+      ],
+      "env": {
+        "IEAM_RAG_API_URL": "http://localhost:3005/api/query",
+        "MESH_RAG_API_URL": "http://localhost:3006/api/query"
+      }
+    },
+    "open-horizon-mcp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "http://localhost:3000/mcp",
+        "--header",
+        "exchange-org:playground",
+        "--header",
+        "exchange-url:http://open-horizon.lfedge.iol.unh.edu:3090/v1/orgs",
+        "--header",
+        "exchange-credential:*************",
+        "--header",
+        "Authorization:Bearer **************"
+      ]
+    },
+    "docling": {
+      "command": "uvx",
+      "args": [
+        "--from=docling-mcp",
+        "docling-mcp-server"
+      ]
+    }
+  },
+  "preferences": {
+    "quickEntryDictationShortcut": "capslock"
+  }
+}
