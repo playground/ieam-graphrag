@@ -1,15 +1,16 @@
 import { OpenAIEmbeddings } from '@langchain/openai';
 import { EmbeddingProvider } from './base';
-import { logInfo, logError } from '../utils/logger';
+import { logInfo, logError, logWarn } from '../utils/logger';
 import { retryWithBackoff } from '../utils/helpers';
 
 /**
- * OpenAI embedding provider
+ * OpenAI embedding provider with automatic text truncation
  */
 export class OpenAIEmbeddingProvider implements EmbeddingProvider {
   private embeddings: OpenAIEmbeddings;
   private model: string;
   private dimension: number;
+  private maxTokens: number = 8000; // Conservative limit (8192 actual limit)
 
   constructor(apiKey: string, model: string = 'text-embedding-3-small') {
     this.model = model;
@@ -22,12 +23,28 @@ export class OpenAIEmbeddingProvider implements EmbeddingProvider {
   }
 
   /**
+   * Truncate text to fit within token limit
+   * Rough estimate: 1 token ≈ 4 characters for English text
+   */
+  private truncateText(text: string): string {
+    const maxChars = this.maxTokens * 4; // Conservative estimate
+    if (text.length <= maxChars) {
+      return text;
+    }
+    
+    logWarn(`Text truncated from ${text.length} to ${maxChars} characters to fit token limit`);
+    return text.substring(0, maxChars);
+  }
+
+  /**
    * Generate embedding for a single text
    */
   async embedText(text: string): Promise<number[]> {
     try {
+      const truncatedText = this.truncateText(text);
+      
       const embedding = await retryWithBackoff(async () => {
-        return await this.embeddings.embedQuery(text);
+        return await this.embeddings.embedQuery(truncatedText);
       });
 
       return embedding;

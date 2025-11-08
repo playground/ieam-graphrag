@@ -87,10 +87,22 @@ app.post('/api/query', async (req: Request, res: Response) => {
       });
     }
 
+    // Check for user-provided OpenAI key in headers
+    const userOpenAIKey = req.headers['x-openai-key'] as string | undefined;
+
+    // If using OpenAI and user provided a key, create a new embedding provider
+    let customEmbeddingProvider;
+    
+    if (config.embedding.provider === 'openai' && userOpenAIKey) {
+      logInfo('Using user-provided OpenAI key for this request');
+      customEmbeddingProvider = createEmbeddingProvider(userOpenAIKey);
+    }
+
     const result = await queryProcessor.processQuery(
       query,
       maxResults,
-      includeGraph
+      includeGraph,
+      customEmbeddingProvider
     );
 
     return res.json(result);
@@ -220,7 +232,7 @@ export async function startServer() {
 
     // Start listening
     const server = app.listen(config.server.port, config.server.host, () => {
-      console.log('\n=== IEAM GraphRAG Server ===');
+      console.log('\n=== HCM GraphRAG Server ===');
       console.log(`Server running at http://${config.server.host}:${config.server.port}`);
       console.log(`\nEndpoints:`);
       console.log(`  POST   /api/query          - Query documentation`);

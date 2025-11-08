@@ -204,27 +204,69 @@ export class Neo4jClient {
   }
 
   /**
-   * Vector similarity search
+   * Vector similarity search with provider-specific embedding support
+   *
+   * CURRENT IMPLEMENTATION (Neo4j Aura limitation):
+   * - Uses shared vector indexes on base labels (Document, Section, Topic)
+   * - Index names use 'hcm' suffix (created first, work for all products)
+   * - Filters results by source property to return only nodes from this product
+   * - Requests 3x limit from index, then filters to get desired limit
+   *
+   * FUTURE IMPROVEMENT (when Neo4j supports multiple labels in vector indexes):
+   * - Create separate indexes per product: document_embedding_ollama_ieam
+   * - Use multi-label syntax: FOR (n:Document:IEAM) ON n.embedding_ollama
+   * - Remove source filtering (index handles it automatically)
+   * - More efficient: no over-fetching needed
+   *
+   * TODO: Update when upgrading to Neo4j version that supports:
+   *   CREATE VECTOR INDEX name FOR (n:Label1:Label2) ON n.property
+   *
+   * @param label Node label (e.g., 'Document', 'Section')
+   * @param property Embedding property name (e.g., 'embedding_ollama', 'embedding_openai')
+   * @param queryVector Query embedding vector
+   * @param limit Maximum number of results
+   * @param provider Optional provider name for index naming (e.g., 'ollama', 'openai')
    */
   async vectorSearch(
     label: string,
     property: string,
     queryVector: number[],
-    limit: number = 10
+    limit: number = 10,
+    provider?: string
   ): Promise<any[]> {
+    // Build index name: {label}_{property}_hcm
+    // Note: We use 'hcm' suffix because those indexes were created first
+    // and work for all products (Document, Section, Topic labels are shared)
+    const indexName = `${label.toLowerCase()}_${property}_hcm`;
+
+    // Filter by source property to return only nodes from this product
+    // Request 3x limit to account for filtering (may return fewer if not enough matches)
+    const expandedLimit = Math.floor(limit * 3);
+    
     const cypher = `
-      CALL db.index.vector.queryNodes($indexName, $limit, $queryVector)
+      CALL db.index.vector.queryNodes($indexName, $expandedLimit, $queryVector)
       YIELD node, score
+      WHERE node.source = $source
       RETURN node, score
       ORDER BY score DESC
+      LIMIT $limit
     `;
 
-    const indexName = `${label.toLowerCase()}_${property}_vector_index`;
+    logInfo('Vector search', {
+      indexName,
+      label,
+      source: config.source,
+      dimension: queryVector.length,
+      limit,
+      expandedLimit
+    });
 
     const result = await this.executeQuery(cypher, {
       indexName,
-      limit,
+      limit: neo4j.int(Math.floor(limit)),
+      expandedLimit: neo4j.int(expandedLimit),
       queryVector,
+      source: config.source,
     });
 
     return result.records.map(record => ({

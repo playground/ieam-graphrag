@@ -29,6 +29,7 @@ export interface AppConfig {
     };
   };
   paths: {
+    pdfDocs: string;
     htmlDocs: string;
     processedData: string;
     logs: string;
@@ -44,15 +45,16 @@ export interface AppConfig {
     level: string;
     file: string;
   };
+  source: string; // "hcm" for this project
 }
 
 /**
- * Application configuration
+ * Application configuration for IEAM GraphRAG
  */
 export const config: AppConfig = {
   server: {
-    port: parseInt(process.env.PORT || '3000', 10),
-    host: process.env.HOST || 'localhost',
+    port: parseInt(process.env.PORT || '8080', 10),
+    host: process.env.HOST || '0.0.0.0',
   },
   neo4j: {
     uri: process.env.NEO4J_URI || 'neo4j://localhost:7687',
@@ -74,6 +76,7 @@ export const config: AppConfig = {
     },
   },
   paths: {
+    pdfDocs: process.env.PDF_DOCS_PATH || './data/pdf-files',
     htmlDocs: process.env.HTML_DOCS_PATH || './data/ieam-html',
     processedData: process.env.PROCESSED_DATA_PATH || './data/processed',
     logs: process.env.LOG_DIR || './logs',
@@ -89,6 +92,7 @@ export const config: AppConfig = {
     level: process.env.LOG_LEVEL || 'info',
     file: process.env.LOG_FILE || './logs/app.log',
   },
+  source: 'ieam', // IEAM source identifier
 };
 
 /**
@@ -97,7 +101,6 @@ export const config: AppConfig = {
 export function validateConfig(): void {
   const errors: string[] = [];
 
-  // Validate Neo4j configuration
   if (!config.neo4j.uri) {
     errors.push('NEO4J_URI is required');
   }
@@ -105,14 +108,12 @@ export function validateConfig(): void {
     errors.push('NEO4J_PASSWORD is required');
   }
 
-  // Validate embedding provider configuration
   if (config.embedding.provider === 'openai' && !config.embedding.openai?.apiKey) {
     errors.push('OPENAI_API_KEY is required when using OpenAI provider');
   }
 
-  // Validate paths
-  if (!config.paths.htmlDocs) {
-    errors.push('HTML_DOCS_PATH is required');
+  if (!config.paths.pdfDocs) {
+    errors.push('PDF_DOCS_PATH is required');
   }
 
   if (errors.length > 0) {
@@ -122,20 +123,15 @@ export function validateConfig(): void {
   console.log('✓ Configuration validated successfully');
 }
 
-/**
- * Get absolute path
- */
 export function getAbsolutePath(relativePath: string): string {
   return path.resolve(process.cwd(), relativePath);
 }
 
-/**
- * Display configuration (without sensitive data)
- */
 export function displayConfig(): void {
-  console.log('\n=== Configuration ===');
+  console.log('\n=== IEAM GraphRAG Configuration ===');
   console.log(`Server: ${config.server.host}:${config.server.port}`);
   console.log(`Neo4j: ${config.neo4j.uri} (database: ${config.neo4j.database})`);
+  console.log(`Source Label: ${config.source.toUpperCase()}`);
   console.log(`Embedding Provider: ${config.embedding.provider}`);
   if (config.embedding.provider === 'ollama') {
     console.log(`  Ollama URL: ${config.embedding.ollama?.baseUrl}`);
@@ -145,7 +141,7 @@ export function displayConfig(): void {
     console.log(`  Embedding Model: ${config.embedding.openai?.embeddingModel}`);
     console.log(`  LLM Model: ${config.embedding.openai?.llmModel}`);
   }
-  console.log(`HTML Docs Path: ${config.paths.htmlDocs}`);
+  console.log(`PDF Docs Path: ${config.paths.pdfDocs}`);
   console.log(`Chunk Size: ${config.graph.chunkSize}`);
   console.log(`Similarity Threshold: ${config.graph.similarityThreshold}`);
   console.log('====================\n');
